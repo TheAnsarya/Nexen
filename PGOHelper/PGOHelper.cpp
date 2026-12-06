@@ -46,9 +46,10 @@ int main(int argc, char* argv[])
 	if(argc >= 2) {
 		romFolder = argv[1];
 	}
+	bool enableDebugger = argc < 3 || string(argv[2]) != "--no-debugger";
 
 	vector<string> testRoms = GetFilesInFolder(romFolder, { ".sfc", ".gb", ".gbc", ".gbx", ".nes", ".pce", ".cue", ".sms", ".gg", ".sg", ".gba", ".col", ".ws", ".wsc" });
-	PgoRunTest(testRoms, true);
+	PgoRunTest(testRoms, enableDebugger);
 	return 0;
 }
 
