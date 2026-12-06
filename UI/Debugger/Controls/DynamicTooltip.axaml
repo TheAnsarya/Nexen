@@ -55,6 +55,19 @@
 				/>
 				<ContentControl Content="{Binding Value}">
 					<ContentControl.DataTemplates>
+						<DataTemplate DataType="dc:TooltipLabel">
+							<SelectableTextBlock
+								Text="{Binding Text}"
+								FontFamily="{DynamicResource MesenFont}"
+								FontSize="{DynamicResource MesenFontSize}"
+								SelectionBrush="{DynamicResource TextBoxSelectionBrush}"
+								TextWrapping="Wrap"
+								MaxWidth="700"
+								Tapped="TooltipText_Tapped"
+								ContextRequested="TooltipText_ContextRequested"
+								LostFocus="TooltipText_LostFocus"
+							/>
+						</DataTemplate>
 						<DataTemplate DataType="x:String">
 							<TextBox
 								Text="{Binding}"
@@ -65,9 +78,9 @@
 								Height="NaN"
 								BorderThickness="0"
 								IsReadOnly="True"
-								Tapped="TextBox_Tapped"
-								ContextRequested="TextBox_ContextRequested"
-								LostFocus="TextBox_LostFocus"
+								Tapped="TooltipText_Tapped"
+								ContextRequested="TooltipText_ContextRequested"
+								LostFocus="TooltipText_LostFocus"
 							/>
 						</DataTemplate>
 						<DataTemplate DataType="x:Boolean">

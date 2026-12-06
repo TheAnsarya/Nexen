@@ -69,27 +69,35 @@ namespace Mesen.Debugger.Controls
 			}
 		}
 
-		private void TextBox_Tapped(object? sender, TappedEventArgs e)
+		private void TooltipText_Tapped(object? sender, TappedEventArgs e)
 		{
 			if(sender is TextBox txt) {
 				txt.SelectAll();
+			} else if(sender is SelectableTextBlock text) {
+				text.SelectAll();
 			}
 		}
 
-		private void TextBox_ContextRequested(object? sender, ContextRequestedEventArgs e)
+		private void TooltipText_ContextRequested(object? sender, ContextRequestedEventArgs e)
 		{
 			if(sender is TextBox txt) {
 				txt.SelectAll();
+			} else if(sender is SelectableTextBlock text) {
+				text.SelectAll();
 			}
 		}
 
-		private void TextBox_LostFocus(object? sender, RoutedEventArgs e)
+		private void TooltipText_LostFocus(object? sender, RoutedEventArgs e)
 		{
 			if(sender is TextBox txt) {
 				txt.ClearSelection();
+			} else if(sender is SelectableTextBlock text) {
+				text.ClearSelection();
 			}
 		}
 	}
+
+	public record TooltipLabel(string Text);
 
 	public class TooltipEntry : ReactiveObject
 	{
