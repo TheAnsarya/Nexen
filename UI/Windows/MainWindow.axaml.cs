@@ -109,10 +109,6 @@ namespace Mesen.Windows
 			ConfigManager.Config.MainWindow.LoadWindowSettings(this);
 
 			Console.CancelKeyPress += Console_CancelKeyPress;
-
-#if DEBUG
-			this.AttachDevTools();
-#endif
 		}
 
 		private static void InitGlobalShortcuts()
