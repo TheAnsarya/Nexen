@@ -148,6 +148,14 @@ namespace Mesen.Config
 
 			AddShortcut(new ShortcutKeyInfo { Shortcut = EmulatorShortcut.SaveState, KeyCombination = new KeyCombination() { Key1 = InputApi.GetKeyCode("F2") } });
 			AddShortcut(new ShortcutKeyInfo { Shortcut = EmulatorShortcut.LoadState, KeyCombination = new KeyCombination() { Key1 = InputApi.GetKeyCode("F3") } });
+			if(!ShortcutKeys.Exists(info => info.Shortcut == EmulatorShortcut.SaveStateSlot2)) {
+				AddShortcut(new ShortcutKeyInfo { Shortcut = EmulatorShortcut.SaveStateSlot2 });
+				SetShortcutIfAvailable(EmulatorShortcut.SaveStateSlot2, "Left Shift", "F2");
+			}
+			if(!ShortcutKeys.Exists(info => info.Shortcut == EmulatorShortcut.LoadStateSlot2)) {
+				AddShortcut(new ShortcutKeyInfo { Shortcut = EmulatorShortcut.LoadStateSlot2 });
+				SetShortcutIfAvailable(EmulatorShortcut.LoadStateSlot2, "Left Shift", "F3");
+			}
 
 			foreach(EmulatorShortcut value in Enum.GetValues<EmulatorShortcut>()) {
 				if(value < EmulatorShortcut.LastValidValue) {
@@ -160,7 +168,7 @@ namespace Mesen.Config
 
 		public void NormalizeSavestateShortcutBindings()
 		{
-			//Numbered save slots are retired; their bindings would otherwise collide with the new shortcuts
+			//Unused numbered slot bindings would otherwise collide with the quick shortcuts
 			foreach(ShortcutKeyInfo info in ShortcutKeys) {
 				if(!IsRetiredSlotShortcut(info.Shortcut)) {
 					continue;
@@ -178,19 +186,90 @@ namespace Mesen.Config
 		public void InitializeQuickSaveShortcuts()
 		{
 			SetShortcutIfUnassigned(EmulatorShortcut.SaveState, "F2");
-			SetShortcutIfUnassigned(EmulatorShortcut.LoadState, "F3");
+			SetShortcutIfUnassigned(EmulatorShortcut.LoadState, new[] { "Left Shift", "F2" });
+		}
+
+		public void MigrateQuickLoadShortcut()
+		{
+			ShortcutKeyInfo? saveInfo = ShortcutKeys.FirstOrDefault(item => item.Shortcut == EmulatorShortcut.SaveState);
+			ShortcutKeyInfo? loadInfo = ShortcutKeys.FirstOrDefault(item => item.Shortcut == EmulatorShortcut.LoadState);
+			if(saveInfo == null || loadInfo == null) {
+				return;
+			}
+
+			if(saveInfo.KeyCombination2.IsEmpty &&
+				loadInfo.KeyCombination2.IsEmpty &&
+				IsSameKeyCombination(saveInfo.KeyCombination, new[] { "F2" }) &&
+				IsSameKeyCombination(loadInfo.KeyCombination, new[] { "F3" })) {
+				loadInfo.KeyCombination = CreateKeyCombination("Left Shift", "F2");
+				loadInfo.KeyCombination2 = new KeyCombination();
+			}
+		}
+
+		public void InitializeTwoQuickSlots()
+		{
+			ShortcutKeyInfo? load = ShortcutKeys.FirstOrDefault(item => item.Shortcut == EmulatorShortcut.LoadState);
+			if(load != null && load.KeyCombination2.IsEmpty &&
+				IsSameKeyCombination(load.KeyCombination, new[] { "Left Shift", "F2" }) &&
+				IsBindingAvailable(EmulatorShortcut.LoadState, "F3")) {
+				load.KeyCombination = CreateKeyCombination("F3");
+			}
+
+			SetShortcutIfAvailable(EmulatorShortcut.SaveStateSlot2, "Left Shift", "F2");
+			SetShortcutIfAvailable(EmulatorShortcut.LoadStateSlot2, "Left Shift", "F3");
+		}
+
+		private void SetShortcutIfAvailable(EmulatorShortcut shortcut, params string[] keys)
+		{
+			if(IsBindingAvailable(shortcut, keys)) {
+				SetShortcutIfUnassigned(shortcut, keys);
+			}
+		}
+
+		private bool IsBindingAvailable(EmulatorShortcut shortcut, params string[] keys)
+		{
+			return !ShortcutKeys.Any(info => info.Shortcut != shortcut &&
+				(IsSameKeyCombination(info.KeyCombination, keys) || IsSameKeyCombination(info.KeyCombination2, keys)));
 		}
 
 		private void SetShortcutIfUnassigned(EmulatorShortcut shortcut, string keyName)
 		{
+			SetShortcutIfUnassigned(shortcut, new[] { keyName });
+		}
+
+		private void SetShortcutIfUnassigned(EmulatorShortcut shortcut, string[] keyNames)
+		{
 			ShortcutKeyInfo? info = ShortcutKeys.FirstOrDefault(item => item.Shortcut == shortcut);
 			if(info != null && info.KeyCombination.IsEmpty && info.KeyCombination2.IsEmpty) {
-				info.KeyCombination = new KeyCombination() { Key1 = InputApi.GetKeyCode(keyName) };
+				info.KeyCombination = CreateKeyCombination(keyNames);
 			}
+		}
+
+		private static KeyCombination CreateKeyCombination(params string[] keyNames)
+		{
+			UInt16[] keyCodes = keyNames.Select(InputApi.GetKeyCode).ToArray();
+			return new KeyCombination() {
+				Key1 = keyCodes.Length > 0 ? keyCodes[0] : (UInt16)0,
+				Key2 = keyCodes.Length > 1 ? keyCodes[1] : (UInt16)0,
+				Key3 = keyCodes.Length > 2 ? keyCodes[2] : (UInt16)0,
+			};
+		}
+
+		private static bool IsSameKeyCombination(KeyCombination combination, string[] keyNames)
+		{
+			UInt16[] expectedKeys = keyNames.Select(InputApi.GetKeyCode).OrderBy(key => key).ToArray();
+			UInt16[] actualKeys = new[] { combination.Key1, combination.Key2, combination.Key3 }
+				.Where(key => key != 0)
+				.OrderBy(key => key)
+				.ToArray();
+			return actualKeys.SequenceEqual(expectedKeys);
 		}
 
 		private static bool IsRetiredSlotShortcut(EmulatorShortcut shortcut)
 		{
+			if(shortcut == EmulatorShortcut.SaveStateSlot2 || shortcut == EmulatorShortcut.LoadStateSlot2) {
+				return false;
+			}
 			return (shortcut >= EmulatorShortcut.SelectSaveSlot1 && shortcut <= EmulatorShortcut.MoveToPreviousStateSlot)
 				|| (shortcut >= EmulatorShortcut.SaveStateSlot1 && shortcut <= EmulatorShortcut.SaveStateSlot10)
 				|| shortcut == EmulatorShortcut.SaveStateDialog

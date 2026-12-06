@@ -5,12 +5,14 @@
 class Emulator;
 struct RenderedFrame;
 
-//Which feature created a save; encoded as a filename prefix
+//Which feature created a save; encoded in its filename or quick-slot directory
 enum class SaveStateOrigin
 {
 	Manual,
 	Auto,
-	RecentPlay
+	RecentPlay,
+	Slot1,
+	Slot2
 };
 
 struct SaveStateInfo
@@ -26,16 +28,18 @@ class SaveStateManager
 {
 private:
 	static constexpr uint32_t MaxIndex = 10;
-	static constexpr int QuickSaveSlot = 1; //Single slot used by the quick save/load shortcuts
+	static constexpr int QuickSaveSlot = 1; //Slot used by the primary quick save/load shortcuts
 	static constexpr uint32_t MaxAutoSaves = 20; //Oldest saves of each origin are deleted beyond these counts
 	static constexpr uint32_t MaxRecentPlaySaves = 5;
+	static constexpr uint32_t MaxQuickSlotSaves = 10;
 
 	atomic<uint32_t> _lastIndex;
 	Emulator* _emu;
 
 	string GetStateFilepath(int stateIndex);
 	string GetRomSaveStateDirectory();
-	string GetTimestampedFilepath(const char* prefix = "");
+	string GetTimestampedFilepath(const char* prefix = "", const string& folder = "");
+	string GetQuickSlotDirectory(int stateIndex);
 	void PruneOrigin(SaveStateOrigin origin);
 	static time_t ParseTimestampFromFilename(const string& filename);
 	void SaveVideoData(ostream& stream);

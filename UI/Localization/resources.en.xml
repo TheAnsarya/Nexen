@@ -10,6 +10,11 @@
 			<Control ID="mnuHelp">_Help</Control>
 		</Form>
 		<Form ID="StateGrid">
+			<Control ID="filterAll">All</Control>
+			<Control ID="filterManual">Manual</Control>
+			<Control ID="filterAuto">Auto-save</Control>
+			<Control ID="filterRecent">Recent play</Control>
+			<Control ID="filterSlots">Quick slots</Control>
 			<Control ID="btnPauseLoadedGame">⏸ Pause Loaded Game</Control>
 			<Control ID="PauseLoadedGameTip">When selected, the game or save state you load starts paused.</Control>
 			<Control ID="btnRestartGame">Restart game</Control>
@@ -1752,6 +1757,8 @@
 		<Message ID="AutoSave">Auto-save</Message>
 		<Message ID="RecentPlaySave">Recent play</Message>
 		<Message ID="ManualSave">Manual</Message>
+		<Message ID="QuickSlot1">Quick slot 1</Message>
+		<Message ID="QuickSlot2">Quick slot 2</Message>
 		<Message ID="SaveStatePickerTitle">Save States</Message>
 		<Message ID="GameSelectTitle">Game Select</Message>
 		<Message ID="DeleteSaveState">Delete</Message>

@@ -40,6 +40,17 @@ Other builds are also available in the [Actions](https://github.com/SourMesen/Me
 
 See [COMPILING.md](COMPILING.md)
 
+## Save states
+
+`F1` creates a manual save, and `Shift+F1` opens the save-state picker.
+Quick slot 1 uses `F2` to save and `F3` to load; quick slot 2 uses
+`Shift+F2` and `Shift+F3`. Each quick slot keeps its ten newest saves in
+`SaveStates/<game>/Slot1` or `Slot2`; older entries can be loaded or deleted
+from the picker. Existing quick-slot files remain loadable whenever that
+slot's new history is empty.
+On Windows, run `python scripts\test_quickslots.py` after building the Release
+native library to check rotation and legacy-slot compatibility.
+
 ## License
 
 Mesen is available under the GPL V3 license.  Full text here: <http://www.gnu.org/licenses/gpl-3.0.en.html>

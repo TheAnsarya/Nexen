@@ -34,19 +34,41 @@
 			<Setter Property="Background" Value="#0088E7" />
 			<Setter Property="Foreground" Value="White" />
 		</Style>
+		<Style Selector="Button.saveFilter">
+			<Setter Property="Foreground" Value="White" />
+			<Setter Property="BorderBrush" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="2" />
+			<Setter Property="CornerRadius" Value="5" />
+			<Setter Property="Padding" Value="7 3" />
+			<Setter Property="MinHeight" Value="0" />
+			<Setter Property="FontSize" Value="11" />
+			<Setter Property="Margin" Value="0 0 4 4" />
+		</Style>
+		<Style Selector="Button.saveFilter.selected">
+			<Setter Property="BorderBrush" Value="White" />
+		</Style>
 	</UserControl.Styles>
 
 	<DockPanel DataContext="{Binding ElementName=root}">
 		<Panel DockPanel.Dock="Top" Margin="5" IsVisible="{Binding Title.Length}">
-			<Grid ColumnDefinitions="Auto,*,Auto">
-				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-					<ToggleButton Classes="restart" IsVisible="{Binding ShowRestart}" IsChecked="{Binding RestartGame, Mode=TwoWay}" ToolTip.Tip="{l:Translate RestartGameTip}" Content="{l:Translate btnRestartGame}" />
-					<ToggleButton Classes="restart" IsChecked="{Binding PauseLoadedGame, Mode=TwoWay}" ToolTip.Tip="{l:Translate PauseLoadedGameTip}" Content="{l:Translate btnPauseLoadedGame}" />
+			<Grid ColumnDefinitions="*,Auto">
+				<StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+					<WrapPanel Name="SaveFilters" Orientation="Horizontal" IsVisible="{Binding ShowSaveFilters}">
+						<Button Classes="saveFilter selected" Background="#555555" Content="{l:Translate filterAll}" Click="OnFilterClick" />
+						<Button Classes="saveFilter" Background="#1E6FD9" Content="{l:Translate filterManual}" Tag="Manual" Click="OnFilterClick" />
+						<Button Classes="saveFilter" Background="#237B47" Content="{l:Translate filterAuto}" Tag="Auto" Click="OnFilterClick" />
+						<Button Classes="saveFilter" Background="#A65B13" Content="{l:Translate filterRecent}" Tag="RecentPlay" Click="OnFilterClick" />
+						<Button Classes="saveFilter" Background="#7134A6" Content="{l:Translate filterSlots}" Tag="Slot1" Click="OnFilterClick" />
+					</WrapPanel>
+					<StackPanel Orientation="Horizontal" Spacing="6">
+						<ToggleButton Classes="restart" IsVisible="{Binding ShowRestart}" IsChecked="{Binding RestartGame, Mode=TwoWay}" ToolTip.Tip="{l:Translate RestartGameTip}" Content="{l:Translate btnRestartGame}" />
+						<ToggleButton Classes="restart" IsChecked="{Binding PauseLoadedGame, Mode=TwoWay}" ToolTip.Tip="{l:Translate PauseLoadedGameTip}" Content="{l:Translate btnPauseLoadedGame}" />
+					</StackPanel>
+					<TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Medium" Foreground="White" TextAlignment="Center" />
 				</StackPanel>
-			<TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="15" FontWeight="Medium" Foreground="White" TextAlignment="Center" />
-			<Button Grid.Column="2" IsVisible="{Binding ShowClose}" Click="OnCloseClick" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Padding="0" Margin="0 -2 0 -2" MinWidth="0">
-				<Image Source="/Assets/CloseWhite.png" Width="16" Height="16" />
-			</Button>
+				<Button Grid.Column="1" IsVisible="{Binding ShowClose}" Click="OnCloseClick" HorizontalAlignment="Right" VerticalAlignment="Top" Background="#B82D49" BorderBrush="White" BorderThickness="2" CornerRadius="24" Width="42" Height="42" Padding="9" MinWidth="0">
+					<Image Source="/Assets/CloseWhite.png" Width="20" Height="20" />
+				</Button>
 			</Grid>
 		</Panel>
 		<Button DockPanel.Dock="Left" IsVisible="{Binding ShowArrows}" Background="Transparent" BorderThickness="0" Click="OnPrevPageClick" VerticalAlignment="Stretch" Height="NaN" MinWidth="0" Margin="0">

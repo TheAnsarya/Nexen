@@ -19,7 +19,9 @@ public enum SaveStateOrigin
 {
 	Manual,
 	Auto,
-	RecentPlay
+	RecentPlay,
+	Slot1,
+	Slot2
 }
 
 /// <summary>A timestamped save state file belonging to the current ROM.</summary>

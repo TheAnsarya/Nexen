@@ -103,6 +103,8 @@ namespace Mesen.ViewModels
 				EmulatorShortcut.OpenSaveStatePicker,
 				EmulatorShortcut.SaveState,
 				EmulatorShortcut.LoadState,
+				EmulatorShortcut.SaveStateSlot2,
+				EmulatorShortcut.LoadStateSlot2,
 
 				EmulatorShortcut.SaveStateToFile,
 				EmulatorShortcut.LoadStateFromFile,

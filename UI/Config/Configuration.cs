@@ -132,6 +132,14 @@ namespace Mesen.Config
 				Preferences.InitializeQuickSaveShortcuts();
 			}
 
+			if(ConfigUpgrade < (int)ConfigUpgradeHint.QuickLoadModifier) {
+				Preferences.MigrateQuickLoadShortcut();
+			}
+
+			if(ConfigUpgrade < (int)ConfigUpgradeHint.TwoQuickSlots) {
+				Preferences.InitializeTwoQuickSlots();
+			}
+
 			ConfigUpgrade = (int)ConfigUpgradeHint.NextValue - 1;
 			Version = EmuApi.GetMesenVersion().ToString(3);
 		}
@@ -327,6 +335,8 @@ namespace Mesen.Config
 		CvInput,
 		WsInput,
 		QuickSaveSlot,
+		QuickLoadModifier,
+		TwoQuickSlots,
 		NextValue,
 	}
 }

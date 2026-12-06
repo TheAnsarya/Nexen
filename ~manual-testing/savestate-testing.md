@@ -31,11 +31,13 @@
 3. Continue playing through additional five-minute intervals; confirm only the newest five Recent Play saves are retained.
 4. Load a Recent Play save and confirm the picker closes and emulation resumes.
 
-## Quick Save / Quick Load (Retry Slot)
+## Quick Save / Quick Load
 
-1. Press `F2` (File > Quick Save (Retry Slot)) at a hard spot, play on, then press `F3` (Quick Load). Confirm the state restores instantly with no screen shown.
-2. Confirm the old `Save State Menu` and `Load State Menu` entries are gone from the File menu and Preferences > Shortcut Keys.
-3. Confirm numbered slot shortcuts (old `F1`..`F7` loads, `Shift+F1`..`F7` saves) no longer do anything.
+1. Press `F2` to save slot 1, change the game state, then press `F3`. Confirm slot 1 restores.
+2. Press `Shift+F2` to save slot 2, change the game state, then press `Shift+F3`. Confirm slot 2 restores without changing slot 1.
+3. Save each slot at least 11 times. Confirm the picker displays only the ten newest entries per slot, with purple slot badges, and both shortcuts load the newest entry.
+4. Delete the newest entry in a slot from the picker and confirm the load shortcut restores the next newest entry. Verify legacy slot files still load when no new slot history exists.
+5. Confirm the old `Save State Menu` and `Load State Menu` entries are gone from the File menu and Preferences > Shortcut Keys, and slot 2 shortcuts can be customized.
 
 ## Game Select
 
@@ -49,6 +51,7 @@
 2. Confirm `Manual` (blue), `Auto-save` (green), and `Recent play` (orange) badges have distinct colors.
 3. With no saves for a game, press `Shift+F1`. Confirm a "No save states found" message shows and the game keeps running.
 4. Open a ROM from File > Open and confirm it is not paused on start.
+5. Use each colored filter, including a type with no saves, and confirm the displayed entries match; switch back to All. Check the larger close button and pause behavior.
 
 ## Result
 

@@ -24,6 +24,7 @@ namespace Mesen.Controls
 		public static readonly StyledProperty<bool> ShowCloseProperty = AvaloniaProperty.Register<StateGrid, bool>(nameof(ShowClose));
 		public static readonly StyledProperty<bool> PauseLoadedGameProperty = AvaloniaProperty.Register<StateGrid, bool>(nameof(PauseLoadedGame), defaultBindingMode: BindingMode.TwoWay);
 		public static readonly StyledProperty<bool> ShowRestartProperty = AvaloniaProperty.Register<StateGrid, bool>(nameof(ShowRestart));
+		public static readonly StyledProperty<bool> ShowSaveFiltersProperty = AvaloniaProperty.Register<StateGrid, bool>(nameof(ShowSaveFilters));
 		public static readonly StyledProperty<bool> RestartGameProperty = AvaloniaProperty.Register<StateGrid, bool>(nameof(RestartGame), defaultBindingMode: BindingMode.TwoWay);
 		public static readonly StyledProperty<GameScreenMode> ModeProperty = AvaloniaProperty.Register<StateGrid, GameScreenMode>(nameof(Mode));
 		public static readonly StyledProperty<int> SelectedIndexProperty = AvaloniaProperty.Register<StateGrid, int>(nameof(SelectedIndex));
@@ -70,6 +71,12 @@ namespace Mesen.Controls
 			set { SetValue(ShowRestartProperty, value); }
 		}
 
+		public bool ShowSaveFilters
+		{
+			get { return GetValue(ShowSaveFiltersProperty); }
+			set { SetValue(ShowSaveFiltersProperty, value); }
+		}
+
 		public bool RestartGame
 		{
 			get { return GetValue(RestartGameProperty); }
@@ -108,6 +115,11 @@ namespace Mesen.Controls
 
 			IsVisibleProperty.Changed.AddClassHandler<StateGrid>((x, e) => {
 				if(x.IsVisible) {
+					foreach(var child in x.GetControl<WrapPanel>("SaveFilters").Children) {
+						if(child is Button filterButton) {
+							filterButton.Classes.Set("selected", filterButton.Tag == null);
+						}
+					}
 					x.Focus();
 				}
 			});
@@ -160,6 +172,18 @@ namespace Mesen.Controls
 		{
 			if(DataContext is RecentGamesViewModel model) {
 				model.Close();
+			}
+		}
+
+		private void OnFilterClick(object sender, RoutedEventArgs e)
+		{
+			if(sender is Button button && DataContext is RecentGamesViewModel model) {
+				foreach(var child in this.GetControl<WrapPanel>("SaveFilters").Children) {
+					if(child is Button filterButton) {
+						filterButton.Classes.Set("selected", filterButton == button);
+					}
+				}
+				model.SetSaveFilter(button.Tag is string tag && Enum.TryParse(tag, out SaveStateOrigin origin) ? origin : null);
 			}
 		}
 
@@ -239,6 +263,7 @@ namespace Mesen.Controls
 			ShowArrows = Entries.Count > elementsPerPage;
 			ShowClose = Mode != GameScreenMode.RecentGames || EmuApi.IsRunning();
 			ShowRestart = Mode == GameScreenMode.RecentGames;
+			ShowSaveFilters = Mode == GameScreenMode.SaveStatePicker;
 
 			List<StateGridEntry> entries = new();
 			for(int row = 0; row < rowCount; row++) {

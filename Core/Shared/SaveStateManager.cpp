@@ -92,9 +92,16 @@ bool SaveStateManager::SaveState(string filepath, bool showSuccessMessage)
 		{
 			auto lock = _emu->AcquireLock();
 			SaveState(file);
+			file.flush();
+			if(!file) {
+				return false;
+			}
 			_emu->ProcessEvent(EventType::StateSaved);
 		}
 		file.close();
+		if(!file) {
+			return false;
+		}
 
 		if(showSuccessMessage) {
 			MessageManager::DisplayMessage("SaveStates", "SaveStateSavedFile", filepath);
@@ -106,11 +113,28 @@ bool SaveStateManager::SaveState(string filepath, bool showSuccessMessage)
 
 void SaveStateManager::SaveState(int stateIndex, bool displayMessage)
 {
-	string filepath = SaveStateManager::GetStateFilepath(stateIndex);
+	string filepath = stateIndex == 1 || stateIndex == 2
+		? GetTimestampedFilepath("", GetQuickSlotDirectory(stateIndex))
+		: GetStateFilepath(stateIndex);
 	if(SaveState(filepath, false)) {
+		if(stateIndex == 1 || stateIndex == 2) {
+			SaveStateOrigin origin = stateIndex == 1 ? SaveStateOrigin::Slot1 : SaveStateOrigin::Slot2;
+			uint32_t count = 0;
+			for(const SaveStateInfo& info : GetSaveStateList()) {
+				if(info.origin == origin && ++count > MaxQuickSlotSaves && !DeleteSaveState(info.filepath)) {
+					MessageManager::DisplayMessage("Error", "UnexpectedError", "Could not delete old save state: " + info.filepath);
+				}
+			}
+		}
 		if(displayMessage) {
 			MessageManager::DisplayMessage("SaveStates", "SaveStateSaved", std::to_string(stateIndex));
 		}
+	} else {
+		if(stateIndex == 1 || stateIndex == 2) {
+			std::error_code ec;
+			std::filesystem::remove(std::filesystem::u8path(filepath), ec);
+		}
+		MessageManager::DisplayMessage("Error", "UnexpectedError", "Could not save state: " + filepath);
 	}
 }
 
@@ -253,7 +277,16 @@ bool SaveStateManager::LoadState(string filepath, bool showSuccessMessage)
 
 bool SaveStateManager::LoadState(int stateIndex)
 {
-	string filepath = SaveStateManager::GetStateFilepath(stateIndex);
+	string filepath = GetStateFilepath(stateIndex);
+	if(stateIndex == 1 || stateIndex == 2) {
+		SaveStateOrigin origin = stateIndex == 1 ? SaveStateOrigin::Slot1 : SaveStateOrigin::Slot2;
+		for(const SaveStateInfo& info : GetSaveStateList()) {
+			if(info.origin == origin) {
+				filepath = info.filepath;
+				break;
+			}
+		}
+	}
 	if(LoadState(filepath, false)) {
 		MessageManager::DisplayMessage("SaveStates", "SaveStateLoaded", std::to_string(stateIndex));
 		return true;
@@ -386,7 +419,14 @@ string SaveStateManager::GetRomSaveStateDirectory()
 	return folder;
 }
 
-string SaveStateManager::GetTimestampedFilepath(const char* prefix)
+string SaveStateManager::GetQuickSlotDirectory(int stateIndex)
+{
+	string folder = FolderUtilities::CombinePath(GetRomSaveStateDirectory(), "Slot" + std::to_string(stateIndex));
+	FolderUtilities::CreateFolder(folder);
+	return folder;
+}
+
+string SaveStateManager::GetTimestampedFilepath(const char* prefix, const string& directory)
 {
 	time_t now = std::time(nullptr);
 	tm localTime = {};
@@ -399,7 +439,23 @@ string SaveStateManager::GetTimestampedFilepath(const char* prefix)
 	char buffer[32];
 	std::strftime(buffer, sizeof(buffer), "%Y-%m-%d_%H-%M-%S", &localTime);
 
-	string folder = GetRomSaveStateDirectory();
+	string folder = directory.empty() ? GetRomSaveStateDirectory() : directory;
+	if(!directory.empty()) {
+		string base = string(prefix) + buffer + "_";
+		uint64_t highest = 0;
+		for(const string& file : FolderUtilities::GetFilesInFolder(folder, { ".mss" }, false)) {
+			string name = FolderUtilities::GetFilename(file, false);
+			string suffix = name.size() == base.size() + 10 && name.rfind(base, 0) == 0 ? name.substr(base.size()) : "";
+			if(!suffix.empty() && std::all_of(suffix.begin(), suffix.end(), [](char c) { return c >= '0' && c <= '9'; })) {
+				highest = std::max(highest, (uint64_t)std::strtoull(suffix.c_str(), nullptr, 10));
+			}
+		}
+		string suffix = std::to_string(highest + 1);
+		if(suffix.size() < 10) {
+			suffix.insert(0, 10 - suffix.size(), '0');
+		}
+		return FolderUtilities::CombinePath(folder, base + suffix + ".mss");
+	}
 	string filepath = FolderUtilities::CombinePath(folder, string(prefix) + buffer + ".mss");
 
 	//Multiple saves within the same second get a numeric suffix
@@ -496,22 +552,39 @@ vector<SaveStateInfo> SaveStateManager::GetSaveStateList()
 	string romName = FolderUtilities::GetFilename(_emu->GetRomInfo().RomFile.GetFileName(), false);
 	string folder = GetRomSaveStateDirectory();
 
-	for(string& file : FolderUtilities::GetFilesInFolder(folder, { ".mss" }, false)) {
-		SaveStateInfo info;
-		info.filepath = file;
-		info.romName = romName;
-		info.timestamp = ParseTimestampFromFilename(file);
-		info.origin = GetOrigin(file);
+	auto addFiles = [&](const string& directory, SaveStateOrigin origin) {
+		for(string& file : FolderUtilities::GetFilesInFolder(directory, { ".mss" }, false)) {
+			SaveStateInfo info;
+			info.filepath = file;
+			info.romName = romName;
+			info.timestamp = ParseTimestampFromFilename(file);
+			info.origin = origin == SaveStateOrigin::Manual ? GetOrigin(file) : origin;
 
-		ifstream stream(file, ios::binary | ios::ate);
-		info.fileSize = stream ? (uint32_t)stream.tellg() : 0;
+			ifstream stream(file, ios::binary | ios::ate);
+			info.fileSize = stream ? (uint32_t)stream.tellg() : 0;
 
-		result.push_back(info);
-	}
+			result.push_back(info);
+		}
+	};
+	addFiles(folder, SaveStateOrigin::Manual);
+	addFiles(FolderUtilities::CombinePath(folder, "Slot1"), SaveStateOrigin::Slot1);
+	addFiles(FolderUtilities::CombinePath(folder, "Slot2"), SaveStateOrigin::Slot2);
 
 	//Newest first
 	std::sort(result.begin(), result.end(), [](const SaveStateInfo& a, const SaveStateInfo& b) {
-		return a.timestamp > b.timestamp;
+		std::error_code ecA, ecB;
+		auto timeA = std::filesystem::last_write_time(std::filesystem::u8path(a.filepath), ecA);
+		auto timeB = std::filesystem::last_write_time(std::filesystem::u8path(b.filepath), ecB);
+		if((bool)ecA != (bool)ecB) {
+			return !ecA;
+		}
+		if(!ecA && timeA != timeB) {
+			return timeA > timeB;
+		}
+		if(a.timestamp != b.timestamp) {
+			return a.timestamp > b.timestamp;
+		}
+		return a.filepath > b.filepath;
 	});
 	return result;
 }

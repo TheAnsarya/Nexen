@@ -25,6 +25,7 @@ namespace Mesen.ViewModels
 		[Reactive] public string Title { get; private set; } = "";
 		[Reactive] public GameScreenMode Mode { get; private set; }
 		[Reactive] public List<RecentGameInfo> GameEntries { get; private set; } = new List<RecentGameInfo>();
+		private SaveStateOrigin? _saveFilter;
 		
 		public RecentGamesViewModel()
 		{
@@ -61,9 +62,11 @@ namespace Mesen.ViewModels
 					NeedResume = Pause();
 				}
 
+				_saveFilter = null;
 				Title = ResourceHelper.GetMessage("SaveStatePickerTitle");
 				List<RecentGameInfo> entries = GetTimestampedEntries();
 				ShowEntries(entries);
+				ApplySaveFilter(entries);
 				if(entries.Count == 0) {
 					EmuApi.DisplayMessage("SaveStates", "NoSaveStates");
 				}
@@ -144,6 +147,8 @@ namespace Mesen.ViewModels
 				(string label, string color) = state.Origin switch {
 					SaveStateOrigin.Auto => (ResourceHelper.GetMessage("AutoSave"), "#2E9E5B"),
 					SaveStateOrigin.RecentPlay => (ResourceHelper.GetMessage("RecentPlaySave"), "#D9822B"),
+					SaveStateOrigin.Slot1 => (ResourceHelper.GetMessage("QuickSlot1"), "#7134A6"),
+					SaveStateOrigin.Slot2 => (ResourceHelper.GetMessage("QuickSlot2"), "#7134A6"),
 					_ => (ResourceHelper.GetMessage("ManualSave"), "#1E6FD9")
 				};
 
@@ -152,6 +157,7 @@ namespace Mesen.ViewModels
 					Name = state.Timestamp.ToString("g"),
 					BadgeText = label,
 					BadgeColor = color,
+					Origin = state.Origin,
 					Timestamp = state.Timestamp,
 					OnDeleted = RefreshPicker,
 					PauseAfterLoad = () => PauseLoadedGame,
@@ -168,11 +174,24 @@ namespace Mesen.ViewModels
 			}
 
 			List<RecentGameInfo> entries = GetTimestampedEntries();
-			GameEntries = entries;
 			if(entries.Count == 0) {
 				Close();
 				EmuApi.DisplayMessage("SaveStates", "NoSaveStates");
+			} else {
+				ApplySaveFilter(entries);
 			}
+		}
+
+		public void SetSaveFilter(SaveStateOrigin? filter)
+		{
+			_saveFilter = filter;
+			ApplySaveFilter(GetTimestampedEntries());
+		}
+
+		private void ApplySaveFilter(List<RecentGameInfo> entries)
+		{
+			GameEntries = entries.Where(entry => !_saveFilter.HasValue || entry.Origin == _saveFilter ||
+				(_saveFilter == SaveStateOrigin.Slot1 && entry.Origin == SaveStateOrigin.Slot2)).ToList();
 		}
 
 		private void ResumeIfNeeded()
@@ -205,6 +224,7 @@ namespace Mesen.ViewModels
 		public string Name { get; set; } = "";
 		public string BadgeText { get; set; } = "";
 		public string BadgeColor { get; set; } = "#1E6FD9";
+		public SaveStateOrigin Origin { get; set; }
 
 		//Set for timestamped saves (picker mode)
 		public DateTime? Timestamp { get; set; }
