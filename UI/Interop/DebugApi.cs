@@ -439,6 +439,8 @@ namespace Mesen.Interop
 		}
 
 		[DllImport(DllPath)] public static extern void ResetProfiler(CpuType type);
+		[DllImport(DllPath)] public static extern void SetProfilerEnabled(CpuType type, [MarshalAs(UnmanagedType.I1)] bool enabled);
+		[DllImport(DllPath)] public static extern bool AreMemoryAccessCountsEnabled();
 		[DllImport(DllPath, EntryPoint = "GetProfilerData")] private static extern void GetProfilerDataWrapper(CpuType type, IntPtr profilerData, ref UInt32 functionCount);
 		public static unsafe int GetProfilerData(CpuType type, ref ProfiledFunction[] profilerData)
 		{

@@ -220,15 +220,18 @@ namespace Mesen.Debugger.Utilities
 			}
 
 			bool showPreview = false;
+			AddressCounters counters = new();
 			if(relAddress >= 0 || absAddress?.Address >= 0) {
 				uint valueAddress = (uint)(absAddress?.Address >= 0 ? absAddress.Value.Address : relAddress);
 				MemoryType valueMemType = absAddress?.Address >= 0 ? absAddress.Value.Type : cpuMemType;
 				
-				AddressCounters counters = DebugApi.GetMemoryAccessCounts(valueAddress, 1, valueMemType)[0];
-				if(counters.ExecStamp > 0) {
-					showPreview = true;
-				} else if(valueMemType.SupportsCdl()) {
-					showPreview = DebugApi.GetCdlData(valueAddress, 1, valueMemType)[0].HasFlag(CdlFlags.Code);
+				bool countersEnabled = DebugApi.AreMemoryAccessCountsEnabled();
+				if(countersEnabled) {
+					counters = DebugApi.GetMemoryAccessCounts(valueAddress, 1, valueMemType)[0];
+					showPreview = counters.ExecStamp > 0;
+				}
+				if(valueMemType.SupportsCdl()) {
+					showPreview |= DebugApi.GetCdlData(valueAddress, 1, valueMemType)[0].HasFlag(CdlFlags.Code);
 				}
 
 				int byteValue = DebugApi.GetMemoryValue(valueMemType, valueAddress);

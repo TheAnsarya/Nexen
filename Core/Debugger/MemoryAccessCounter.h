@@ -34,12 +34,18 @@ class MemoryAccessCounter
 {
 private:
 	vector<AddressCounters> _counters[DebugUtilities::GetMemoryTypeCount()];
+	vector<uint8_t> _initializedMemory[DebugUtilities::GetMemoryTypeCount()];
 
 	Debugger* _debugger = nullptr;
 	bool _enableBreakOnUninitRead = false;
+	atomic<bool> _countersEnabled = false;
 
 public:
 	MemoryAccessCounter(Debugger *debugger);
+
+	void Enable();
+	void Disable();
+	bool IsEnabled();
 
 	template<uint8_t accessWidth = 1> ReadResult ProcessMemoryRead(AddressInfo& addressInfo, uint64_t masterClock);
 	template<uint8_t accessWidth = 1> void ProcessMemoryWrite(AddressInfo& addressInfo, uint64_t masterClock);

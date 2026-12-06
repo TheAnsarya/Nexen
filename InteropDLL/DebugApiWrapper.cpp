@@ -106,6 +106,8 @@ extern "C"
 	}
 
 	DllExport void __stdcall ResetProfiler(CpuType cpuType) { WithToolVoid(GetCallstackManager(cpuType), GetProfiler()->Reset()); }
+	DllExport void __stdcall SetProfilerEnabled(CpuType cpuType, bool enabled) { WithToolVoid(GetCallstackManager(cpuType), GetProfiler()->SetEnabled(enabled)); }
+	DllExport bool __stdcall AreMemoryAccessCountsEnabled() { return WithDebugger(bool, GetMemoryAccessCounter()->IsEnabled()); }
 
 	DllExport void __stdcall GetConsoleState(BaseState& state, ConsoleType consoleType) { WithDebugger(void, GetConsoleState(state, consoleType)); }
 	DllExport void __stdcall GetCpuState(BaseState& state, CpuType cpuType) { WithDebugger(void, GetCpuState(state, cpuType)); }

@@ -31,6 +31,7 @@ private:
 	uint64_t _currentCycleCount = 0;
 	uint64_t _prevMasterClock = 0;
 	int32_t _currentFunction = -1;
+	atomic<bool> _enabled = false;
 
 	void InternalReset();
 	void UpdateCycles();
@@ -41,6 +42,7 @@ public:
 
 	void StackFunction(AddressInfo& addr, StackFrameFlags stackFlag);
 	void UnstackFunction();
+	void SetEnabled(bool enabled);
 
 	void Reset();
 	void ResetState();

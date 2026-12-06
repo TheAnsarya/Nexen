@@ -95,6 +95,9 @@ namespace Mesen.Debugger.ViewModels
 
 		protected override void DisposeView()
 		{
+			foreach(ProfilerTab tab in ProfilerTabs) {
+				DebugApi.SetProfilerEnabled(tab.CpuType, false);
+			}
 			LabelManager.OnLabelUpdated -= LabelManager_OnLabelUpdated;
 		}
 
@@ -108,6 +111,10 @@ namespace Mesen.Debugger.ViewModels
 
 		public void UpdateAvailableTabs()
 		{
+			foreach(ProfilerTab tab in ProfilerTabs) {
+				DebugApi.SetProfilerEnabled(tab.CpuType, false);
+			}
+
 			List<ProfilerTab> tabs = new();
 			foreach(CpuType type in EmuApi.GetRomInfo().CpuTypes) {
 				if(type.SupportsCallStack()) {
@@ -120,6 +127,9 @@ namespace Mesen.Debugger.ViewModels
 
 			ProfilerTabs = tabs;
 			SelectedTab = tabs[0];
+			foreach(ProfilerTab tab in tabs) {
+				DebugApi.SetProfilerEnabled(tab.CpuType, true);
+			}
 		}
 
 		public void RefreshData()

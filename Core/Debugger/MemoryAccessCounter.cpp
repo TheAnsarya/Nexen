@@ -15,10 +15,35 @@ MemoryAccessCounter::MemoryAccessCounter(Debugger* debugger)
 
 	for(int i = (int)DebugUtilities::GetLastCpuMemoryType() + 1; i < DebugUtilities::GetMemoryTypeCount(); i++) {
 		uint32_t memSize = _debugger->GetMemoryDumper()->GetMemorySize((MemoryType)i);
-		if(memSize > 0) {
+		if(memSize > 0 && DebugUtilities::IsVolatileRam((MemoryType)i)) {
+			_initializedMemory[i] = vector<uint8_t>(memSize);
+		}
+	}
+}
+
+void MemoryAccessCounter::Enable()
+{
+	if(_countersEnabled.load(std::memory_order_acquire)) {
+		return;
+	}
+
+	for(int i = (int)DebugUtilities::GetLastCpuMemoryType() + 1; i < DebugUtilities::GetMemoryTypeCount(); i++) {
+		uint32_t memSize = _debugger->GetMemoryDumper()->GetMemorySize((MemoryType)i);
+		if(memSize > 0 && _counters[i].empty()) {
 			_counters[i] = vector<AddressCounters>(memSize);
 		}
 	}
+	_countersEnabled.store(true, std::memory_order_release);
+}
+
+void MemoryAccessCounter::Disable()
+{
+	_countersEnabled.store(false, std::memory_order_release);
+}
+
+bool MemoryAccessCounter::IsEnabled()
+{
+	return _countersEnabled.load(std::memory_order_acquire);
 }
 
 template<uint8_t accessWidth>
@@ -29,13 +54,23 @@ ReadResult MemoryAccessCounter::ProcessMemoryRead(AddressInfo &addressInfo, uint
 	}
 
 	ReadResult result = ReadResult::Normal;
+	bool countersEnabled = _countersEnabled.load(std::memory_order_acquire);
 	for(int i = 0; i < accessWidth; i++) {
-		AddressCounters& counts = _counters[(int)addressInfo.Type][addressInfo.Address+i];
-		if(_enableBreakOnUninitRead && counts.WriteStamp == 0 && DebugUtilities::IsVolatileRam(addressInfo.Type)) {
-			result = (ReadResult)((int)result | (int)(counts.ReadStamp == 0 ? ReadResult::FirstUninitRead : ReadResult::UninitRead));
+		int32_t address = addressInfo.Address + i;
+		vector<uint8_t>& initializedMemory = _initializedMemory[(int)addressInfo.Type];
+		bool trackInitialization = address < (int)initializedMemory.size();
+		uint8_t state = trackInitialization ? initializedMemory[address] : 0;
+		if(_enableBreakOnUninitRead && trackInitialization && (state & 2) == 0) {
+			constexpr uint8_t ReadBeforeWrite = 1;
+			result = (ReadResult)((int)result | (int)((state & ReadBeforeWrite) == 0 ? ReadResult::FirstUninitRead : ReadResult::UninitRead));
+			initializedMemory[address] |= ReadBeforeWrite;
 		}
-		counts.ReadStamp = masterClock;
-		counts.ReadCounter++;
+
+		if(countersEnabled) {
+			AddressCounters& counts = _counters[(int)addressInfo.Type][address];
+			counts.ReadStamp = masterClock;
+			counts.ReadCounter++;
+		}
 	}
 	return result;
 }
@@ -47,10 +82,18 @@ void MemoryAccessCounter::ProcessMemoryWrite(AddressInfo& addressInfo, uint64_t 
 		return;
 	}
 
+	bool countersEnabled = _countersEnabled.load(std::memory_order_acquire);
 	for(int i = 0; i < accessWidth; i++) {
-		AddressCounters& counts = _counters[(int)addressInfo.Type][addressInfo.Address+i];
-		counts.WriteStamp = masterClock;
-		counts.WriteCounter++;
+		int32_t address = addressInfo.Address + i;
+		vector<uint8_t>& initializedMemory = _initializedMemory[(int)addressInfo.Type];
+		if(address < (int)initializedMemory.size()) {
+			initializedMemory[address] |= 2;
+		}
+		if(countersEnabled) {
+			AddressCounters& counts = _counters[(int)addressInfo.Type][address];
+			counts.WriteStamp = masterClock;
+			counts.WriteCounter++;
+		}
 	}
 }
 
@@ -58,6 +101,10 @@ template<uint8_t accessWidth>
 void MemoryAccessCounter::ProcessMemoryExec(AddressInfo& addressInfo, uint64_t masterClock)
 {
 	if(addressInfo.Address < 0) {
+		return;
+	}
+
+	if(!_countersEnabled.load(std::memory_order_acquire)) {
 		return;
 	}
 
@@ -73,12 +120,15 @@ void MemoryAccessCounter::ResetCounts()
 	DebugBreakHelper helper(_debugger);
 	for(int i = 0; i < DebugUtilities::GetMemoryTypeCount(); i++) {
 		memset(_counters[i].data(), 0, _counters[i].size() * sizeof(AddressCounters));
+		memset(_initializedMemory[i].data(), 0, _initializedMemory[i].size());
 	}
 	_enableBreakOnUninitRead = _debugger->GetConsole()->GetMasterClock() < 1000;
 }
 
 void MemoryAccessCounter::GetAccessCounts(uint32_t offset, uint32_t length, MemoryType memoryType, AddressCounters counts[])
 {
+	Enable();
+
 	if(DebugUtilities::IsRelativeMemory(memoryType)) {
 		AddressInfo addr = {};
 		addr.Type = memoryType;

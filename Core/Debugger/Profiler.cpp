@@ -23,6 +23,10 @@ Profiler::~Profiler()
 
 void Profiler::StackFunction(AddressInfo &addr, StackFrameFlags stackFlag)
 {
+	if(!_enabled.load(std::memory_order_acquire)) {
+		return;
+	}
+
 	if(addr.Address >= 0) {
 		uint32_t key = addr.Address | ((uint8_t)addr.Type << 24);
 		if(_functions.find(key) == _functions.end()) {
@@ -77,6 +81,10 @@ void Profiler::UpdateCycles()
 
 void Profiler::UnstackFunction()
 {
+	if(!_enabled.load(std::memory_order_acquire)) {
+		return;
+	}
+
 	if(!_functionStack.empty()) {
 		UpdateCycles();
 
@@ -93,6 +101,16 @@ void Profiler::UnstackFunction()
 		_currentCycleCount = _cycleCountStack.back() + _currentCycleCount;
 		_cycleCountStack.pop_back();
 	}
+}
+
+void Profiler::SetEnabled(bool enabled)
+{
+	if(_enabled.load(std::memory_order_acquire) == enabled) {
+		return;
+	}
+
+	_enabled.store(enabled, std::memory_order_release);
+	ResetState();
 }
 
 void Profiler::Reset()
@@ -123,7 +141,8 @@ void Profiler::InternalReset()
 void Profiler::GetProfilerData(ProfiledFunction* profilerData, uint32_t& functionCount)
 {
 	DebugBreakHelper helper(_debugger);
-	
+	SetEnabled(true);
+
 	UpdateCycles();
 
 	functionCount = 0;
