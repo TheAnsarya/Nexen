@@ -127,6 +127,7 @@ namespace Mesen.Controls
 			BadgeText = game.BadgeText;
 			BadgeBrush = Brush.Parse(game.BadgeColor);
 
+			this.GetControl<Button>("ImageButton").Classes.Set("saveState", game.Timestamp.HasValue);
 			bool fileExists = File.Exists(game.FileName);
 			if(game.Timestamp.HasValue) {
 				SubTitle = game.Timestamp.Value.ToString("dddd");

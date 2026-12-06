@@ -29,6 +29,9 @@
 			<Setter Property="BorderBrush" Value="#0088E7" />
 			<Setter Property="Background" Value="#FF3A3A3A" />
 		</Style>
+		<Style Selector="Button.saveState">
+			<Setter Property="CornerRadius" Value="10" />
+		</Style>
 	</UserControl.Styles>
 	
 	<DockPanel Margin="2 2 2 7">
@@ -59,14 +62,16 @@
 				VerticalAlignment="Stretch"
 				Padding="0"
 			>
-				<c:ImageAspectRatio
-					Source="{Binding Image, ElementName=root}"
-					AspectRatio="{Binding AspectRatio, ElementName=root}"
-					RenderOptions.BitmapInterpolationMode="LowQuality"
-					Stretch="Fill"
-					StretchDirection="Both"
-					VerticalAlignment="Center"
-				/>
+				<Border CornerRadius="{Binding CornerRadius, ElementName=ImageButton}" ClipToBounds="True" VerticalAlignment="Center">
+					<c:ImageAspectRatio
+						Source="{Binding Image, ElementName=root}"
+						AspectRatio="{Binding AspectRatio, ElementName=root}"
+						RenderOptions.BitmapInterpolationMode="LowQuality"
+						Stretch="Fill"
+						StretchDirection="Both"
+						VerticalAlignment="Center"
+					/>
+				</Border>
 			</Button>
 			<Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="5" IsVisible="{Binding BadgeText.Length, ElementName=root}" Background="{Binding BadgeBrush, ElementName=root}" BorderBrush="#CCFFFFFF" BorderThickness="1" CornerRadius="3" Padding="5 2" IsHitTestVisible="False">
 				<TextBlock Text="{Binding BadgeText, ElementName=root}" Foreground="White" FontSize="11" />
