@@ -40,6 +40,10 @@ private:
 	string GetRomSaveStateDirectory();
 	string GetTimestampedFilepath(const char* prefix = "", const string& folder = "");
 	string GetQuickSlotDirectory(int stateIndex);
+	string GetOriginDirectory(SaveStateOrigin origin, bool create);
+	void AddStatesFromFolder(vector<SaveStateInfo>& result, const string& directory, SaveStateOrigin origin);
+	void MoveLegacyOriginFiles();
+	vector<SaveStateInfo> GetOriginStateList(SaveStateOrigin origin);
 	void PruneOrigin(SaveStateOrigin origin);
 	static time_t ParseTimestampFromFilename(const string& filename);
 	void SaveVideoData(ostream& stream);
