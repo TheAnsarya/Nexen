@@ -3,7 +3,7 @@ using Avalonia.Data.Converters;
 using System;
 using System.Globalization;
 
-namespace Mesen.Debugger.Utilities
+namespace Nexen.Debugger.Utilities
 {
 	public class HexConverter : IValueConverter
 	{

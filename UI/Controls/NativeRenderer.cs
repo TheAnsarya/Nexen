@@ -2,12 +2,12 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Platform;
-using Mesen.Config;
-using Mesen.Interop;
-using Mesen.ViewModels;
+using Nexen.Config;
+using Nexen.Interop;
+using Nexen.ViewModels;
 using System;
 
-namespace Mesen
+namespace Nexen
 {
 	public class NativeRenderer : NativeControlHost
 	{

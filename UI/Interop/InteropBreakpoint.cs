@@ -1,8 +1,8 @@
-﻿using Mesen.Debugger;
+﻿using Nexen.Debugger;
 using System;
 using System.Runtime.InteropServices;
 
-namespace Mesen.Interop
+namespace Nexen.Interop
 {
 	public struct InteropBreakpoint
 	{

@@ -3,19 +3,19 @@ using System;
 using System.Collections.Generic;
 using System.Reactive.Linq;
 using System.Linq;
-using Mesen.Config;
+using Nexen.Config;
 using System.IO;
 using System.Xml.Serialization;
-using Mesen.Utilities;
+using Nexen.Utilities;
 using System.Reflection;
 using Avalonia.Controls.Selection;
 using ReactiveUI;
-using Mesen.Interop;
+using Nexen.Interop;
 using Avalonia.Controls;
 using System.IO.Compression;
 using System.Text.Json;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class CheatDatabaseViewModel : DisposableViewModel
 	{
@@ -34,7 +34,7 @@ namespace Mesen.ViewModels
 			try {
 				string? dbContent = DependencyHelper.GetFileContent("CheatDb." + consoleType.ToString() + ".json");
 				if(dbContent != null) {
-					cheatDb = (CheatDatabase?)JsonSerializer.Deserialize(dbContent, typeof(CheatDatabase), MesenCamelCaseSerializerContext.Default) ?? new CheatDatabase();
+					cheatDb = (CheatDatabase?)JsonSerializer.Deserialize(dbContent, typeof(CheatDatabase), NexenCamelCaseSerializerContext.Default) ?? new CheatDatabase();
 				}
 			} catch { }
 

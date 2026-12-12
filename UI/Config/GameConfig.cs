@@ -1,6 +1,6 @@
-﻿using Mesen.Interop;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+﻿using Nexen.Interop;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -12,7 +12,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class GameConfig : BaseConfig<GameConfig>
 	{
@@ -38,7 +38,7 @@ namespace Mesen.Config
 				string? fileData = FileHelper.ReadAllText(path);
 				if(fileData != null) {
 					try {
-						cfg = (GameConfig?)JsonSerializer.Deserialize(fileData, typeof(GameConfig), MesenSerializerContext.Default);
+						cfg = (GameConfig?)JsonSerializer.Deserialize(fileData, typeof(GameConfig), NexenSerializerContext.Default);
 						if(cfg != null) {
 							return cfg;
 						}
@@ -55,7 +55,7 @@ namespace Mesen.Config
 		{
 			string romName = MainWindowViewModel.Instance.RomInfo.GetRomName();
 			string path = Path.Combine(ConfigManager.GameConfigFolder, romName + ".json");
-			FileHelper.WriteAllText(path, JsonSerializer.Serialize(this, typeof(GameConfig), MesenSerializerContext.Default));
+			FileHelper.WriteAllText(path, JsonSerializer.Serialize(this, typeof(GameConfig), NexenSerializerContext.Default));
 		}
 	}
 

@@ -4,16 +4,16 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Threading;
-using Mesen.Config;
-using Mesen.Interop;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Interop;
+using Nexen.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reactive.Disposables;
 
-namespace Mesen.Debugger.Controls
+namespace Nexen.Debugger.Controls
 {
 	public class DisassemblyViewer : Control
 	{
@@ -237,7 +237,7 @@ namespace Mesen.Debugger.Controls
 				InternalRender(context);
 			} catch(Exception ex) {
 				Dispatcher.UIThread.Post(() => {
-					MesenMsgBox.ShowException(ex);
+					NexenMsgBox.ShowException(ex);
 				});
 			}
 		}

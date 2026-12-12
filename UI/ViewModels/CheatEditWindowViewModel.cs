@@ -2,16 +2,16 @@
 using System;
 using System.Reactive.Linq;
 using System.Linq;
-using Mesen.Interop;
-using Mesen.Config;
+using Nexen.Interop;
+using Nexen.Config;
 using ReactiveUI;
 using System.Text;
 using Avalonia.Controls;
 using System.Collections.Generic;
-using Mesen.Utilities;
-using Mesen.Windows;
+using Nexen.Utilities;
+using Nexen.Windows;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class CheatEditWindowViewModel : DisposableViewModel
 	{

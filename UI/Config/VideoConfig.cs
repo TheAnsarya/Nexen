@@ -1,5 +1,5 @@
-﻿using Mesen.Interop;
-using Mesen.Utilities;
+﻿using Nexen.Interop;
+using Nexen.Utilities;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class VideoConfig : BaseConfig<VideoConfig>
 	{

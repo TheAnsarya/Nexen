@@ -1,23 +1,23 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Debugger.ViewModels;
-using Mesen.Debugger.Labels;
-using Mesen.Debugger.Windows;
+using Nexen.Debugger.ViewModels;
+using Nexen.Debugger.Labels;
+using Nexen.Debugger.Windows;
 using System;
-using static Mesen.Debugger.ViewModels.LabelListViewModel;
+using static Nexen.Debugger.ViewModels.LabelListViewModel;
 using Avalonia.Input;
 using DataBoxControl;
-using Mesen.Debugger.Utilities;
+using Nexen.Debugger.Utilities;
 using System.Collections.Generic;
 using AvaloniaEdit.Editing;
-using Mesen.Interop;
-using Mesen.Config;
-using Mesen.Utilities;
+using Nexen.Interop;
+using Nexen.Config;
+using Nexen.Utilities;
 
-namespace Mesen.Debugger.Views
+namespace Nexen.Debugger.Views
 {
-	public class RegisterTabView : MesenUserControl
+	public class RegisterTabView : NexenUserControl
 	{
 		public RegisterViewerTab Model => (RegisterViewerTab)DataContext!;
 

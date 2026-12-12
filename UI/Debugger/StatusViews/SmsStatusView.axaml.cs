@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 
-namespace Mesen.Debugger.StatusViews
+namespace Nexen.Debugger.StatusViews
 {
 	public class SmsStatusView : UserControl
 	{

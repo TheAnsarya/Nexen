@@ -1,4 +1,4 @@
-﻿using Mesen.Config;
+﻿using Nexen.Config;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -8,7 +8,7 @@ using System.Reactive.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class ControllerConfigViewModel : ViewModelBase
 	{

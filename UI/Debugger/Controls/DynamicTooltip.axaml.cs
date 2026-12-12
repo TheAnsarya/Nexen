@@ -5,10 +5,10 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
-using Mesen.Config;
-using Mesen.Interop;
-using Mesen.Localization;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Interop;
+using Nexen.Localization;
+using Nexen.Utilities;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Globalization;
 
-namespace Mesen.Debugger.Controls
+namespace Nexen.Debugger.Controls
 {
 	public class DynamicTooltip : UserControl
 	{
@@ -54,9 +54,9 @@ namespace Mesen.Debugger.Controls
 
 		private void ComputeColumnWidth()
 		{
-			if(Application.Current?.Resources["MesenFont"] is FontFamily mesenFont && Application.Current?.Resources["MesenFontSize"] is double fontSize) {
+			if(Application.Current?.Resources["NexenFont"] is FontFamily nexenFont && Application.Current?.Resources["NexenFontSize"] is double fontSize) {
 				int maxWidth = 0;
-				Typeface typeface = new Typeface(mesenFont, FontStyle.Normal, FontWeight.Bold);
+				Typeface typeface = new Typeface(nexenFont, FontStyle.Normal, FontWeight.Bold);
 				foreach(var item in Items) {
 					if(item is TooltipSeparator || item is CustomTooltipEntry) {
 						continue;

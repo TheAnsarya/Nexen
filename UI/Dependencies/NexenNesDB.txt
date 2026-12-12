@@ -1,6 +1,6 @@
 ###################################################################################
 #
-# Mesen Game Database
+# Nexen Game Database
 #
 # Automatically generated database based on Nestopia's DB and NesCartDB
 #

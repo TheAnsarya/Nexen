@@ -1,8 +1,8 @@
 ﻿using Avalonia.Threading;
-using Mesen.Config;
-using Mesen.Interop;
-using Mesen.ViewModels;
-using Mesen.Windows;
+using Nexen.Config;
+using Nexen.Interop;
+using Nexen.ViewModels;
+using Nexen.Windows;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public static class RomTestHelper
 	{

@@ -1,16 +1,16 @@
 using Avalonia.Controls;
 using System;
 using Avalonia.Markup.Xaml;
-using Mesen.Config;
+using Nexen.Config;
 using Avalonia.Interactivity;
-using Mesen.ViewModels;
-using Mesen.Utilities;
+using Nexen.ViewModels;
+using Nexen.Utilities;
 using Avalonia.Input;
 using System.ComponentModel;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class ControllerConfigWindow : MesenWindow
+	public class ControllerConfigWindow : NexenWindow
 	{
 		private ControllerConfigViewModel Model => (ControllerConfigViewModel)DataContext!;
 		private bool _promptToSave = true;
@@ -35,7 +35,7 @@ namespace Mesen.Windows
 
 		private async void DisplaySaveChangesPrompt()
 		{
-			DialogResult result = await MesenMsgBox.Show(this, "PromptKeepChanges", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+			DialogResult result = await NexenMsgBox.Show(this, "PromptKeepChanges", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
 			switch(result) {
 				case DialogResult.Yes: _promptToSave = false; Close(true); break;
 				case DialogResult.No: _promptToSave = false; Close(false); break;

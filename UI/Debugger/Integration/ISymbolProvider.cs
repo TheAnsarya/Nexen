@@ -1,9 +1,9 @@
-﻿using Mesen.Interop;
+﻿using Nexen.Interop;
 using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Mesen.Debugger.Integration
+namespace Nexen.Debugger.Integration
 {
 	public interface ISymbolProvider
 	{

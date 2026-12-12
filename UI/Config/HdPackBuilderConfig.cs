@@ -1,9 +1,9 @@
-﻿using Mesen.Interop;
+﻿using Nexen.Interop;
 using ReactiveUI.Fody.Helpers;
 using System.Runtime.InteropServices;
 using System;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class HdPackBuilderConfig : BaseConfig<HdPackBuilderConfig>
 	{

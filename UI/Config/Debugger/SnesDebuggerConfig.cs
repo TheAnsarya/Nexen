@@ -1,7 +1,7 @@
 ﻿using ReactiveUI.Fody.Helpers;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class SnesDebuggerConfig : ViewModelBase
 	{

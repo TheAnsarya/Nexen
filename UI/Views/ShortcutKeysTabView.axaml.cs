@@ -1,10 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Mesen.Config.Shortcuts;
+using Nexen.Config.Shortcuts;
 using System.Collections.Generic;
 
-namespace Mesen.Views
+namespace Nexen.Views
 {
 	public class ShortcutKeysTabView : UserControl
 	{

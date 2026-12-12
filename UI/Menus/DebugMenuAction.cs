@@ -1,9 +1,9 @@
 ﻿using System;
-using Mesen.Config;
-using Mesen.Config.Shortcuts;
-using Mesen.Services;
+using Nexen.Config;
+using Nexen.Config.Shortcuts;
+using Nexen.Services;
 
-namespace Mesen.Menus;
+namespace Nexen.Menus;
 
 /// <summary>
 /// Menu action for debug menu items with debugger shortcuts (DbgShortKeys).

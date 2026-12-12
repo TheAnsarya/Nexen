@@ -1,7 +1,7 @@
-﻿using Mesen.Interop;
-using Mesen.Debugger.ViewModels;
+﻿using Nexen.Interop;
+using Nexen.Debugger.ViewModels;
 
-namespace Mesen.Debugger.Disassembly
+namespace Nexen.Debugger.Disassembly
 {
 	public class DisassemblyViewStyleProvider : BaseStyleProvider
 	{

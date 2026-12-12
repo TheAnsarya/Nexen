@@ -1,9 +1,9 @@
-﻿using Mesen.Config;
-using Mesen.Interop;
+﻿using Nexen.Config;
+using Nexen.Interop;
 using System;
 using System.Collections.Generic;
 
-namespace Mesen.Debugger.Labels
+namespace Nexen.Debugger.Labels
 {
 	public class DefaultLabelHelper
 	{

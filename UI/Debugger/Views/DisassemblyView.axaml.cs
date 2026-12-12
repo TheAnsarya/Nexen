@@ -5,22 +5,22 @@ using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Dock.Avalonia.Controls;
-using Mesen.Config;
-using Mesen.Debugger.Controls;
-using Mesen.Debugger.Disassembly;
-using Mesen.Debugger.Labels;
-using Mesen.Debugger.Utilities;
-using Mesen.Debugger.ViewModels;
-using Mesen.Debugger.ViewModels.DebuggerDock;
-using Mesen.Debugger.Windows;
-using Mesen.Interop;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Debugger.Controls;
+using Nexen.Debugger.Disassembly;
+using Nexen.Debugger.Labels;
+using Nexen.Debugger.Utilities;
+using Nexen.Debugger.ViewModels;
+using Nexen.Debugger.ViewModels.DebuggerDock;
+using Nexen.Debugger.Windows;
+using Nexen.Interop;
+using Nexen.Utilities;
 using System;
 using System.Collections.Generic;
 
-namespace Mesen.Debugger.Views
+namespace Nexen.Debugger.Views
 {
-	public class DisassemblyView : MesenUserControl
+	public class DisassemblyView : NexenUserControl
 	{
 		private DisassemblyViewModel Model => _model!;
 		private CpuType CpuType => Model.CpuType;

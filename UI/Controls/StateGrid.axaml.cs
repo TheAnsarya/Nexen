@@ -2,17 +2,17 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Markup.Xaml;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 using System;
 using Avalonia.Interactivity;
 using ReactiveUI;
 using System.Collections.Generic;
-using Mesen.Interop;
-using Mesen.Config;
+using Nexen.Interop;
+using Nexen.Config;
 using Avalonia.Threading;
 using System.Linq;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class StateGrid : UserControl
 	{

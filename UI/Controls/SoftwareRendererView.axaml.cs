@@ -5,21 +5,21 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
-using Mesen.Config;
-using Mesen.Localization;
+using Nexen.Config;
+using Nexen.Localization;
 using Avalonia.Interactivity;
 using Avalonia.Data;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using Mesen.Interop;
+using Nexen.Interop;
 using Splat.ModeDetection;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 using ReactiveUI.Fody.Helpers;
 using Avalonia.Media;
-using Mesen.Utilities;
+using Nexen.Utilities;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class SoftwareRendererView : UserControl
 	{

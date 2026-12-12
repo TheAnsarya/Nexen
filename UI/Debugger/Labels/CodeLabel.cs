@@ -1,12 +1,12 @@
-﻿using Mesen.Interop;
-using Mesen.Utilities;
+﻿using Nexen.Interop;
+using Nexen.Utilities;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Globalization;
 using System.Text;
 
-namespace Mesen.Debugger.Labels
+namespace Nexen.Debugger.Labels
 {
 	public class CodeLabel
 	{
@@ -142,7 +142,7 @@ namespace Mesen.Debugger.Labels
 
 		private static bool GetLegacyMemoryType(string name, out MemoryType type)
 		{
-			//For Mesen v1 & Mesen-S compatibility
+			//For Nexen v1 & Nexen-S compatibility
 			type = MemoryType.SnesMemory;
 			switch(name) {
 				case "REG": type = MemoryType.SnesRegister; break;

@@ -3,12 +3,12 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
-using Mesen.Interop;
-using Mesen.Utilities;
-using Mesen.Windows;
+using Nexen.Interop;
+using Nexen.Utilities;
+using Nexen.Windows;
 using System;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class ButtonWithIcon : Button
 	{

@@ -5,12 +5,12 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 using System;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class SetupWizardWindow : MesenWindow
+	public class SetupWizardWindow : NexenWindow
 	{
 		private SetupWizardViewModel _model;
 

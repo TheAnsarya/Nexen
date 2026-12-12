@@ -3,10 +3,10 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Mesen.Debugger.ViewModels;
+using Nexen.Debugger.ViewModels;
 using System;
 
-namespace Mesen.Debugger.Views
+namespace Nexen.Debugger.Views
 {
 	public class QuickSearchView : UserControl
 	{

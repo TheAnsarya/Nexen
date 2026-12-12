@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Xml;
-using Mesen.Interop;
+using Nexen.Interop;
 
-namespace Mesen.Localization
+namespace Nexen.Localization
 {
 	class ResourceHelper
 	{
@@ -21,7 +21,7 @@ namespace Mesen.Localization
 			try {
 				Assembly assembly = Assembly.GetExecutingAssembly();
 
-				using(StreamReader reader = new StreamReader(assembly.GetManifestResourceStream("Mesen.Localization.resources.en.xml")!)) {
+				using(StreamReader reader = new StreamReader(assembly.GetManifestResourceStream("Nexen.Localization.resources.en.xml")!)) {
 					_resources.LoadXml(reader.ReadToEnd());
 				}
 

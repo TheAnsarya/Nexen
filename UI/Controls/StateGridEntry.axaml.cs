@@ -5,17 +5,17 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using Mesen.Interop;
-using Mesen.Localization;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+using Nexen.Interop;
+using Nexen.Localization;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using System;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Threading.Tasks;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class StateGridEntry : UserControl
 	{
@@ -137,7 +137,7 @@ namespace Mesen.Controls
 					imageButton.ContextMenu = new ContextMenu() { ItemsSource = new[] { deleteItem } };
 				}
 			} else if(fileExists) {
-				if(Path.GetExtension(game.FileName) == "." + FileDialogHelper.MesenSaveStateExt) {
+				if(Path.GetExtension(game.FileName) == "." + FileDialogHelper.NexenSaveStateExt) {
 					SubTitle = new FileInfo(game.FileName).LastWriteTime.ToString();
 				} else {
 					DateTime writeTime = new FileInfo(game.FileName).LastWriteTime;
@@ -154,7 +154,7 @@ namespace Mesen.Controls
 					Bitmap? img = null;
 					double aspectRatio = 0;
 					try {
-						if(Path.GetExtension(game.FileName) == "." + FileDialogHelper.MesenSaveStateExt) {
+						if(Path.GetExtension(game.FileName) == "." + FileDialogHelper.NexenSaveStateExt) {
 							img = EmuApi.GetSaveStatePreview(game.FileName);
 						} else {
 							using FileStream? fs = FileHelper.OpenRead(game.FileName);

@@ -2,9 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media.Imaging;
-using Mesen.Utilities;
+using Nexen.Utilities;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class OptionSection : ItemsControl
 	{

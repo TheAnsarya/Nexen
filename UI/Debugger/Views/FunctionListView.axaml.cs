@@ -1,15 +1,15 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Debugger.ViewModels;
-using Mesen.Debugger.Labels;
-using Mesen.Debugger.Windows;
+using Nexen.Debugger.ViewModels;
+using Nexen.Debugger.Labels;
+using Nexen.Debugger.Windows;
 using System;
 using Avalonia.Input;
 using DataBoxControl;
-using static Mesen.Debugger.ViewModels.FunctionListViewModel;
+using static Nexen.Debugger.ViewModels.FunctionListViewModel;
 
-namespace Mesen.Debugger.Views
+namespace Nexen.Debugger.Views
 {
 	public class FunctionListView : UserControl
 	{

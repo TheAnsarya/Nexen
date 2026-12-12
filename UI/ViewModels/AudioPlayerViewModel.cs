@@ -1,5 +1,5 @@
-﻿using Mesen.Config;
-using Mesen.Interop;
+﻿using Nexen.Config;
+using Nexen.Interop;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class AudioPlayerViewModel : ViewModelBase
 	{

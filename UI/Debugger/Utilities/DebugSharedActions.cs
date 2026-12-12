@@ -1,16 +1,16 @@
 ﻿using Avalonia.Controls;
-using Mesen.Config;
-using Mesen.Debugger.Windows;
-using Mesen.Interop;
-using Mesen.Localization;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Debugger.Windows;
+using Nexen.Interop;
+using Nexen.Localization;
+using Nexen.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Debugger.Utilities
+namespace Nexen.Debugger.Utilities
 {
 	internal class DebugSharedActions
 	{

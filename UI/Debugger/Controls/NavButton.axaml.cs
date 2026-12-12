@@ -2,12 +2,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Utilities;
-using Mesen.Debugger.ViewModels;
+using Nexen.Utilities;
+using Nexen.Debugger.ViewModels;
 using Avalonia.Media.Imaging;
-using Mesen.Localization;
+using Nexen.Localization;
 
-namespace Mesen.Debugger.Controls;
+namespace Nexen.Debugger.Controls;
 
 public class NavButton : UserControl
 {

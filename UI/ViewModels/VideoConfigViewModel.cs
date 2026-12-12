@@ -1,6 +1,6 @@
 ﻿using Avalonia.Controls;
-using Mesen.Config;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Utilities;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -8,7 +8,7 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class VideoConfigViewModel : DisposableViewModel
 	{

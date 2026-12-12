@@ -5,12 +5,12 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Threading;
-using Mesen.Localization;
+using Nexen.Localization;
 using System;
 using System.Collections;
 using System.Linq;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class EnumComboBox : UserControl
 	{

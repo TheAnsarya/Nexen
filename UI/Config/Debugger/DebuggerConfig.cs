@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Media;
-using Mesen.Debugger;
-using Mesen.Interop;
+using Nexen.Debugger;
+using Nexen.Interop;
 using ReactiveUI.Fody.Helpers;
 using System.Reactive.Linq;
 using System.Reactive;
@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using ReactiveUI;
 using System;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class DebuggerConfig : BaseWindowConfig<DebuggerConfig>
 	{

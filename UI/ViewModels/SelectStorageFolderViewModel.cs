@@ -1,6 +1,6 @@
-﻿using Mesen.Config;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+﻿using Nexen.Config;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using Avalonia.Threading;
@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class SelectStorageFolderViewModel : ViewModelBase
 	{
@@ -57,7 +57,7 @@ namespace Mesen.ViewModels
 							File.Copy(sourceFiles[i], targetFiles[i], true);
 						} catch(Exception ex) {
 							Dispatcher.UIThread.Post(() => {
-								MesenMsgBox.ShowException(ex);
+								NexenMsgBox.ShowException(ex);
 							});
 							return false;
 						}
@@ -91,7 +91,7 @@ namespace Mesen.ViewModels
 					File.Move(Path.Combine(source, "settings.json"), Path.Combine(source, "settings.backup.json"));
 				} catch(Exception ex) {
 					Dispatcher.UIThread.Post(() => {
-						MesenMsgBox.ShowException(ex);
+						NexenMsgBox.ShowException(ex);
 					});
 				}
 				ConfigManager.ResetHomeFolder();

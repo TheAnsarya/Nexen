@@ -1,7 +1,7 @@
-﻿using Mesen.Debugger;
-using Mesen.Interop;
-using Mesen.ViewModels;
-using Mesen.Windows;
+﻿using Nexen.Debugger;
+using Nexen.Interop;
+using Nexen.ViewModels;
+using Nexen.Windows;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Mesen.Debugger.Labels
+namespace Nexen.Debugger.Labels
 {
 	public class LabelManager
 	{

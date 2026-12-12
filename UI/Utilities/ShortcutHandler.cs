@@ -1,18 +1,18 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Mesen.Config;
-using Mesen.Config.Shortcuts;
-using Mesen.Interop;
-using Mesen.Localization;
-using Mesen.ViewModels;
-using Mesen.Windows;
+using Nexen.Config;
+using Nexen.Config.Shortcuts;
+using Nexen.Interop;
+using Nexen.Localization;
+using Nexen.ViewModels;
+using Nexen.Windows;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public class ShortcutHandler
 	{
@@ -142,7 +142,7 @@ namespace Mesen.Utilities
 
 		private async void LoadStateFromFile()
 		{
-			string? filename = await FileDialogHelper.OpenFile(ConfigManager.SaveStateFolder, _mainWindow, FileDialogHelper.MesenSaveStateExt);
+			string? filename = await FileDialogHelper.OpenFile(ConfigManager.SaveStateFolder, _mainWindow, FileDialogHelper.NexenSaveStateExt);
 			if(filename != null) {
 				EmuApi.LoadStateFile(filename);
 			}
@@ -150,7 +150,7 @@ namespace Mesen.Utilities
 
 		private async void SaveStateToFile()
 		{
-			string? filename = await FileDialogHelper.SaveFile(ConfigManager.SaveStateFolder, null, _mainWindow, FileDialogHelper.MesenSaveStateExt);
+			string? filename = await FileDialogHelper.SaveFile(ConfigManager.SaveStateFolder, null, _mainWindow, FileDialogHelper.NexenSaveStateExt);
 			if(filename != null && filename.Length > 0) {
 				EmuApi.SaveStateFile(filename);
 			}
@@ -200,7 +200,7 @@ namespace Mesen.Utilities
 					RecordApi.MovieStop();
 				} else {
 					RecordMovieOptions options = new RecordMovieOptions(
-						GetOutputFilename(ConfigManager.MovieFolder, "." + FileDialogHelper.MesenMovieExt),
+						GetOutputFilename(ConfigManager.MovieFolder, "." + FileDialogHelper.NexenMovieExt),
 						ConfigManager.Config.MovieRecord.Author,
 						ConfigManager.Config.MovieRecord.Description,
 						ConfigManager.Config.MovieRecord.RecordFrom
@@ -518,28 +518,28 @@ namespace Mesen.Utilities
 
 		public static async void Reset()
 		{
-			if(!ConfigManager.Config.Preferences.ConfirmExitResetPower || await MesenMsgBox.Show(null, "ConfirmReset", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
+			if(!ConfigManager.Config.Preferences.ConfirmExitResetPower || await NexenMsgBox.Show(null, "ConfirmReset", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
 				LoadRomHelper.Reset();
 			}
 		}
 
 		public static async void PowerCycle()
 		{
-			if(!ConfigManager.Config.Preferences.ConfirmExitResetPower || await MesenMsgBox.Show(null, "ConfirmPowerCycle", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
+			if(!ConfigManager.Config.Preferences.ConfirmExitResetPower || await NexenMsgBox.Show(null, "ConfirmPowerCycle", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
 				LoadRomHelper.PowerCycle();
 			}
 		}
 
 		public static async void ReloadRom()
 		{
-			if(!ConfigManager.Config.Preferences.ConfirmExitResetPower || await MesenMsgBox.Show(null, "ConfirmReloadRom", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
+			if(!ConfigManager.Config.Preferences.ConfirmExitResetPower || await NexenMsgBox.Show(null, "ConfirmReloadRom", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
 				LoadRomHelper.ReloadRom();
 			}
 		}
 
 		public static async void PowerOff()
 		{
-			if(!ConfigManager.Config.Preferences.ConfirmExitResetPower || await MesenMsgBox.Show(null, "ConfirmPowerOff", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
+			if(!ConfigManager.Config.Preferences.ConfirmExitResetPower || await NexenMsgBox.Show(null, "ConfirmPowerOff", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
 				LoadRomHelper.PowerOff();
 			}
 		}

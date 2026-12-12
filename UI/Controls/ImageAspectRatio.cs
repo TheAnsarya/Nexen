@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using System;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class ImageAspectRatio : Image
 	{

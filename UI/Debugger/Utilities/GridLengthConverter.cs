@@ -2,7 +2,7 @@
 using Avalonia.Data.Converters;
 using System;
 
-namespace Mesen.Debugger.Utilities
+namespace Nexen.Debugger.Utilities
 {
 	public class GridLengthConverter : IValueConverter
 	{

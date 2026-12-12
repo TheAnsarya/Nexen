@@ -2,29 +2,29 @@
 using System.Collections.Generic;
 using System.Reactive.Linq;
 using System.Linq;
-using Mesen.Interop;
-using Mesen.ViewModels;
+using Nexen.Interop;
+using Nexen.ViewModels;
 using System.Text.RegularExpressions;
-using Mesen.Debugger.Labels;
+using Nexen.Debugger.Labels;
 using System;
 using System.Globalization;
-using Mesen.Debugger.Disassembly;
-using Mesen.Debugger.Utilities;
+using Nexen.Debugger.Disassembly;
+using Nexen.Debugger.Utilities;
 using Avalonia.Controls;
-using Mesen.Config;
-using Mesen.Debugger.Windows;
+using Nexen.Config;
+using Nexen.Debugger.Windows;
 using Avalonia.Collections;
 using Avalonia.Controls.Selection;
 using Avalonia.Interactivity;
-using Mesen.Utilities;
+using Nexen.Utilities;
 
-namespace Mesen.Debugger.ViewModels
+namespace Nexen.Debugger.ViewModels
 {
 	public class WatchListViewModel : DisposableViewModel, IToolHelpTooltip
 	{
 		private static Regex _watchAddressOrLabel = new Regex(@"^(\[|{)(\s*((\$[0-9A-Fa-f]+)|(\d+)|([@_a-zA-Z0-9]+)))\s*[,]{0,1}\d*\s*(\]|})$", RegexOptions.Compiled);
 
-		[Reactive] public MesenList<WatchValueInfo> WatchEntries { get; private set; } = new();
+		[Reactive] public NexenList<WatchValueInfo> WatchEntries { get; private set; } = new();
 		[Reactive] public SelectionModel<WatchValueInfo> Selection { get; set; } = new() { SingleSelect = false };
 		public List<int> ColumnWidths { get; } = ConfigManager.Config.Debug.Debugger.WatchListColumnWidths;
 

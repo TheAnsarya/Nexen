@@ -4,7 +4,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using System;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class ControllerButton : UserControl
 	{

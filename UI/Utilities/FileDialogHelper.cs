@@ -9,14 +9,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public class FileDialogHelper
 	{
 		public const string RomExt = "[[ROMFILES]]";
 		public const string FirmwareExt = "[[FIRMWAREFILES]]";
 		public const string LabelFileExt = "[[LABELFILES]]";
-		public const string MesenMovieExt = "mmo";
+		public const string NexenMovieExt = "mmo";
 		public const string TblExt = "tbl";
 		public const string PaletteExt = "pal";
 		public const string TraceExt = "txt";
@@ -24,7 +24,7 @@ namespace Mesen.Utilities
 		public const string GifExt = "gif";
 		public const string AviExt = "avi";
 		public const string WaveExt = "wav";
-		public const string MesenSaveStateExt = "mss";
+		public const string NexenSaveStateExt = "mss";
 		public const string WatchFileExt = "txt";
 		public const string LuaExt = "lua";
 		public const string PngExt = "png";
@@ -35,7 +35,7 @@ namespace Mesen.Utilities
 		public const string ElfFileExt = "elf";
 		public const string SymFileExt = "sym";
 		public const string CdbFileExt = "cdb";
-		public const string MesenLabelExt = "mlb";
+		public const string NexenLabelExt = "mlb";
 		public const string NesAsmLabelExt = "fns";
 		public const string BinExt = "bin";
 		public const string NesExt = "nes";
@@ -92,7 +92,7 @@ namespace Mesen.Utilities
 					return files[0].Path.LocalPath;
 				}
 			} catch(Exception ex) {
-				await MesenMsgBox.ShowException(ex);
+				await NexenMsgBox.ShowException(ex);
 			}
 			return null;
 		}
@@ -128,7 +128,7 @@ namespace Mesen.Utilities
 					return file.Path.LocalPath;
 				}
 			} catch(Exception ex) {
-				await MesenMsgBox.ShowException(ex);
+				await NexenMsgBox.ShowException(ex);
 			}
 			return null;
 		}
@@ -148,7 +148,7 @@ namespace Mesen.Utilities
 					return folders[0].Path.LocalPath;
 				}
 			} catch(Exception ex) {
-				await MesenMsgBox.ShowException(ex);
+				await NexenMsgBox.ShowException(ex);
 			}
 			return null;
 		}

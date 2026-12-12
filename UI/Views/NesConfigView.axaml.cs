@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Mesen.Views
+namespace Nexen.Views
 {
 	public class NesConfigView : UserControl
 	{

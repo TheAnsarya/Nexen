@@ -5,9 +5,9 @@ using System.Linq;
 using Avalonia.Styling;
 using Avalonia.Data;
 using Avalonia.Interactivity;
-using Mesen.Localization;
+using Nexen.Localization;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class EnumRadioButton : RadioButton
 	{

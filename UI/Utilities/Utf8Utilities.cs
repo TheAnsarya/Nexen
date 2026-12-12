@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public class Utf8Utilities
 	{

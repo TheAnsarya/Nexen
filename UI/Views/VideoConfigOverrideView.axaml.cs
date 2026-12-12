@@ -1,13 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Mesen.Config;
-using Mesen.Localization;
+using Nexen.Config;
+using Nexen.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Mesen.Views
+namespace Nexen.Views
 {
 	public class VideoConfigOverrideView : UserControl
 	{

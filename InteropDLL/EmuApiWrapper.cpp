@@ -68,8 +68,8 @@ extern "C" {
 		return true;
 	}
 
-	DllExport uint32_t __stdcall GetMesenVersion() { return _emu->GetSettings()->GetVersion(); }
-	DllExport char* __stdcall GetMesenBuildDate() { return _buildDateTime; }
+	DllExport uint32_t __stdcall GetNexenVersion() { return _emu->GetSettings()->GetVersion(); }
+	DllExport char* __stdcall GetNexenBuildDate() { return _buildDateTime; }
 
 	DllExport void __stdcall InitDll()
 	{
@@ -341,7 +341,7 @@ extern "C" {
 
 	DllExport void __stdcall PgoRunTest(vector<string> testRoms, bool enableDebugger)
 	{
-		FolderUtilities::SetHomeFolder("../PGOMesenHome");
+		FolderUtilities::SetHomeFolder("../PGONexenHome");
 		PgoKeyManager pgoKeyManager;
 		KeyManager::RegisterKeyManager(&pgoKeyManager);
 

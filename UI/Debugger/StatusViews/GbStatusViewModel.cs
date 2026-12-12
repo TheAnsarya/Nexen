@@ -1,10 +1,10 @@
-﻿using Mesen.Interop;
+﻿using Nexen.Interop;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Text;
 
-namespace Mesen.Debugger.StatusViews
+namespace Nexen.Debugger.StatusViews
 {
 	public class GbStatusViewModel : BaseConsoleStatusViewModel
 	{

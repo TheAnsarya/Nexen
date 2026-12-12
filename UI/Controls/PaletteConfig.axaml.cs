@@ -5,20 +5,20 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
-using Mesen.Config;
-using Mesen.Localization;
+using Nexen.Config;
+using Nexen.Localization;
 using Avalonia.Interactivity;
 using Avalonia.Data;
 using System.IO;
-using Mesen.ViewModels;
-using Mesen.Debugger.Controls;
-using Mesen.Windows;
-using Mesen.Utilities;
+using Nexen.ViewModels;
+using Nexen.Debugger.Controls;
+using Nexen.Windows;
+using Nexen.Utilities;
 using ReactiveUI;
 using System.Reactive;
 using Avalonia.VisualTree;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class PaletteConfig : UserControl
 	{
@@ -137,7 +137,7 @@ namespace Mesen.Controls
 				}
 				Palette = paletteData;
 			} else {
-				MesenMsgBox.Show(VisualRoot, "InvalidPaletteFile", MessageBoxButtons.OK, MessageBoxIcon.Error);
+				NexenMsgBox.Show(VisualRoot, "InvalidPaletteFile", MessageBoxButtons.OK, MessageBoxIcon.Error);
 			}
 			paletteFile.Close();
 		}

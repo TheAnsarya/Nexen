@@ -1,6 +1,6 @@
-﻿using Mesen.Interop;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+﻿using Nexen.Interop;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -12,7 +12,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class OverscanConfig : BaseConfig<OverscanConfig>
 	{

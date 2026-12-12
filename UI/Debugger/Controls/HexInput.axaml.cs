@@ -5,7 +5,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Metadata;
 using System;
 
-namespace Mesen.Debugger.Controls
+namespace Nexen.Debugger.Controls
 {
 	public class HexInput : UserControl
 	{

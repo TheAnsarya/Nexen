@@ -13,13 +13,13 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Highlighting.Xshd;
-using Mesen.Config;
-using Mesen.Debugger.Controls;
-using Mesen.Debugger.Utilities;
-using Mesen.Debugger.ViewModels;
-using Mesen.Debugger.Views;
-using Mesen.Interop;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Debugger.Controls;
+using Nexen.Debugger.Utilities;
+using Nexen.Debugger.ViewModels;
+using Nexen.Debugger.Views;
+using Nexen.Interop;
+using Nexen.Utilities;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -27,14 +27,14 @@ using System.Linq;
 using System.Reflection;
 using System.Xml;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class ScriptWindow : MesenWindow, INotificationHandler
+	public class ScriptWindow : NexenWindow, INotificationHandler
 	{
 		private static XshdSyntaxDefinition _syntaxDef;
 		private IHighlightingDefinition _highlighting;
-		private MesenTextEditor _textEditor;
-		private MesenTextEditor _txtScriptLog;
+		private NexenTextEditor _textEditor;
+		private NexenTextEditor _txtScriptLog;
 		private DispatcherTimer _timer;
 		private ScriptWindowViewModel _model;
 		
@@ -42,7 +42,7 @@ namespace Mesen.Debugger.Windows
 
 		static ScriptWindow()
 		{
-			using XmlReader reader = XmlReader.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("Mesen.Debugger.HighlightLua.xshd")!);
+			using XmlReader reader = XmlReader.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("Nexen.Debugger.HighlightLua.xshd")!);
 			_syntaxDef = HighlightingLoader.LoadXshd(reader);
 		}
 
@@ -61,7 +61,7 @@ namespace Mesen.Debugger.Windows
 
 			_model = model;
 			DataContext = model;
-			_textEditor = this.GetControl<MesenTextEditor>("Editor");
+			_textEditor = this.GetControl<NexenTextEditor>("Editor");
 
 			ColorHelper.InvalidateControlOnThemeChange(_textEditor, () => {
 				UpdateSyntaxDef();
@@ -75,7 +75,7 @@ namespace Mesen.Debugger.Windows
 			_textEditor.TextArea.TextEntering += TextArea_TextEntering;
 			_textEditor.TextArea.TextView.PointerMoved += TextView_PointerMoved;
 
-			_txtScriptLog = this.GetControl<MesenTextEditor>("txtScriptLog");
+			_txtScriptLog = this.GetControl<NexenTextEditor>("txtScriptLog");
 			_timer = new DispatcherTimer(TimeSpan.FromMilliseconds(200), DispatcherPriority.Normal, (s, e) => UpdateLog());
 
 			if(Design.IsDesignMode) {

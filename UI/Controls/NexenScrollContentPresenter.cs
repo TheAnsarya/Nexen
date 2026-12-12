@@ -12,9 +12,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
-	public class MesenScrollContentPresenter : ScrollContentPresenter
+	public class NexenScrollContentPresenter : ScrollContentPresenter
 	{
 		protected override Type StyleKeyOverride => typeof(ScrollContentPresenter);
 

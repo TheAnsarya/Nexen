@@ -3,14 +3,14 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using Mesen.Config;
+using Nexen.Config;
 using System;
 
-namespace Mesen;
+namespace Nexen;
 
-public class MesenWindow : Window
+public class NexenWindow : Window
 {
-	static MesenWindow()
+	static NexenWindow()
 	{
 		PopupRoot.ClientSizeProperty.Changed.AddClassHandler<PopupRoot>((s, e) => {
 			foreach(var v in s.GetVisualChildren()) {

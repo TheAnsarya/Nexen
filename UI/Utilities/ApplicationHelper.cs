@@ -9,7 +9,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public static class ApplicationHelper
 	{
@@ -40,7 +40,7 @@ namespace Mesen.Utilities
 			return null;
 		}
 
-		public static T? GetExistingWindow<T>() where T : MesenWindow
+		public static T? GetExistingWindow<T>() where T : NexenWindow
 		{
 			if(Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
 				return desktop.Windows.Where(w => w is T).FirstOrDefault() as T;
@@ -49,7 +49,7 @@ namespace Mesen.Utilities
 			return null;
 		}
 
-		public static T GetOrCreateUniqueWindow<T>(Control? centerParent, Func<T> createWindow) where T : MesenWindow
+		public static T GetOrCreateUniqueWindow<T>(Control? centerParent, Func<T> createWindow) where T : NexenWindow
 		{
 			if(Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
 				T? wnd = desktop.Windows.Where(w => w is T).FirstOrDefault() as T;

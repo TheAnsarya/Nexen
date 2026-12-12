@@ -1,4 +1,4 @@
-﻿using Mesen.Config;
+﻿using Nexen.Config;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public static class FolderHelper
 	{

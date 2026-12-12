@@ -1,14 +1,14 @@
 ﻿using Avalonia.Controls;
-using Mesen.Config;
-using Mesen.Utilities;
-using Mesen.Windows;
+using Nexen.Config;
+using Nexen.Utilities;
+using Nexen.Windows;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Diagnostics;
 using System.IO;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class SetupWizardViewModel : ViewModelBase
 	{
@@ -66,7 +66,7 @@ namespace Mesen.ViewModels
 				}
 				return true;
 			} catch(Exception ex) {
-				MesenMsgBox.Show(parent, "CannotWriteToFolder", MessageBoxButtons.OK, MessageBoxIcon.Error, ex.ToString());
+				NexenMsgBox.Show(parent, "CannotWriteToFolder", MessageBoxButtons.OK, MessageBoxIcon.Error, ex.ToString());
 			}
 
 			return false;
@@ -102,7 +102,7 @@ namespace Mesen.ViewModels
 			}
 			
 			if(OperatingSystem.IsWindows()) {
-				string linkPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Mesen.url");
+				string linkPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Nexen.url");
 				FileHelper.WriteAllText(linkPath,
 					"[InternetShortcut]" + Environment.NewLine +
 					"URL=file:///" + Program.ExePath + Environment.NewLine +
@@ -110,7 +110,7 @@ namespace Mesen.ViewModels
 					"IconFile=" + Program.ExePath.Replace('\\', '/') + Environment.NewLine
 				);
 			} else {
-				string shortcutFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "mesen.desktop");
+				string shortcutFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "nexen.desktop");
 				FileAssociationHelper.CreateLinuxShortcutFile(shortcutFile);
 				Process.Start("chmod", "744 " + shortcutFile);
 			}

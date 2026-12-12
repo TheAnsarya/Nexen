@@ -1,15 +1,15 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using Mesen.Config;
-using Mesen.Utilities;
-using Mesen.Windows;
+using Nexen.Config;
+using Nexen.Utilities;
+using Nexen.Windows;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Reactive;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class WsConfigViewModel : DisposableViewModel
 	{

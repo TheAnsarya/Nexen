@@ -1,15 +1,15 @@
 ﻿using Avalonia.Media;
-using Mesen.Config;
-using Mesen.Debugger.Labels;
-using Mesen.Interop;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Debugger.Labels;
+using Nexen.Interop;
+using Nexen.Utilities;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Reactive.Linq;
 using System.Text;
 
-namespace Mesen.Debugger
+namespace Nexen.Debugger
 {
 	public class Breakpoint : ReactiveObject
 	{

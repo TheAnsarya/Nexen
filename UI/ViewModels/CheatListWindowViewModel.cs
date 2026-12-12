@@ -3,25 +3,25 @@ using System;
 using System.Collections.Generic;
 using System.Reactive.Linq;
 using System.Linq;
-using Mesen.Debugger.Utilities;
-using Mesen.Config;
+using Nexen.Debugger.Utilities;
+using Nexen.Config;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Mesen.Windows;
+using Nexen.Windows;
 using Avalonia.Collections;
-using Mesen.Interop;
+using Nexen.Interop;
 using Avalonia.Controls.Selection;
 using DataBoxControl;
 using System.ComponentModel;
-using Mesen.Utilities;
+using Nexen.Utilities;
 using Avalonia.VisualTree;
-using Mesen.Debugger;
+using Nexen.Debugger;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class CheatListWindowViewModel : DisposableViewModel
 	{
-		[Reactive] public MesenList<CheatCode> Cheats { get; private set; } = new();
+		[Reactive] public NexenList<CheatCode> Cheats { get; private set; } = new();
 		[Reactive] public List<ContextMenuAction> ToolbarActions { get; private set; } = new();
 		[Reactive] public bool DisableAllCheats { get; set; } = false;
 
@@ -62,7 +62,7 @@ namespace Mesen.ViewModels
 		public void LoadCheats()
 		{
 			_cheatCodes = CheatCodes.LoadCheatCodes();
-			Cheats = new MesenList<CheatCode>(_cheatCodes.Cheats);
+			Cheats = new NexenList<CheatCode>(_cheatCodes.Cheats);
 		}
 
 		public void SaveCheats()

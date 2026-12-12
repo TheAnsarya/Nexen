@@ -2,26 +2,26 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using System;
-using Mesen.Debugger.ViewModels;
-using Mesen.Interop;
+using Nexen.Debugger.ViewModels;
+using Nexen.Interop;
 using Avalonia.Interactivity;
 using System.ComponentModel;
 using Avalonia.Threading;
-using Mesen.Config;
+using Nexen.Config;
 using System.Runtime.InteropServices;
-using Mesen.Debugger.Utilities;
-using Mesen.Utilities;
+using Nexen.Debugger.Utilities;
+using Nexen.Utilities;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.VisualTree;
 using Avalonia.Input;
-using Mesen.Debugger.Views;
+using Nexen.Debugger.Views;
 using System.Linq;
 using System.IO;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class DebuggerWindow : MesenWindow, INotificationHandler
+	public class DebuggerWindow : NexenWindow, INotificationHandler
 	{
 		private DebuggerWindowViewModel _model;
 

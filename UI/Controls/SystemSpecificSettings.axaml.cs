@@ -5,14 +5,14 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
-using Mesen.Config;
-using Mesen.Localization;
+using Nexen.Config;
+using Nexen.Localization;
 using Avalonia.Interactivity;
 using Avalonia.Data;
-using Mesen.ViewModels;
-using Mesen.Windows;
+using Nexen.ViewModels;
+using Nexen.Windows;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class SystemSpecificSettings : UserControl
 	{

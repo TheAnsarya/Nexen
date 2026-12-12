@@ -1,10 +1,10 @@
-﻿using Mesen.Config;
-using Mesen.Utilities;
+﻿using Nexen.Config;
+using Nexen.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Mesen.Interop
+namespace Nexen.Interop
 {
 	public class InputApi
 	{

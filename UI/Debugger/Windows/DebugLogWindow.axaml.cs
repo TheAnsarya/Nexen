@@ -6,14 +6,14 @@ using Avalonia.Threading;
 using System;
 using System.ComponentModel;
 using Avalonia.Data;
-using Mesen.Interop;
-using Mesen.Config;
-using Mesen.Debugger.Controls;
+using Nexen.Interop;
+using Nexen.Config;
+using Nexen.Debugger.Controls;
 using Avalonia.Input;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class DebugLogWindow : MesenWindow
+	public class DebugLogWindow : NexenWindow
 	{
 		private DispatcherTimer _timer;
 
@@ -45,7 +45,7 @@ namespace Mesen.Debugger.Windows
 			if(newLog != LogContent) {
 				LogContent = newLog;
 				Dispatcher.UIThread.Post(() => {
-					this.GetControl<MesenTextEditor>("txtLog").ScrollToEnd();
+					this.GetControl<NexenTextEditor>("txtLog").ScrollToEnd();
 				});
 			}
 		}

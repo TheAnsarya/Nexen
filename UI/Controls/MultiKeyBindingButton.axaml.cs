@@ -4,12 +4,12 @@ using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
-using Mesen.Config.Shortcuts;
-using Mesen.Utilities;
-using Mesen.Windows;
+using Nexen.Config.Shortcuts;
+using Nexen.Utilities;
+using Nexen.Windows;
 using System;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class MultiKeyBindingButton : Button
 	{

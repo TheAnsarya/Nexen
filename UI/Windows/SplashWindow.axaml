@@ -1,0 +1,52 @@
+<Window
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	x:Class="Nexen.Windows.SplashWindow"
+	Width="500" Height="390"
+	CanResize="False"
+	SystemDecorations="None"
+	WindowStartupLocation="CenterScreen"
+	ShowInTaskbar="False"
+	Background="#1d130d"
+	TransparencyLevelHint="Transparent"
+	Topmost="True"
+>
+	<Border
+		CornerRadius="12"
+		Background="#2a1a10"
+		BorderBrush="#8a5116"
+		BorderThickness="1"
+		Padding="28"
+	>
+		<Grid RowDefinitions="*,Auto">
+			<Image
+				Grid.Row="0"
+				Source="/Assets/SplashLogo.png"
+				MaxWidth="280"
+				MaxHeight="280"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Stretch="Uniform"
+			/>
+			<StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0 12 0 4">
+				<TextBlock
+					Name="StatusText"
+					Text="Loading..."
+					FontSize="{DynamicResource NexenMenuFontSize}"
+					Foreground="#ffe1aa"
+					HorizontalAlignment="Center"
+				/>
+				<ProgressBar
+					IsIndeterminate="True"
+					Width="300"
+					Height="14"
+					Margin="0 8 0 0"
+					BorderThickness="1.5"
+					BorderBrush="#8a5116"
+					Foreground="#ffbd64"
+					Background="#4a2d1a"
+				/>
+			</StackPanel>
+		</Grid>
+	</Border>
+</Window>

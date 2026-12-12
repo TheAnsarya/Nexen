@@ -1,13 +1,13 @@
-﻿using Mesen.Config;
-using Mesen.Interop;
-using Mesen.Utilities;
+﻿using Nexen.Config;
+using Nexen.Interop;
+using Nexen.Utilities;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.IO;
 using System.Reactive.Linq;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class MovieRecordConfigViewModel : ViewModelBase
 	{
@@ -18,7 +18,7 @@ namespace Mesen.ViewModels
 		{
 			Config = ConfigManager.Config.MovieRecord.Clone();
 
-			SavePath = Path.Join(ConfigManager.MovieFolder, EmuApi.GetRomInfo().GetRomName() + "." + FileDialogHelper.MesenMovieExt);
+			SavePath = Path.Join(ConfigManager.MovieFolder, EmuApi.GetRomInfo().GetRomName() + "." + FileDialogHelper.NexenMovieExt);
 		}
 
 		public void SaveConfig()

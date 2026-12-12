@@ -3,19 +3,19 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 using System;
 using System.ComponentModel;
-using Mesen.Config;
-using Mesen.Debugger.ViewModels;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Debugger.ViewModels;
+using Nexen.Utilities;
 using Avalonia.Rendering;
-using Mesen.Windows;
+using Nexen.Windows;
 using Avalonia.Input;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class DebuggerConfigWindow : MesenWindow
+	public class DebuggerConfigWindow : NexenWindow
 	{
 		private DebuggerConfigWindowViewModel _model;
 		private bool _promptToSave = true;
@@ -75,7 +75,7 @@ namespace Mesen.Debugger.Windows
 
 		private async void DisplaySaveChangesPrompt()
 		{
-			DialogResult result = await MesenMsgBox.Show(this, "PromptSaveChanges", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+			DialogResult result = await NexenMsgBox.Show(this, "PromptSaveChanges", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
 			switch(result) {
 				case DialogResult.Yes: _promptToSave = false; Close(); break;
 				case DialogResult.No: _promptToSave = false; _model.RevertChanges(); Close(); break;

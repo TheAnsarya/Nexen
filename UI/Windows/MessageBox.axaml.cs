@@ -1,14 +1,14 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Mesen.Localization;
-using Mesen.Utilities;
+using Nexen.Localization;
+using Nexen.Utilities;
 using System;
 using System.Threading.Tasks;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public partial class MessageBox : MesenWindow
+	public partial class MessageBox : NexenWindow
 	{
 		public MessageBox()
 		{

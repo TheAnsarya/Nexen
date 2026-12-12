@@ -1,7 +1,7 @@
 ﻿using ReactiveUI.Fody.Helpers;
 using System;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class NetplayConfig : BaseConfig<NetplayConfig>
 	{

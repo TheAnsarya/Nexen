@@ -6,9 +6,9 @@ using Avalonia.Threading;
 using System;
 using System.ComponentModel;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class HistoryViewerRangePickerWindow : MesenWindow
+	public class HistoryViewerRangePickerWindow : NexenWindow
 	{
 		public int MinValue { get; set; }
 		public int MaxValue { get; set; }

@@ -2,10 +2,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Utilities;
+using Nexen.Utilities;
 using System;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class PathSelector : UserControl
 	{

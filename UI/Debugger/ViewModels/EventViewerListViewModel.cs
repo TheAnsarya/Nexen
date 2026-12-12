@@ -1,10 +1,10 @@
 ﻿using Avalonia.Collections;
 using Avalonia.Controls.Selection;
 using DataBoxControl;
-using Mesen.Config;
-using Mesen.Interop;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+using Nexen.Config;
+using Nexen.Interop;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -14,14 +14,14 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Windows.Input;
 
-namespace Mesen.Debugger.ViewModels
+namespace Nexen.Debugger.ViewModels
 {
 	public class EventViewerListViewModel : DisposableViewModel
 	{
 		public DebugEventInfo[] RawDebugEvents => _debugEvents;
 		private DebugEventInfo[] _debugEvents = new DebugEventInfo[0];
 
-		public MesenList<DebugEventViewModel> DebugEvents { get; }
+		public NexenList<DebugEventViewModel> DebugEvents { get; }
 		public SelectionModel<DebugEventViewModel?> Selection { get; set; } = new();
 		public EventViewerViewModel EventViewer { get; }
 

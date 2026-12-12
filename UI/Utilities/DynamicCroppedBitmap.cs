@@ -3,7 +3,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using System;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public class DynamicCroppedBitmap : CroppedBitmap, IDynamicBitmap
 	{

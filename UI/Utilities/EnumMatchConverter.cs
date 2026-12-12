@@ -5,7 +5,7 @@ using System;
 using System.Diagnostics;
 using System.Globalization;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public class EnumMatchConverter : IValueConverter
 	{

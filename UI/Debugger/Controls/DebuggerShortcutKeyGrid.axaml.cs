@@ -1,11 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Mesen.Utilities;
-using Mesen.Config;
+using Nexen.Utilities;
+using Nexen.Config;
 using System.Collections.Generic;
 
-namespace Mesen.Debugger.Controls
+namespace Nexen.Debugger.Controls
 {
 	public class DebuggerShortcutKeyGrid : UserControl
 	{

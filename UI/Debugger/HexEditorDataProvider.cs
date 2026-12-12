@@ -1,14 +1,14 @@
 ﻿using System;
 using System.Linq;
 using Avalonia.Media;
-using Mesen.Debugger.Controls;
-using Mesen.Config;
-using Mesen.Debugger;
-using Mesen.Interop;
-using Mesen.Debugger.Labels;
-using Mesen.Debugger.Utilities;
+using Nexen.Debugger.Controls;
+using Nexen.Config;
+using Nexen.Debugger;
+using Nexen.Interop;
+using Nexen.Debugger.Labels;
+using Nexen.Debugger.Utilities;
 
-namespace Mesen.Debugger
+namespace Nexen.Debugger
 {
 	public class HexEditorDataProvider : IHexEditorDataProvider
 	{

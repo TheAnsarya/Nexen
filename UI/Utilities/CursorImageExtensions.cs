@@ -1,8 +1,8 @@
 ﻿using Avalonia.Input;
-using Mesen.Interop;
+using Nexen.Interop;
 using System;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public static class CursorImageExtensions
 	{

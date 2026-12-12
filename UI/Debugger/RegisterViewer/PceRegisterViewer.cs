@@ -1,10 +1,10 @@
-﻿using Mesen.Debugger.ViewModels;
-using Mesen.Interop;
+﻿using Nexen.Debugger.ViewModels;
+using Nexen.Interop;
 using System;
 using System.Collections.Generic;
-using static Mesen.Debugger.ViewModels.RegEntry;
+using static Nexen.Debugger.ViewModels.RegEntry;
 
-namespace Mesen.Debugger.RegisterViewer;
+namespace Nexen.Debugger.RegisterViewer;
 
 public class PceRegisterViewer
 {

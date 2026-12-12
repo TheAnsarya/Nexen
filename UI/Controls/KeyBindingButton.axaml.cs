@@ -5,18 +5,18 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
-using Mesen.Interop;
-using Mesen.Config;
-using Mesen.Localization;
-using Mesen.Utilities;
-using Mesen.ViewModels;
-using Mesen.Windows;
+using Nexen.Interop;
+using Nexen.Config;
+using Nexen.Localization;
+using Nexen.Utilities;
+using Nexen.ViewModels;
+using Nexen.Windows;
 using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class KeyBindingButton : Button
 	{

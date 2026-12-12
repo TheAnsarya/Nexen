@@ -3,25 +3,25 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using System;
-using Mesen.Debugger.Controls;
-using Mesen.Debugger.ViewModels;
-using Mesen.Interop;
+using Nexen.Debugger.Controls;
+using Nexen.Debugger.ViewModels;
+using Nexen.Interop;
 using System.ComponentModel;
 using Avalonia.Interactivity;
-using Mesen.Debugger.Utilities;
+using Nexen.Debugger.Utilities;
 using System.IO;
-using Mesen.Utilities;
-using Mesen.Config;
-using Mesen.Debugger.Labels;
+using Nexen.Utilities;
+using Nexen.Config;
+using Nexen.Debugger.Labels;
 using System.Linq;
 using System.Collections.Generic;
-using Mesen.Localization;
+using Nexen.Localization;
 using Avalonia.Input;
-using Mesen.Debugger.Disassembly;
+using Nexen.Debugger.Disassembly;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class MemoryToolsWindow : MesenWindow, INotificationHandler
+	public class MemoryToolsWindow : NexenWindow, INotificationHandler
 	{
 		private HexEditor _editor;
 		private MemoryToolsViewModel _model;

@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Config.Shortcuts
+namespace Nexen.Config.Shortcuts
 {
 	public class ShortcutKeyInfo : ReactiveObject
 	{

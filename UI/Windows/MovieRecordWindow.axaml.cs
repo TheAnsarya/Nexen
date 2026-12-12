@@ -2,15 +2,15 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Config;
-using Mesen.Interop;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+using Nexen.Config;
+using Nexen.Interop;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using System.Collections.Generic;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class MovieRecordWindow : MesenWindow
+	public class MovieRecordWindow : NexenWindow
 	{
 		public MovieRecordWindow()
 		{
@@ -29,7 +29,7 @@ namespace Mesen.Windows
 		{
 			MovieRecordConfigViewModel model = (MovieRecordConfigViewModel)DataContext!;
 
-			string? filename = await FileDialogHelper.SaveFile(ConfigManager.MovieFolder, EmuApi.GetRomInfo().GetRomName() + "." + FileDialogHelper.MesenMovieExt, VisualRoot, FileDialogHelper.MesenMovieExt);
+			string? filename = await FileDialogHelper.SaveFile(ConfigManager.MovieFolder, EmuApi.GetRomInfo().GetRomName() + "." + FileDialogHelper.NexenMovieExt, VisualRoot, FileDialogHelper.NexenMovieExt);
 			if(filename != null) {
 				model.SavePath = filename;
 			}

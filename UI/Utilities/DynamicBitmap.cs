@@ -4,7 +4,7 @@ using Avalonia.Platform;
 using System;
 using System.Collections.Generic;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public class DynamicBitmap : WriteableBitmap, IDynamicBitmap
 	{

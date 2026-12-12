@@ -2,11 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
-using Mesen.Config;
+using Nexen.Config;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Mesen.Debugger.Views
+namespace Nexen.Debugger.Views
 {
 	public class MemoryToolsDisplayOptionsView : UserControl
 	{

@@ -4,7 +4,7 @@ using Avalonia.Media;
 using System;
 using System.Globalization;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public class FontNameConverter : IValueConverter
 	{

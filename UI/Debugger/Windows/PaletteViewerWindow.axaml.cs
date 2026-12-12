@@ -2,19 +2,19 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using System;
-using Mesen.Debugger.Controls;
-using Mesen.Debugger.ViewModels;
-using Mesen.Interop;
+using Nexen.Debugger.Controls;
+using Nexen.Debugger.ViewModels;
+using Nexen.Interop;
 using System.ComponentModel;
 using Avalonia.Interactivity;
-using Mesen.Debugger.Utilities;
+using Nexen.Debugger.Utilities;
 using Avalonia.Input;
-using Mesen.Config;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Utilities;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class PaletteViewerWindow : MesenWindow, INotificationHandler
+	public class PaletteViewerWindow : NexenWindow, INotificationHandler
 	{
 		private PaletteViewerViewModel _model;
 		private PaletteSelector _palSelector;

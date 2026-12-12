@@ -1,19 +1,19 @@
 ﻿using Avalonia.Controls;
 using System;
-using Mesen.Interop;
-using Mesen.Config;
+using Nexen.Interop;
+using Nexen.Config;
 using System.Collections.Generic;
 using System.Threading;
 using Avalonia.Threading;
 using System.Linq;
-using Mesen.Debugger.ViewModels;
-using Mesen.Debugger.Windows;
+using Nexen.Debugger.ViewModels;
+using Nexen.Debugger.Windows;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Collections.Concurrent;
 using System.Threading.Tasks;
 
-namespace Mesen.Debugger.Utilities
+namespace Nexen.Debugger.Utilities
 {
 	public static class ToolRefreshHelper
 	{

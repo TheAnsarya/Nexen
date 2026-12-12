@@ -1,9 +1,9 @@
 ﻿using ReactiveUI.Fody.Helpers;
 using System.Reactive.Linq;
 using System.Reactive;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class NesDebuggerConfig : ViewModelBase
 	{

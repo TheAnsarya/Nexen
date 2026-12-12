@@ -3,17 +3,17 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using System.Linq;
-using Mesen.ViewModels;
-using Mesen.Debugger;
-using Mesen.Debugger.ViewModels;
-using Mesen.Debugger.Windows;
-using Mesen.Utilities;
-using Mesen.Debugger.Utilities;
-using Mesen.Config;
+using Nexen.ViewModels;
+using Nexen.Debugger;
+using Nexen.Debugger.ViewModels;
+using Nexen.Debugger.Windows;
+using Nexen.Utilities;
+using Nexen.Debugger.Utilities;
+using Nexen.Config;
 using System;
 using DataBoxControl;
 
-namespace Mesen.Debugger.Views
+namespace Nexen.Debugger.Views
 {
 	public class FindResultListView : UserControl
 	{

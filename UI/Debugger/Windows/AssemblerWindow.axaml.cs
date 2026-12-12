@@ -8,30 +8,30 @@ using AvaloniaEdit;
 using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Highlighting.Xshd;
 using DataBoxControl;
-using Mesen.Config;
-using Mesen.Debugger.Controls;
-using Mesen.Debugger.Utilities;
-using Mesen.Debugger.ViewModels;
-using Mesen.Interop;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Debugger.Controls;
+using Nexen.Debugger.Utilities;
+using Nexen.Debugger.ViewModels;
+using Nexen.Interop;
+using Nexen.Utilities;
 using System;
 using System.ComponentModel;
 using System.Reflection;
 using System.Xml;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class AssemblerWindow : MesenWindow, INotificationHandler
+	public class AssemblerWindow : NexenWindow, INotificationHandler
 	{
 		private static XshdSyntaxDefinition _syntaxDef;
 		private IHighlightingDefinition _highlighting;
-		private MesenTextEditor _textEditor;
-		private MesenTextEditor _hexView;
+		private NexenTextEditor _textEditor;
+		private NexenTextEditor _hexView;
 		private AssemblerWindowViewModel _model;
 
 		static AssemblerWindow()
 		{
-			using XmlReader reader = XmlReader.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("Mesen.Debugger.HighlightAssembly.xshd")!);
+			using XmlReader reader = XmlReader.Create(Assembly.GetExecutingAssembly().GetManifestResourceStream("Nexen.Debugger.HighlightAssembly.xshd")!);
 			_syntaxDef = HighlightingLoader.LoadXshd(reader);
 		}
 
@@ -50,8 +50,8 @@ namespace Mesen.Debugger.Windows
 
 			_model = model;
 			DataContext = model;
-			_textEditor = this.GetControl<MesenTextEditor>("Editor");
-			_hexView = this.GetControl<MesenTextEditor>("HexView");
+			_textEditor = this.GetControl<NexenTextEditor>("Editor");
+			_hexView = this.GetControl<NexenTextEditor>("HexView");
 
 			if(Design.IsDesignMode) {
 				return;

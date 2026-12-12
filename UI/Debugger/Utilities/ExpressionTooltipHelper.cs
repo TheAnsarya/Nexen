@@ -1,13 +1,13 @@
 ﻿using Avalonia.Controls;
-using Mesen.Interop;
-using Mesen.Localization;
+using Nexen.Interop;
+using Nexen.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Debugger.Utilities
+namespace Nexen.Debugger.Utilities
 {
 	public static class ExpressionTooltipHelper
 	{

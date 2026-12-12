@@ -1,13 +1,13 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Media;
-using Mesen.Config;
+using Nexen.Config;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public class ColorHelper
 	{
@@ -105,7 +105,7 @@ namespace Mesen.Utilities
 
 		public static SolidColorBrush GetBrush(Color color)
 		{
-			if(ConfigManager.ActiveTheme == MesenTheme.Dark) {
+			if(ConfigManager.ActiveTheme == NexenTheme.Dark) {
 				return new SolidColorBrush(InvertBrightness(color));
 			} else {
 				return new SolidColorBrush(color);
@@ -114,7 +114,7 @@ namespace Mesen.Utilities
 
 		public static SolidColorBrush GetBrush(SolidColorBrush b)
 		{
-			if(ConfigManager.ActiveTheme == MesenTheme.Dark) {
+			if(ConfigManager.ActiveTheme == NexenTheme.Dark) {
 				return new SolidColorBrush(InvertBrightness(b.Color));
 			} else {
 				return new SolidColorBrush(b.Color);
@@ -128,7 +128,7 @@ namespace Mesen.Utilities
 
 		public static Color GetColor(Color color)
 		{
-			if(ConfigManager.ActiveTheme == MesenTheme.Dark) {
+			if(ConfigManager.ActiveTheme == NexenTheme.Dark) {
 				return InvertBrightness(color);
 			} else {
 				return color;
@@ -138,7 +138,7 @@ namespace Mesen.Utilities
 		public static Color GetColor(UInt32 u32Color)
 		{
 			Color color = Color.FromUInt32(u32Color);
-			if(ConfigManager.ActiveTheme == MesenTheme.Dark) {
+			if(ConfigManager.ActiveTheme == NexenTheme.Dark) {
 				return InvertBrightness(color);
 			} else {
 				return color;

@@ -3,17 +3,17 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Metadata;
-using Mesen.Config;
-using Mesen.Interop;
-using Mesen.Localization;
-using Mesen.Utilities;
-using Mesen.Windows;
+using Nexen.Config;
+using Nexen.Interop;
+using Nexen.Localization;
+using Nexen.Utilities;
+using Nexen.Windows;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace Mesen.Controls;
+namespace Nexen.Controls;
 
 public class FirmwareSelect : UserControl
 {
@@ -107,7 +107,7 @@ public class FirmwareSelect : UserControl
 	{
 		string path = Path.Combine(ConfigManager.FirmwareFolder, Filename);
 		if(File.Exists(path)) {
-			DialogResult result = await MesenMsgBox.Show(VisualRoot, "PromptDeleteFirmware", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning, path);
+			DialogResult result = await NexenMsgBox.Show(VisualRoot, "PromptDeleteFirmware", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning, path);
 			if(result == DialogResult.OK) {
 				File.Delete(path);
 			}

@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Mesen.Interop;
+namespace Nexen.Interop;
 
 public struct NesPpuStatusFlags
 {

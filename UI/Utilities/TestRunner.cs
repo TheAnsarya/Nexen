@@ -1,6 +1,6 @@
-﻿using Mesen.Config;
-using Mesen.Debugger.Utilities;
-using Mesen.Interop;
+﻿using Nexen.Config;
+using Nexen.Debugger.Utilities;
+using Nexen.Interop;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	internal class TestRunner
 	{

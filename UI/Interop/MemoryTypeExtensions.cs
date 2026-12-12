@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Mesen.Interop
+namespace Nexen.Interop
 {
 	public static class MemoryTypeExtensions
 	{

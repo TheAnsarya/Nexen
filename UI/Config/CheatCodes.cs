@@ -1,6 +1,6 @@
-﻿using Mesen.Interop;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+﻿using Nexen.Interop;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class CheatCodes
 	{
@@ -27,7 +27,7 @@ namespace Mesen.Config
 
 			if(File.Exists(path)) {
 				try {
-					cheats = (CheatCodes?)JsonSerializer.Deserialize(File.ReadAllText(path), typeof(CheatCodes), MesenSerializerContext.Default) ?? new CheatCodes();
+					cheats = (CheatCodes?)JsonSerializer.Deserialize(File.ReadAllText(path), typeof(CheatCodes), NexenSerializerContext.Default) ?? new CheatCodes();
 				} catch { }
 			}
 			
@@ -38,7 +38,7 @@ namespace Mesen.Config
 		{
 			try {
 				if(Cheats.Count > 0) {
-					FileHelper.WriteAllText(CheatCodes.FilePath, JsonSerializer.Serialize(this, typeof(CheatCodes), MesenSerializerContext.Default));
+					FileHelper.WriteAllText(CheatCodes.FilePath, JsonSerializer.Serialize(this, typeof(CheatCodes), NexenSerializerContext.Default));
 				} else {
 					if(File.Exists(CheatCodes.FilePath)) {
 						File.Delete(CheatCodes.FilePath);

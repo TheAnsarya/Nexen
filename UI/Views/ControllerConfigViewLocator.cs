@@ -1,14 +1,14 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using Mesen.Config;
-using Mesen.ViewModels;
+using Nexen.Config;
+using Nexen.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Views
+namespace Nexen.Views
 {
 	public class ControllerConfigViewLocator : IDataTemplate
 	{

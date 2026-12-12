@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Reflection;
-using Mesen.Interop;
+using Nexen.Interop;
 using System.Diagnostics;
-using Mesen.Utilities;
+using Nexen.Utilities;
 using Avalonia.Controls;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public static class ConfigManager
 	{
@@ -25,7 +25,7 @@ namespace Mesen.Config
 			get
 			{
 				Environment.SpecialFolder folder = OperatingSystem.IsWindows() ? Environment.SpecialFolder.MyDocuments : Environment.SpecialFolder.ApplicationData;
-				return Path.Combine(Environment.GetFolderPath(folder, Environment.SpecialFolderOption.Create), "Mesen2");
+				return Path.Combine(Environment.GetFolderPath(folder, Environment.SpecialFolderOption.Create), "Nexen2");
 			}
 		}
 
@@ -72,7 +72,7 @@ namespace Mesen.Config
 			}
 		}
 
-		public static MesenTheme ActiveTheme { get; set; }
+		public static NexenTheme ActiveTheme { get; set; }
 
 		private static bool ApplySetting(object instance, PropertyInfo property, string value)
 		{
@@ -272,7 +272,7 @@ namespace Mesen.Config
 			Config.ApplyConfig();
 		}
 
-		public static void RestartMesen()
+		public static void RestartNexen()
 		{
 			ProcessModule? mainModule = Process.GetCurrentProcess().MainModule;
 			if(mainModule?.FileName == null) {

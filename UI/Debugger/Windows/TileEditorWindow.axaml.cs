@@ -2,22 +2,22 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using System;
-using Mesen.Debugger.Controls;
-using Mesen.Debugger.ViewModels;
-using Mesen.Interop;
+using Nexen.Debugger.Controls;
+using Nexen.Debugger.ViewModels;
+using Nexen.Interop;
 using System.ComponentModel;
 using Avalonia.Interactivity;
-using Mesen.Debugger.Utilities;
-using Mesen.Utilities;
+using Nexen.Debugger.Utilities;
+using Nexen.Utilities;
 using System.Collections.Generic;
 using Avalonia.Threading;
 using System.Linq;
-using Mesen.Config;
+using Nexen.Config;
 using Avalonia.Input;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class TileEditorWindow : MesenWindow, INotificationHandler
+	public class TileEditorWindow : NexenWindow, INotificationHandler
 	{
 		private TileEditorViewModel _model;
 		private PictureViewer _picViewer;

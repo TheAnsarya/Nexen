@@ -1,8 +1,8 @@
-﻿using Mesen.Config;
-using Mesen.Interop;
+﻿using Nexen.Config;
+using Nexen.Interop;
 using System;
 
-namespace Mesen.Debugger.Utilities
+namespace Nexen.Debugger.Utilities
 {
 	internal class MarkSelectionHelper
 	{

@@ -1,6 +1,6 @@
-﻿using Mesen.Interop;
+﻿using Nexen.Interop;
 
-namespace Mesen.Debugger.Integration
+namespace Nexen.Debugger.Integration
 {
 	public class PceDbgImporter : DbgImporter
 	{

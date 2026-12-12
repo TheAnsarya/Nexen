@@ -6,17 +6,17 @@ using Avalonia.Threading;
 using System;
 using System.ComponentModel;
 using Avalonia.Data;
-using Mesen.Interop;
-using Mesen.Config;
+using Nexen.Interop;
+using Nexen.Config;
 using Avalonia.Input;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 using Avalonia.Data.Converters;
 using DataBoxControl;
 using System.Linq;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class CheatListWindow : MesenWindow
+	public class CheatListWindow : NexenWindow
 	{
 		private CheatListWindowViewModel _model;
 		private NotificationListener _listener;

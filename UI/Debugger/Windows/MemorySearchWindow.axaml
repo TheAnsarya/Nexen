@@ -2,19 +2,19 @@
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-	xmlns:m="clr-namespace:Mesen"
-	xmlns:vm="using:Mesen.Debugger.ViewModels"
+	xmlns:m="clr-namespace:Nexen"
+	xmlns:vm="using:Nexen.Debugger.ViewModels"
 	xmlns:sys="using:System"
-	xmlns:v="using:Mesen.Views"
-	xmlns:dbg="using:Mesen.Debugger"
-	xmlns:c="using:Mesen.Controls"
-	xmlns:l="using:Mesen.Localization"
-	xmlns:i="using:Mesen.Interop"
+	xmlns:v="using:Nexen.Views"
+	xmlns:dbg="using:Nexen.Debugger"
+	xmlns:c="using:Nexen.Controls"
+	xmlns:l="using:Nexen.Localization"
+	xmlns:i="using:Nexen.Interop"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-	xmlns:dvm="using:Mesen.Debugger.ViewModels"
-	xmlns:dc="using:Mesen.Debugger.Controls"
+	xmlns:dvm="using:Nexen.Debugger.ViewModels"
+	xmlns:dc="using:Nexen.Debugger.Controls"
 	mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="500"
-	x:Class="Mesen.Debugger.Windows.MemorySearchWindow"
+	x:Class="Nexen.Debugger.Windows.MemorySearchWindow"
 	Icon="/Assets/Find.png"
 	Width="700" Height="500"
 	x:DataType="vm:MemorySearchViewModel"
@@ -76,7 +76,7 @@
 								Value="{Binding CompareTo}"
 								CheckedWhen="{x:Static dvm:MemorySearchCompareTo.SpecificValue}"
 							/>
-							<c:MesenNumericTextBox
+							<c:NexenNumericTextBox
 								Grid.Row="2"
 								Grid.Column="2"
 								IsEnabled="{Binding IsSpecificValueEnabled}"
@@ -91,7 +91,7 @@
 								Value="{Binding CompareTo}"
 								CheckedWhen="{x:Static dvm:MemorySearchCompareTo.SpecificAddress}"
 							/>
-							<c:MesenNumericTextBox
+							<c:NexenNumericTextBox
 								Grid.Row="3"
 								Grid.Column="2"
 								IsEnabled="{Binding IsSpecificAddressEnabled}"

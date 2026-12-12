@@ -4,29 +4,29 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using System.Linq;
-using Mesen.Interop;
-using Mesen.Debugger.Utilities;
-using Mesen.Config;
-using Mesen.Debugger.Windows;
+using Nexen.Interop;
+using Nexen.Debugger.Utilities;
+using Nexen.Config;
+using Nexen.Debugger.Windows;
 using Avalonia.Controls;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 using System.ComponentModel;
-using Mesen.Utilities;
+using Nexen.Utilities;
 using System.Collections;
 using DataBoxControl;
 using Avalonia.Collections;
 using Avalonia.Controls.Selection;
-using Mesen.Debugger.Views.DebuggerDock;
-using Mesen.Debugger.ViewModels.DebuggerDock;
+using Nexen.Debugger.Views.DebuggerDock;
+using Nexen.Debugger.ViewModels.DebuggerDock;
 using Dock.Model.Core;
-using Mesen.Debugger.Disassembly;
+using Nexen.Debugger.Disassembly;
 using Avalonia.Threading;
 
-namespace Mesen.Debugger.ViewModels;
+namespace Nexen.Debugger.ViewModels;
 
 public class FindResultListViewModel : DisposableViewModel
 {
-	[Reactive] public MesenList<FindResultViewModel> FindResults { get; private set; } = new();
+	[Reactive] public NexenList<FindResultViewModel> FindResults { get; private set; } = new();
 	[Reactive] public SelectionModel<FindResultViewModel?> Selection { get; set; } = new() { SingleSelect = false };
 	[Reactive] public SortState SortState { get; set; } = new();
 	public List<int> ColumnWidths { get; } = ConfigManager.Config.Debug.Debugger.FindResultColumnWidths;

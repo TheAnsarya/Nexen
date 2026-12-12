@@ -2,13 +2,13 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Localization;
-using Mesen.Utilities;
+using Nexen.Localization;
+using Nexen.Utilities;
 using System;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class ButtonBindingsWindow : MesenWindow
+	public class ButtonBindingsWindow : NexenWindow
 	{
 		[Obsolete("For designer only")]
 		public ButtonBindingsWindow() : this("")

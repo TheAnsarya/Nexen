@@ -3,15 +3,15 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public partial class UpdatePromptWindow : MesenWindow
+	public partial class UpdatePromptWindow : NexenWindow
 	{
 		private UpdatePromptViewModel _model;
 
@@ -45,7 +45,7 @@ namespace Mesen.Windows
 		private void OnUpdateClick(object sender, RoutedEventArgs e)
 		{
 			if(_model.FileInfo == null || UpdateHelper.GetCommitHash() == null) {
-				MesenMsgBox.Show(null, "AutoUpdateNotSupported", MessageBoxButtons.OK, MessageBoxIcon.Info);
+				NexenMsgBox.Show(null, "AutoUpdateNotSupported", MessageBoxButtons.OK, MessageBoxIcon.Info);
 				return;
 			}
 			
@@ -55,12 +55,12 @@ namespace Mesen.Windows
 			Task.Run(async () => {
 				bool result;
 				try {
-					result = await _model.UpdateMesen(this);
+					result = await _model.UpdateNexen(this);
 				} catch(Exception ex) {
 					result = false;
 					Dispatcher.UIThread.Post(() => {
 						_model.IsUpdating = false;
-						MesenMsgBox.ShowException(ex);
+						NexenMsgBox.ShowException(ex);
 					});
 					return;
 				}

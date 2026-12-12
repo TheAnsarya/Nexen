@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using Microsoft.Extensions.Logging;
-using Mesen.Config;
+using Nexen.Config;
 
-namespace Mesen.Utilities;
+namespace Nexen.Utilities;
 
 /// <summary>
 /// Logging wrapper over Microsoft.Extensions.Logging that writes to the console and to nexen-log.txt in the home folder.

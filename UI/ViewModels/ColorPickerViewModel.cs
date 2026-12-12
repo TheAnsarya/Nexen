@@ -1,7 +1,7 @@
 ﻿using Avalonia.Media;
 using ReactiveUI.Fody.Helpers;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class ColorPickerViewModel : ViewModelBase
 	{

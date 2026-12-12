@@ -1,9 +1,9 @@
-﻿using Mesen.Config;
-using Mesen.Debugger;
-using Mesen.Debugger.Labels;
-using Mesen.Debugger.Utilities;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+﻿using Nexen.Config;
+using Nexen.Debugger;
+using Nexen.Debugger.Labels;
+using Nexen.Debugger.Utilities;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,15 +13,15 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public static class JsonHelper
 	{
 		public static T Clone<T>(T obj) where T : notnull
 		{
 			using MemoryStream stream = new MemoryStream();
-			byte[] jsonData = JsonSerializer.SerializeToUtf8Bytes(obj, obj.GetType(), MesenSerializerContext.Default);
-			T? clone = (T?)JsonSerializer.Deserialize(jsonData.AsSpan<byte>(), obj.GetType(), MesenSerializerContext.Default);
+			byte[] jsonData = JsonSerializer.SerializeToUtf8Bytes(obj, obj.GetType(), NexenSerializerContext.Default);
+			T? clone = (T?)JsonSerializer.Deserialize(jsonData.AsSpan<byte>(), obj.GetType(), NexenSerializerContext.Default);
 			if(clone == null) {
 				throw new Exception("Invalid object");
 			}
@@ -43,7 +43,7 @@ namespace Mesen.Utilities
 	IgnoreReadOnlyProperties = true,
 	UseStringEnumConverter = true
 )]
-public partial class MesenSerializerContext : JsonSerializerContext { }
+public partial class NexenSerializerContext : JsonSerializerContext { }
 
 [JsonSerializable(typeof(DocEntryViewModel[]))]
 [JsonSerializable(typeof(DocFileFormat))]
@@ -54,4 +54,4 @@ public partial class MesenSerializerContext : JsonSerializerContext { }
 	UseStringEnumConverter = true,
 	PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase
 )]
-public partial class MesenCamelCaseSerializerContext : JsonSerializerContext { }
+public partial class NexenCamelCaseSerializerContext : JsonSerializerContext { }

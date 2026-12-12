@@ -1,13 +1,13 @@
 ﻿using Avalonia.Controls;
-using Mesen.Interop;
-using Mesen.ViewModels;
+using Nexen.Interop;
+using Nexen.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Reactive.Linq;
 using System.Text;
 
-namespace Mesen.Debugger.StatusViews
+namespace Nexen.Debugger.StatusViews
 {
 	public class SnesStatusViewModel : BaseConsoleStatusViewModel
 	{

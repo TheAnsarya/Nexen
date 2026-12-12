@@ -1,9 +1,9 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Mesen.Debugger.Controls;
-using Mesen.Interop;
-using Mesen.Localization;
+using Nexen.Debugger.Controls;
+using Nexen.Interop;
+using Nexen.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,7 +12,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Mesen.Debugger.Utilities;
+namespace Nexen.Debugger.Utilities;
 
 public static class OpCodeHelper
 {
@@ -314,8 +314,8 @@ public static class OpCodeHelper
 
 	private static DocFileFormat? ReadDocumentationFile(string filename)
 	{
-		using StreamReader reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Mesen.Debugger.Documentation." + filename)!);
-		return (DocFileFormat?)JsonSerializer.Deserialize(reader.ReadToEnd(), typeof(DocFileFormat), MesenCamelCaseSerializerContext.Default);
+		using StreamReader reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Nexen.Debugger.Documentation." + filename)!);
+		return (DocFileFormat?)JsonSerializer.Deserialize(reader.ReadToEnd(), typeof(DocFileFormat), NexenCamelCaseSerializerContext.Default);
 	}
 
 	private class CpuDocumentationData

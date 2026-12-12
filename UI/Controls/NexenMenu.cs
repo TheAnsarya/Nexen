@@ -4,13 +4,13 @@ using System;
 using System.Linq;
 using Avalonia.Styling;
 using Avalonia.Interactivity;
-using Mesen.Debugger.Utilities;
-using Mesen.Menus;
+using Nexen.Debugger.Utilities;
+using Nexen.Menus;
 using System.Collections;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
-	public class MesenMenu : Menu
+	public class NexenMenu : Menu
 	{
 		protected override Type StyleKeyOverride => typeof(Menu);
 

@@ -4,14 +4,14 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Mesen.Controls;
-using Mesen.Utilities;
+using Nexen.Controls;
+using Nexen.Utilities;
 using System;
 using System.Linq;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class InputBarcodeWindow : MesenWindow
+	public class InputBarcodeWindow : NexenWindow
 	{
 		private static string _lastBarcode { get; set; } = "";
 

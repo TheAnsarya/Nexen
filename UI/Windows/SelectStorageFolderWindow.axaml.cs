@@ -2,16 +2,16 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Config;
-using Mesen.ViewModels;
+using Nexen.Config;
+using Nexen.ViewModels;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class SelectStorageFolderWindow : MesenWindow
+	public class SelectStorageFolderWindow : NexenWindow
 	{
 		private SelectStorageFolderViewModel _model;
 

@@ -5,16 +5,16 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using DataBoxControl;
-using Mesen.Debugger.Controls;
-using Mesen.Debugger.Utilities;
-using Mesen.Debugger.ViewModels;
-using Mesen.Interop;
+using Nexen.Debugger.Controls;
+using Nexen.Debugger.Utilities;
+using Nexen.Debugger.ViewModels;
+using Nexen.Interop;
 using System;
 using System.ComponentModel;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class ProfilerWindow : MesenWindow, INotificationHandler
+	public class ProfilerWindow : NexenWindow, INotificationHandler
 	{
 		private ProfilerWindowViewModel _model;
 

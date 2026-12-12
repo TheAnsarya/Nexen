@@ -2,14 +2,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Controls;
-using Mesen.Utilities;
+using Nexen.Controls;
+using Nexen.Utilities;
 using ReactiveUI.Fody.Helpers;
 using System;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class FindAllOccurrencesWindow : MesenWindow
+	public class FindAllOccurrencesWindow : NexenWindow
 	{
 		private static string _lastSearch { get; set; } = "";
 		private static bool _lastMatchCase { get; set; } = false;

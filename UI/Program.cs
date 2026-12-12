@@ -3,8 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.ReactiveUI;
 using Avalonia.Media;
-using Mesen.Config;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Utilities;
 using System;
 using System.Linq;
 using System.IO;
@@ -13,9 +13,9 @@ using System.Reflection;
 using System.Threading.Tasks;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Mesen.Interop;
+using Nexen.Interop;
 
-namespace Mesen
+namespace Nexen
 {
 	class Program
 	{
@@ -26,7 +26,7 @@ namespace Mesen
 		public static string OriginalFolder { get; private set; }
 		public static string[] CommandLineArgs { get; private set; } = Array.Empty<string>();
 
-		public static string ExePath => Process.GetCurrentProcess().MainModule?.FileName ?? Path.Join(Path.GetDirectoryName(AppContext.BaseDirectory), "Mesen.exe");
+		public static string ExePath => Process.GetCurrentProcess().MainModule?.FileName ?? Path.Join(Path.GetDirectoryName(AppContext.BaseDirectory), "Nexen.exe");
 
 		static Program()
 		{
@@ -96,7 +96,7 @@ namespace Mesen
 
 		private static IntPtr DllImportResolver(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
 		{
-			if(libraryName.Contains("Mesen") || libraryName.Contains("SkiaSharp") || libraryName.Contains("HarfBuzz")) {
+			if(libraryName.Contains("Nexen") || libraryName.Contains("SkiaSharp") || libraryName.Contains("HarfBuzz")) {
 				if(libraryName.EndsWith(".dll")) {
 					libraryName = libraryName.Substring(0, libraryName.Length - 4);
 				}

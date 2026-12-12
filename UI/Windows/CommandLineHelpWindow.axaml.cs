@@ -6,14 +6,14 @@ using Avalonia.Threading;
 using System;
 using System.ComponentModel;
 using Avalonia.Data;
-using Mesen.Interop;
+using Nexen.Interop;
 using System.Collections.Generic;
 using Avalonia.Input;
-using Mesen.Utilities;
+using Nexen.Utilities;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class CommandLineHelpWindow : MesenWindow
+	public class CommandLineHelpWindow : NexenWindow
 	{
 		public List<CommandLineTabEntry> HelpTabs { get; } = new();
 

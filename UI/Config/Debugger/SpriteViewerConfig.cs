@@ -1,8 +1,8 @@
-﻿using Mesen.Interop;
+﻿using Nexen.Interop;
 using ReactiveUI.Fody.Helpers;
 using System.Collections.Generic;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class SpriteViewerConfig : BaseWindowConfig<SpriteViewerConfig>
 	{

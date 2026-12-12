@@ -1,8 +1,8 @@
 ﻿using Avalonia.Controls;
-using Mesen.Config;
-using Mesen.Interop;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+using Nexen.Config;
+using Nexen.Interop;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,7 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Debugger.Utilities
+namespace Nexen.Debugger.Utilities
 {
 	internal class SaveRomActionHelper
 	{
@@ -67,7 +67,7 @@ namespace Mesen.Debugger.Utilities
 		{
 			string romName = MainWindowViewModel.Instance.RomInfo.RomPath;
 			if(!DebugApi.SaveRomToDisk(romName, false, CdlStripOption.StripNone)) {
-				await MesenMsgBox.Show(wnd, "FileSaveError", Mesen.Windows.MessageBoxButtons.OK, Mesen.Windows.MessageBoxIcon.Error);
+				await NexenMsgBox.Show(wnd, "FileSaveError", Nexen.Windows.MessageBoxButtons.OK, Nexen.Windows.MessageBoxIcon.Error);
 			}
 		}
 
@@ -80,7 +80,7 @@ namespace Mesen.Debugger.Utilities
 			string? filename = await FileDialogHelper.SaveFile(null, romName, wnd, ext);
 			if(filename != null) {
 				if(!DebugApi.SaveRomToDisk(filename, saveAsIps, cdlOption)) {
-					await MesenMsgBox.Show(wnd, "FileSaveError", Mesen.Windows.MessageBoxButtons.OK, Mesen.Windows.MessageBoxIcon.Error);
+					await NexenMsgBox.Show(wnd, "FileSaveError", Nexen.Windows.MessageBoxButtons.OK, Nexen.Windows.MessageBoxIcon.Error);
 				}
 			}
 		}

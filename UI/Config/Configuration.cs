@@ -1,9 +1,9 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Mesen.Config.Shortcuts;
-using Mesen.Interop;
-using Mesen.Utilities;
+using Nexen.Config.Shortcuts;
+using Nexen.Interop;
+using Nexen.Utilities;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -14,7 +14,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public partial class Configuration : ReactiveObject
 	{
@@ -141,7 +141,7 @@ namespace Mesen.Config
 			}
 
 			ConfigUpgrade = (int)ConfigUpgradeHint.NextValue - 1;
-			Version = EmuApi.GetMesenVersion().ToString(3);
+			Version = EmuApi.GetNexenVersion().ToString(3);
 		}
 
 		public void InitializeDefaults()
@@ -268,7 +268,7 @@ namespace Mesen.Config
 
 			try {
 				string fileData = File.ReadAllText(configFile);
-				config = (Configuration?)JsonSerializer.Deserialize(fileData, typeof(Configuration), MesenSerializerContext.Default) ?? Configuration.CreateConfig();
+				config = (Configuration?)JsonSerializer.Deserialize(fileData, typeof(Configuration), NexenSerializerContext.Default) ?? Configuration.CreateConfig();
 				config._fileData = fileData;
 			} catch {
 				try {
@@ -295,13 +295,13 @@ namespace Mesen.Config
 		public void Serialize(string configFile)
 		{
 			try {
-				string cfgData = JsonSerializer.Serialize(this, typeof(Configuration), MesenSerializerContext.Default);
+				string cfgData = JsonSerializer.Serialize(this, typeof(Configuration), NexenSerializerContext.Default);
 				if(_fileData != cfgData && !Design.IsDesignMode) {
 					FileHelper.WriteAllText(configFile, cfgData);
 					_fileData = cfgData;
 				}
 			} catch {
-				//This can sometime fail due to the file being used by another Mesen instance, etc.
+				//This can sometime fail due to the file being used by another Nexen instance, etc.
 			}
 		}
 

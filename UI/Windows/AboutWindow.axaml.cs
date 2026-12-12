@@ -6,15 +6,15 @@ using Avalonia.Threading;
 using System;
 using System.ComponentModel;
 using Avalonia.Data;
-using Mesen.Interop;
+using Nexen.Interop;
 using System.Collections.Generic;
 using Avalonia.Input;
-using Mesen.Utilities;
+using Nexen.Utilities;
 using System.Runtime.CompilerServices;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class AboutWindow : MesenWindow
+	public class AboutWindow : NexenWindow
 	{
 		public string Version { get; }
 		public string BuildDate { get; }
@@ -26,8 +26,8 @@ namespace Mesen.Windows
 
 		public AboutWindow()
 		{
-			Version = EmuApi.GetMesenVersion().ToString();
-			BuildDate = EmuApi.GetMesenBuildDate();
+			Version = EmuApi.GetNexenVersion().ToString();
+			BuildDate = EmuApi.GetNexenBuildDate();
 			RuntimeVersion = ".NET " + Environment.Version;
 			RuntimeVersion += RuntimeFeature.IsDynamicCodeSupported ? " (JIT)" : " (AOT)";
 			
@@ -79,7 +79,7 @@ namespace Mesen.Windows
 				new("NesDev Wiki/Forums Contributors", "", "", "https://www.nesdev.org/"),
 				new("SameBoy (LIJI32)", "LIJI32", "MIT", "https://github.com/LIJI32/SameBoy"),
 				new("BizHawk (PCEHawk)", "", "MIT", "https://github.com/TASEmulators/BizHawk"),
-				new("FrankenGraphics", "", "Mesen icon", "https://www.patreon.com/frankengraphics"),
+				new("FrankenGraphics", "", "Nexen icon", "https://www.patreon.com/frankengraphics"),
 				new("Mighty Mo", "", "Cheat DB", ""),
 			};
 			AcknowledgeList.Sort((a, b) => a.Name.CompareTo(b.Name));
@@ -106,14 +106,14 @@ namespace Mesen.Windows
 			}
 		}
 
-		private void OnMesenLinkTapped(object? sender, TappedEventArgs e)
+		private void OnNexenLinkTapped(object? sender, TappedEventArgs e)
 		{
-			ApplicationHelper.OpenBrowser("https://www.mesen.ca");
+			ApplicationHelper.OpenBrowser("https://github.com/TheAnsarya/Nexen");
 		}
 
 		private void OnCommitLinkTapped(object? sender, TappedEventArgs e)
 		{
-			ApplicationHelper.OpenBrowser("https://github.com/SourMesen/Mesen2/commit/" + BuildSha);
+			ApplicationHelper.OpenBrowser("https://github.com/TheAnsarya/Nexen/commit/" + BuildSha);
 		}
 	}
 

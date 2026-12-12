@@ -2,17 +2,17 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Config;
-using Mesen.Controls;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+using Nexen.Config;
+using Nexen.Controls;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class CheatEditWindow : MesenWindow
+	public class CheatEditWindow : NexenWindow
 	{
 		private CheatEditWindowViewModel _model;
 

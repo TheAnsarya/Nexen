@@ -5,15 +5,15 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
-using Mesen.Config;
-using Mesen.Localization;
+using Nexen.Config;
+using Nexen.Localization;
 using Avalonia.Interactivity;
 using Avalonia.Data;
-using Mesen.Debugger.ViewModels;
+using Nexen.Debugger.ViewModels;
 using Avalonia.Threading;
-using Mesen.Debugger.Utilities;
+using Nexen.Debugger.Utilities;
 
-namespace Mesen.Debugger.Controls
+namespace Nexen.Debugger.Controls
 {
 	public class ActionToolbar : UserControl
 	{

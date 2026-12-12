@@ -3,7 +3,7 @@ using Avalonia.Markup.Xaml;
 using System;
 using System.Threading.Tasks;
 
-namespace Mesen.Views
+namespace Nexen.Views
 {
 	public class OtherConsolesConfigView : UserControl
 	{

@@ -1,8 +1,8 @@
-﻿using Mesen.Config;
-using Mesen.Debugger.Integration;
-using Mesen.Debugger.Labels;
-using Mesen.Interop;
-using Mesen.Utilities;
+﻿using Nexen.Config;
+using Nexen.Debugger.Integration;
+using Nexen.Debugger.Labels;
+using Nexen.Interop;
+using Nexen.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -12,7 +12,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace Mesen.Debugger.Utilities
+namespace Nexen.Debugger.Utilities
 {
 	public static class DebugWorkspaceManager
 	{
@@ -92,9 +92,9 @@ namespace Mesen.Debugger.Utilities
 			}
 
 			if(SymbolProvider == null && ConfigManager.Config.Debug.Integration.AutoLoadMlbFiles) {
-				string? mlbPath = GetMatchingFile(FileDialogHelper.MesenLabelExt);
+				string? mlbPath = GetMatchingFile(FileDialogHelper.NexenLabelExt);
 				if(mlbPath != null) {
-					LoadMesenLabelFile(mlbPath, false);
+					LoadNexenLabelFile(mlbPath, false);
 				}
 			}
 
@@ -195,11 +195,11 @@ namespace Mesen.Debugger.Utilities
 			}
 		}
 
-		public static void LoadMesenLabelFile(string path, bool showResult)
+		public static void LoadNexenLabelFile(string path, bool showResult)
 		{
-			if(File.Exists(path) && Path.GetExtension(path).ToLower() == "." + FileDialogHelper.MesenLabelExt) {
+			if(File.Exists(path) && Path.GetExtension(path).ToLower() == "." + FileDialogHelper.NexenLabelExt) {
 				ResetLabels();
-				MesenLabelFile.Import(path, showResult);
+				NexenLabelFile.Import(path, showResult);
 			}
 		}
 
@@ -228,7 +228,7 @@ namespace Mesen.Debugger.Utilities
 				case FileDialogHelper.SymFileExt: LoadSymFile(filename, showResult); break;
 				case FileDialogHelper.CdbFileExt: LoadCdbFile(filename, showResult); break;
 				case FileDialogHelper.ElfFileExt: LoadElfFile(filename, showResult); break;
-				case FileDialogHelper.MesenLabelExt: LoadMesenLabelFile(filename, showResult); break;
+				case FileDialogHelper.NexenLabelExt: LoadNexenLabelFile(filename, showResult); break;
 				case FileDialogHelper.NesAsmLabelExt: LoadNesAsmLabelFile(filename, showResult); break;
 				case FileDialogHelper.CdlExt: LoadCdlFile(filename); SymbolProvider = symbolProvider; break;
 			}
@@ -275,7 +275,7 @@ namespace Mesen.Debugger.Utilities
 			if(File.Exists(path)) {
 				try {
 					string fileData = File.ReadAllText(path);
-					dbgWorkspace = (DebugWorkspace?)JsonSerializer.Deserialize(fileData, typeof(DebugWorkspace), MesenSerializerContext.Default) ?? new DebugWorkspace();
+					dbgWorkspace = (DebugWorkspace?)JsonSerializer.Deserialize(fileData, typeof(DebugWorkspace), NexenSerializerContext.Default) ?? new DebugWorkspace();
 				} catch {
 				}
 			}
@@ -308,7 +308,7 @@ namespace Mesen.Debugger.Utilities
 				WorkspaceByCpu[cpuType] = workspace;
 			}
 
-			FileHelper.WriteAllText(path, JsonSerializer.Serialize(this, typeof(DebugWorkspace), MesenSerializerContext.Default));
+			FileHelper.WriteAllText(path, JsonSerializer.Serialize(this, typeof(DebugWorkspace), NexenSerializerContext.Default));
 		}
 
 		public void Reset()

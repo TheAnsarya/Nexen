@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class CheckBoxWarning : UserControl
 	{

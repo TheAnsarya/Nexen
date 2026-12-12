@@ -1,9 +1,9 @@
 using Avalonia.Controls;
 using System;
 
-namespace Mesen.Controls;
+namespace Nexen.Controls;
 
-public class MesenNumericUpDown : NumericUpDown
+public class NexenNumericUpDown : NumericUpDown
 {
 	protected override Type StyleKeyOverride => typeof(NumericUpDown);
 

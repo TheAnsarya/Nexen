@@ -2,23 +2,23 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Interactivity;
 using System;
-using Mesen.Config.Shortcuts;
+using Nexen.Config.Shortcuts;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Input;
 using System.ComponentModel;
-using Mesen.Interop;
+using Nexen.Interop;
 using Avalonia.Threading;
 using Avalonia;
-using Mesen.Config;
-using Mesen.Utilities;
-using Mesen.Localization;
+using Nexen.Config;
+using Nexen.Utilities;
+using Nexen.Localization;
 using Avalonia.Layout;
 using System.Diagnostics;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class GetKeyWindow : MesenWindow
+	public class GetKeyWindow : NexenWindow
 	{
 		private DispatcherTimer _timer; 
 		

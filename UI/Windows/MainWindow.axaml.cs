@@ -4,31 +4,31 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Mesen.ViewModels;
-using Mesen.Config;
+using Nexen.ViewModels;
+using Nexen.Config;
 using System;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.IO;
 using System.Linq;
-using Mesen.Utilities;
-using Mesen.Interop;
-using Mesen.Views;
+using Nexen.Utilities;
+using Nexen.Interop;
+using Nexen.Views;
 using Avalonia.Layout;
-using Mesen.Debugger.Utilities;
+using Nexen.Debugger.Utilities;
 using System.Threading;
-using Mesen.Debugger.Windows;
+using Nexen.Debugger.Windows;
 using Avalonia.Input.Platform;
 using System.Collections.Generic;
-using Mesen.Controls;
-using Mesen.Localization;
+using Nexen.Controls;
+using Nexen.Localization;
 using System.Diagnostics;
 using Avalonia.VisualTree;
 using System.Text;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class MainWindow : MesenWindow
+	public class MainWindow : NexenWindow
 	{
 		private DispatcherTimer _timerBackgroundFlag = new DispatcherTimer();
 		private MainWindowViewModel _model = null!;
@@ -170,7 +170,7 @@ namespace Mesen.Windows
 
 		private async void ValidateExit()
 		{
-			if(!ConfigManager.Config.Preferences.ConfirmExitResetPower || await MesenMsgBox.Show(null, "ConfirmExit", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
+			if(!ConfigManager.Config.Preferences.ConfirmExitResetPower || await NexenMsgBox.Show(null, "ConfirmExit", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
 				_needCloseValidation = false;
 				Close();
 			}
@@ -269,9 +269,6 @@ namespace Mesen.Windows
 					cmdLine.LoadFiles();
 					cmdLine.OnAfterInit(this);
 
-					if(ConfigManager.Config.Preferences.AutomaticallyCheckForUpdates) {
-						_model.MainMenu.CheckForUpdate(this, true);
-					}
 				});
 			});
 		}
@@ -405,7 +402,7 @@ namespace Mesen.Windows
 					SufamiTurboFilePromptMessage msg = Marshal.PtrToStructure<SufamiTurboFilePromptMessage>(e.Parameter);
 					TaskCompletionSource tcs = new TaskCompletionSource();
 					Dispatcher.UIThread.Post(async () => {
-						if(await MesenMsgBox.Show(this, "PromptLoadSufamiTurbo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
+						if(await NexenMsgBox.Show(this, "PromptLoadSufamiTurbo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) {
 							string? selectedFile = await FileDialogHelper.OpenFile(null, this, FileDialogHelper.SufamiTurboExt);
 							if(selectedFile != null) {
 								byte[] file = Encoding.UTF8.GetBytes(selectedFile);

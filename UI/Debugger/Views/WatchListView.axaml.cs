@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using System.Linq;
-using Mesen.Debugger.ViewModels;
+using Nexen.Debugger.ViewModels;
 using Avalonia.Input;
 using System;
 using Avalonia.Interactivity;
@@ -11,9 +11,9 @@ using Avalonia.Styling;
 using Avalonia.LogicalTree;
 using Avalonia.Controls.Selection;
 using Avalonia.Threading;
-using Mesen.Utilities;
+using Nexen.Utilities;
 
-namespace Mesen.Debugger.Views
+namespace Nexen.Debugger.Views
 {
 	public class WatchListView : UserControl
 	{

@@ -1,7 +1,7 @@
-﻿using Mesen.Config;
-using Mesen.Debugger.Labels;
-using Mesen.Utilities;
-using Mesen.Windows;
+﻿using Nexen.Config;
+using Nexen.Debugger.Labels;
+using Nexen.Utilities;
+using Nexen.Windows;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,9 +10,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Debugger.Labels
+namespace Nexen.Debugger.Labels
 {
-	public class MesenLabelFile
+	public class NexenLabelFile
 	{
 		public static void Import(string path, bool showResult)
 		{
@@ -35,7 +35,7 @@ namespace Mesen.Debugger.Labels
 			LabelManager.SetLabels(labels);
 
 			if(showResult) {
-				MesenMsgBox.Show(null, errorCount == 0 ? "ImportLabels" : "ImportLabelsWithErrors", MessageBoxButtons.OK, MessageBoxIcon.Question, labels.Count.ToString(), errorCount.ToString());
+				NexenMsgBox.Show(null, errorCount == 0 ? "ImportLabels" : "ImportLabelsWithErrors", MessageBoxButtons.OK, MessageBoxIcon.Question, labels.Count.ToString(), errorCount.ToString());
 			}
 		}
 

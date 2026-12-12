@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.InteropServices;
-using Mesen.Utilities;
+using Nexen.Utilities;
 
-namespace Mesen.Interop;
+namespace Nexen.Interop;
 
 [StructLayout(LayoutKind.Sequential)]
 public struct InteropSaveStateInfo {

@@ -5,12 +5,12 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
-using Mesen.Config;
-using Mesen.Localization;
+using Nexen.Config;
+using Nexen.Localization;
 using Avalonia.Interactivity;
 using Avalonia.Data;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class OverscanInput : UserControl
 	{

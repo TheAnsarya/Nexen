@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Reflection;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public static class ReactiveHelper
 	{

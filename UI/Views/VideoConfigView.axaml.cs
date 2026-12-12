@@ -1,11 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Mesen.Utilities;
-using Mesen.Config;
+using Nexen.Utilities;
+using Nexen.Config;
 using Avalonia.Interactivity;
 
-namespace Mesen.Views
+namespace Nexen.Views
 {
 	public class VideoConfigView : UserControl
 	{

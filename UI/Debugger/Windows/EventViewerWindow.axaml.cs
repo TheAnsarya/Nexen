@@ -2,25 +2,25 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using System;
-using Mesen.Debugger.Controls;
-using Mesen.Debugger.ViewModels;
-using Mesen.Interop;
+using Nexen.Debugger.Controls;
+using Nexen.Debugger.ViewModels;
+using Nexen.Interop;
 using System.ComponentModel;
-using Mesen.Config;
+using Nexen.Config;
 using Avalonia.Input;
-using Mesen.Localization;
-using Mesen.Debugger.Labels;
+using Nexen.Localization;
+using Nexen.Debugger.Labels;
 using Avalonia.Interactivity;
-using Mesen.Utilities;
+using Nexen.Utilities;
 using System.Linq;
 using Avalonia.Threading;
-using Mesen.Debugger.Utilities;
+using Nexen.Debugger.Utilities;
 using DynamicData;
 using DataBoxControl;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class EventViewerWindow : MesenWindow, INotificationHandler
+	public class EventViewerWindow : NexenWindow, INotificationHandler
 	{
 		private EventViewerViewModel _model;
 		private PixelPoint? _prevMousePos = null;

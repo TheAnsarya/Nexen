@@ -1,5 +1,5 @@
-using Mesen.Config;
-using Mesen.Debugger.Utilities;
+using Nexen.Config;
+using Nexen.Debugger.Utilities;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -9,7 +9,7 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Windows.Input;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	/// <summary>Reads and writes a KeyMapping field by name, without reflection (AOT-safe).</summary>
 	public static class KeyMappingAccess

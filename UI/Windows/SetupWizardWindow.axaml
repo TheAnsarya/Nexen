@@ -2,14 +2,14 @@
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-	xmlns:m="clr-namespace:Mesen"
-	xmlns:vm="using:Mesen.ViewModels"
-	xmlns:c="using:Mesen.Controls"
-	xmlns:l="using:Mesen.Localization"
-	xmlns:v="using:Mesen.Views"
+	xmlns:m="clr-namespace:Nexen"
+	xmlns:vm="using:Nexen.ViewModels"
+	xmlns:c="using:Nexen.Controls"
+	xmlns:l="using:Nexen.Localization"
+	xmlns:v="using:Nexen.Views"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d"
-	x:Class="Mesen.Windows.SetupWizardWindow"
+	x:Class="Nexen.Windows.SetupWizardWindow"
 	Width="400" Height="515"
 	SystemDecorations="None"
 	CanResize="False"
@@ -32,7 +32,7 @@
 					Width="32"
 				/>
 				<StackPanel>
-					<TextBlock Text="{l:Translate lblMesen}" FontSize="12" />
+					<TextBlock Text="{l:Translate lblNexen}" FontSize="12" />
 					<TextBlock Text="{l:Translate lblConfigWizard}" FontSize="18" />
 				</StackPanel>
 			</DockPanel>
@@ -86,7 +86,6 @@
 
 				<c:OptionSection Header="{l:Translate lblMiscOptions}" Margin="0 25 0 0" IsVisible="{Binding !IsOsx}">
 					<CheckBox Content="{l:Translate chkCreateShortcut}" IsChecked="{Binding CreateShortcut}" />
-					<CheckBox Content="{l:Translate chkCheckForUpdates}" IsChecked="{Binding CheckForUpdates}" />
 				</c:OptionSection>
 			</StackPanel>
 		</DockPanel>

@@ -1,7 +1,7 @@
 ﻿using ReactiveUI.Fody.Helpers;
 using System.Collections.Generic;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class ProfilerConfig : BaseWindowConfig<ProfilerConfig>
 	{

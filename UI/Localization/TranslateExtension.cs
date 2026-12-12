@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Localization
+namespace Nexen.Localization
 {
 	public class TranslateExtension : MarkupExtension
 	{

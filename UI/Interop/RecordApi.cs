@@ -1,4 +1,4 @@
-﻿using Mesen.Config;
+﻿using Nexen.Config;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Interop
+namespace Nexen.Interop
 {
 	class RecordApi
 	{

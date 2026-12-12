@@ -2,16 +2,16 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using Mesen.Utilities;
+using Nexen.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Mesen.Config;
+using Nexen.Config;
 using System.Text.RegularExpressions;
-using Mesen.Debugger.Utilities;
+using Nexen.Debugger.Utilities;
 using System.Globalization;
 
-namespace Mesen.Debugger.Controls
+namespace Nexen.Debugger.Controls
 {
 	public partial class HexEditor : Control
 	{

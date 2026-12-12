@@ -1,9 +1,9 @@
 ﻿using System;
-using Mesen.Interop;
+using Nexen.Interop;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 
-namespace Mesen.Services;
+namespace Nexen.Services;
 
 /// <summary>
 /// Global singleton providing reactive emulator state for menu enable/disable logic.

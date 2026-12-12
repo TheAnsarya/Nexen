@@ -3,7 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class ViewModelBase : ReactiveObject
 	{

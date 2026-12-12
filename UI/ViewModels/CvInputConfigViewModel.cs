@@ -1,11 +1,11 @@
 ﻿using Avalonia.Threading;
-using Mesen.Config;
+using Nexen.Config;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Reactive.Linq;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class CvInputConfigViewModel : DisposableViewModel
 	{

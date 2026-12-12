@@ -1429,11 +1429,11 @@ function draw_apu_registers()
     shadow_apu[0x4010], shadow_apu[0x4013], dmc_roll[#dmc_roll].playing)
 end
 
-function mesen_draw()
+function nexen_draw()
   local state = emu.getState()
   local clockRate = state["clockRate"]
   --             x   y   str            fore: argb  back: argb 
-  --emu.drawString(10, 10, "Hello Mesen",   0x80ff0000, 0x80FFFFFF)
+  --emu.drawString(10, 10, "Hello Nexen",   0x80ff0000, 0x80FFFFFF)
   --emu.drawString(10, 20, "P1: "..apu.square1.period,   0xff0000, 0xFFFFFF)
 
   local apu = {
@@ -1500,4 +1500,4 @@ function mesen_draw()
   handle_input()
 end
 
-emu.addEventCallback(mesen_draw, emu.eventType.endFrame);
+emu.addEventCallback(nexen_draw, emu.eventType.endFrame);

@@ -1,11 +1,11 @@
-﻿using Mesen.Interop;
+﻿using Nexen.Interop;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Config.Shortcuts
+namespace Nexen.Config.Shortcuts
 {
 	public class KeyCombination
 	{

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	internal class FileHelper
 	{
@@ -58,10 +58,10 @@ namespace Mesen.Utilities
 					retry--;
 					if(retry == 0) {
 						if(Dispatcher.UIThread.CheckAccess()) {
-							MesenMsgBox.ShowException(ex);
+							NexenMsgBox.ShowException(ex);
 						} else {
 							Dispatcher.UIThread.Post(() => {
-								MesenMsgBox.ShowException(ex);
+								NexenMsgBox.ShowException(ex);
 							});
 						}
 						return default;

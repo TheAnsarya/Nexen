@@ -6,18 +6,18 @@ using Avalonia.Threading;
 using System;
 using System.ComponentModel;
 using Avalonia.Input;
-using Mesen.ViewModels;
-using Mesen.GUI.Utilities;
-using Mesen.Utilities;
+using Nexen.ViewModels;
+using Nexen.GUI.Utilities;
+using Nexen.Utilities;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Mesen.Interop;
+using Nexen.Interop;
 using Avalonia.VisualTree;
 using System.Linq;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class CheatDatabaseWindow : MesenWindow
+	public class CheatDatabaseWindow : NexenWindow
 	{
 		private CheatDatabaseViewModel _model;
 		private bool _cancelled = true;

@@ -1,8 +1,8 @@
 ﻿using Avalonia.Controls.Selection;
 using DataBoxControl;
-using Mesen.Config;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+using Nexen.Config;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -11,7 +11,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows.Input;
 
-namespace Mesen.Debugger.ViewModels
+namespace Nexen.Debugger.ViewModels
 {
 	public class SpriteViewerListViewModel : DisposableViewModel
 	{

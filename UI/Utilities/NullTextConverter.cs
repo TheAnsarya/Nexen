@@ -2,7 +2,7 @@
 using Avalonia.Data.Converters;
 using System;
 
-namespace Mesen.Utilities;
+namespace Nexen.Utilities;
 
 /// <summary>
 /// Used to fix an issue with undo in Avalonia's TextBox.

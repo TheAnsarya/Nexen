@@ -2,11 +2,11 @@
 using Avalonia.Controls.Selection;
 using Avalonia.Media;
 using Avalonia.Threading;
-using Mesen.Config;
-using Mesen.Debugger.RegisterViewer;
-using Mesen.Debugger.Utilities;
-using Mesen.Interop;
-using Mesen.ViewModels;
+using Nexen.Config;
+using Nexen.Debugger.RegisterViewer;
+using Nexen.Debugger.Utilities;
+using Nexen.Interop;
+using Nexen.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -14,7 +14,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Mesen.Debugger.ViewModels
+namespace Nexen.Debugger.ViewModels
 {
 	public class RegisterViewerWindowViewModel : DisposableViewModel, ICpuTypeModel
 	{

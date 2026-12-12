@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Interop
+namespace Nexen.Interop
 {
 	class TestApi
 	{

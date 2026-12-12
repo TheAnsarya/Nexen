@@ -1,11 +1,11 @@
-﻿using Mesen.Interop;
-using Mesen.Localization;
-using Mesen.ViewModels;
+﻿using Nexen.Interop;
+using Nexen.Localization;
+using Nexen.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class SnesControllerConfig : ControllerConfig
 	{

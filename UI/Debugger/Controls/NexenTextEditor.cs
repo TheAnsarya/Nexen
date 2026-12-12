@@ -10,13 +10,13 @@ using System;
 using System.Reflection;
 using System.Xml;
 
-namespace Mesen.Debugger.Controls
+namespace Nexen.Debugger.Controls
 {
-	public class MesenTextEditor : TextEditor
+	public class NexenTextEditor : TextEditor
 	{
 		protected override Type StyleKeyOverride => typeof(TextEditor);
 
-		public static readonly StyledProperty<string> TextBindingProperty = AvaloniaProperty.Register<MesenTextEditor, string>(nameof(TextBinding), "", defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
+		public static readonly StyledProperty<string> TextBindingProperty = AvaloniaProperty.Register<NexenTextEditor, string>(nameof(TextBinding), "", defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
 
 		public string TextBinding
 		{
@@ -46,15 +46,15 @@ namespace Mesen.Debugger.Controls
 		private bool _readyEventSent = false;
 		public event EventHandler<EventArgs>? TextEditorReady;
 
-		static MesenTextEditor()
+		static NexenTextEditor()
 		{
-			TextBindingProperty.Changed.AddClassHandler<MesenTextEditor>((x, e) => {
+			TextBindingProperty.Changed.AddClassHandler<NexenTextEditor>((x, e) => {
 				if(x.Text != (string?)e.NewValue) {
 					x.Text = (string)e.NewValue!;
 				}
 			});
 
-			BoundsProperty.Changed.AddClassHandler<MesenTextEditor>((x, e) => {
+			BoundsProperty.Changed.AddClassHandler<NexenTextEditor>((x, e) => {
 				if(!x._readyEventSent && e.NewValue is Rect bounds && bounds.Width > 0 && bounds.Height > 0) {
 					x._readyEventSent = true;
 					x.TextEditorReady?.Invoke(x, EventArgs.Empty);
@@ -62,7 +62,7 @@ namespace Mesen.Debugger.Controls
 			});
 		}
 
-		public MesenTextEditor()
+		public NexenTextEditor()
 		{
 			Options.AllowScrollBelowDocument = false;
 		}

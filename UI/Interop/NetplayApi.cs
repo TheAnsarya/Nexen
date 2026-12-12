@@ -1,9 +1,9 @@
-﻿using Mesen.Config;
+﻿using Nexen.Config;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Mesen.Interop
+namespace Nexen.Interop
 {
 	public class NetplayApi
 	{

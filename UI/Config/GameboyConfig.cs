@@ -1,4 +1,4 @@
-﻿using Mesen.Interop;
+﻿using Nexen.Interop;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class GameboyConfig : BaseConfig<GameboyConfig>
 	{

@@ -4,10 +4,10 @@ using System.IO.Pipes;
 using System.Threading;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Mesen.Config;
+using Nexen.Config;
 using System.Runtime.CompilerServices;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public class SingleInstance : IDisposable
 	{
@@ -29,7 +29,7 @@ namespace Mesen.Utilities
 			if(OperatingSystem.IsLinux() && !RuntimeFeature.IsDynamicCodeSupported) {
 				//Linux NativeAOT doesn't appear to work correctly here, use file lock instead
 				try {
-					_lockFileStream = File.Open(Path.Combine(ConfigManager.HomeFolder, "mesen.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+					_lockFileStream = File.Open(Path.Combine(ConfigManager.HomeFolder, "nexen.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
 					_lockFileStream.Lock(0, 0);
 					_firstInstance = true;
 				} catch {

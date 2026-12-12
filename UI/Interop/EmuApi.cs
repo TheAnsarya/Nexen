@@ -6,35 +6,35 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
-using Mesen.Localization;
-using Mesen.Config.Shortcuts;
-using Mesen.Utilities;
+using Nexen.Localization;
+using Nexen.Config.Shortcuts;
+using Nexen.Utilities;
 using Avalonia.Media.Imaging;
 
-namespace Mesen.Interop
+namespace Nexen.Interop
 {
 	public class EmuApi
 	{
-		public const string DllName = "MesenCore.dll";
+		public const string DllName = "NexenCore.dll";
 		private const string DllPath = EmuApi.DllName;
 
 		[DllImport(DllPath)] [return: MarshalAs(UnmanagedType.I1)] public static extern bool TestDll();
 		[DllImport(DllPath)] public static extern void InitDll();
 
-		[DllImport(DllPath, EntryPoint = "GetMesenVersion")] private static extern UInt32 GetMesenVersionWrapper();
-		public static Version GetMesenVersion()
+		[DllImport(DllPath, EntryPoint = "GetNexenVersion")] private static extern UInt32 GetNexenVersionWrapper();
+		public static Version GetNexenVersion()
 		{
-			UInt32 version = GetMesenVersionWrapper();
+			UInt32 version = GetNexenVersionWrapper();
 			UInt32 revision = version & 0xFF;
 			UInt32 minor = (version >> 8) & 0xFF;
 			UInt32 major = (version >> 16) & 0xFFFF;
 			return new Version((int)major, (int)minor, (int)revision);
 		}
 
-		[DllImport(DllPath, EntryPoint = "GetMesenBuildDate")] private static extern IntPtr GetMesenBuildDateWrapper();
-		public static string GetMesenBuildDate()
+		[DllImport(DllPath, EntryPoint = "GetNexenBuildDate")] private static extern IntPtr GetNexenBuildDateWrapper();
+		public static string GetNexenBuildDate()
 		{
-			return Utf8Utilities.PtrToStringUtf8(GetMesenBuildDateWrapper());
+			return Utf8Utilities.PtrToStringUtf8(GetNexenBuildDateWrapper());
 		}
 
 		[DllImport(DllPath)] public static extern IntPtr RegisterNotificationCallback(NotificationListener.NotificationCallback callback);

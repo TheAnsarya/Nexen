@@ -1,9 +1,9 @@
-﻿using Mesen.Debugger.Labels;
-using Mesen.ViewModels;
+﻿using Nexen.Debugger.Labels;
+using Nexen.ViewModels;
 using System;
-using static Mesen.Debugger.ViewModels.LabelEditViewModel;
+using static Nexen.Debugger.ViewModels.LabelEditViewModel;
 
-namespace Mesen.Debugger.ViewModels
+namespace Nexen.Debugger.ViewModels
 {
 	public class CommentEditViewModel : ViewModelBase
 	{

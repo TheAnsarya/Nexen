@@ -2,17 +2,17 @@
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-	xmlns:m="clr-namespace:Mesen"
-	xmlns:dvm="using:Mesen.Debugger.ViewModels"
-	xmlns:v="using:Mesen.Views"
-	xmlns:cfg="using:Mesen.Config"
-	xmlns:l="using:Mesen.Localization"
-	xmlns:c="using:Mesen.Controls"
-	xmlns:dc="using:Mesen.Debugger.Controls"
+	xmlns:m="clr-namespace:Nexen"
+	xmlns:dvm="using:Nexen.Debugger.ViewModels"
+	xmlns:v="using:Nexen.Views"
+	xmlns:cfg="using:Nexen.Config"
+	xmlns:l="using:Nexen.Localization"
+	xmlns:c="using:Nexen.Controls"
+	xmlns:dc="using:Nexen.Debugger.Controls"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" d:DesignWidth="620" d:DesignHeight="500"
 	x:DataType="dvm:DebuggerConfigWindowViewModel"
-	x:Class="Mesen.Debugger.Windows.DebuggerConfigWindow"
+	x:Class="Nexen.Debugger.Windows.DebuggerConfigWindow"
 	Width="620" Height="500"
 	Title="{l:Translate wndTitle}"
 >
@@ -103,7 +103,7 @@
 					<c:OptionSection Header="{l:Translate lblRestrictions}">
 						<StackPanel Orientation="Horizontal">
 							<TextBlock Text="{l:Translate lblMaxExecutionTime}" />
-							<c:MesenNumericUpDown Margin="3 0" Minimum="1" Maximum="100" Value="{Binding Script.ScriptTimeout}" />
+							<c:NexenNumericUpDown Margin="3 0" Minimum="1" Maximum="100" Value="{Binding Script.ScriptTimeout}" />
 							<TextBlock Text="{l:Translate lblSeconds}" />
 						</StackPanel>
 						<CheckBox IsChecked="{Binding Script.AllowIoOsAccess}" Content="{l:Translate chkAllowIoOsAccess}" />
@@ -123,7 +123,7 @@
 
 			<TabItem IsEnabled="False" MinHeight="10">
 				<TabItem.Header>
-					<Rectangle Fill="{StaticResource MesenGrayBorderColor}" Height="1" />
+					<Rectangle Fill="{StaticResource NexenGrayBorderColor}" Height="1" />
 				</TabItem.Header>
 			</TabItem>
 			
@@ -264,7 +264,7 @@
 					<c:OptionSection Header="{l:Translate lblSourceView}">
 						<StackPanel Orientation="Horizontal">
 							<TextBlock VerticalAlignment="Center" Text="{l:Translate lblTabSize}" />
-							<c:MesenNumericUpDown Value="{Binding Integration.TabSize}" Minimum="1" Maximum="16" />
+							<c:NexenNumericUpDown Value="{Binding Integration.TabSize}" Minimum="1" Maximum="16" />
 						</StackPanel>
 					</c:OptionSection>
 				</StackPanel>
@@ -272,7 +272,7 @@
 
 			<TabItem IsEnabled="False" MinHeight="10">
 				<TabItem.Header>
-					<Rectangle Fill="{StaticResource MesenGrayBorderColor}" Height="1" />
+					<Rectangle Fill="{StaticResource NexenGrayBorderColor}" Height="1" />
 				</TabItem.Header>
 			</TabItem>
 

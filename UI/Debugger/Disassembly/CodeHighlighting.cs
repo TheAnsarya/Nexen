@@ -1,6 +1,6 @@
 ﻿using Avalonia.Media;
-using Mesen.Debugger.Controls;
-using Mesen.Config;
+using Nexen.Debugger.Controls;
+using Nexen.Config;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
-namespace Mesen.Debugger.Disassembly
+namespace Nexen.Debugger.Disassembly
 {
 	class CodeHighlighting
 	{

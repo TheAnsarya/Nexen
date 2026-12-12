@@ -1,6 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Media;
-using Mesen.Interop;
+using Nexen.Interop;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class ScriptWindowConfig : BaseWindowConfig<ScriptWindowConfig>
 	{

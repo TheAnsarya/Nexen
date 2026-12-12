@@ -1,6 +1,6 @@
-﻿using Mesen.Debugger.Labels;
-using Mesen.Interop;
-using Mesen.ViewModels;
+﻿using Nexen.Debugger.Labels;
+using Nexen.Interop;
+using Nexen.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -9,11 +9,11 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using Avalonia.Controls;
-using Mesen.Debugger.Utilities;
-using Mesen.Localization;
-using Mesen.Debugger.Windows;
+using Nexen.Debugger.Utilities;
+using Nexen.Localization;
+using Nexen.Debugger.Windows;
 
-namespace Mesen.Debugger.ViewModels
+namespace Nexen.Debugger.ViewModels
 {
 	public class BreakpointEditViewModel : DisposableViewModel
 	{

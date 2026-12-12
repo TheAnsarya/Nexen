@@ -3,9 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class ColorPickerWindow : MesenWindow
+	public class ColorPickerWindow : NexenWindow
 	{
 		public ColorPickerWindow()
 		{

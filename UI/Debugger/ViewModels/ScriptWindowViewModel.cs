@@ -1,11 +1,11 @@
 ﻿using Avalonia.Controls;
-using Mesen.Config;
-using Mesen.Debugger.Utilities;
-using Mesen.Debugger.Windows;
-using Mesen.Interop;
-using Mesen.Utilities;
-using Mesen.ViewModels;
-using Mesen.Windows;
+using Nexen.Config;
+using Nexen.Debugger.Utilities;
+using Nexen.Debugger.Windows;
+using Nexen.Interop;
+using Nexen.Utilities;
+using Nexen.ViewModels;
+using Nexen.Windows;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -17,10 +17,10 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using Mesen.Localization;
+using Nexen.Localization;
 using Avalonia.Threading;
 
-namespace Mesen.Debugger.ViewModels
+namespace Nexen.Debugger.ViewModels
 {
 	public class ScriptWindowViewModel : ViewModelBase
 	{
@@ -60,7 +60,7 @@ namespace Mesen.Debugger.ViewModels
 
 			switch(behavior ?? Config.ScriptStartupBehavior) {
 				case ScriptStartupBehavior.ShowBlankWindow: break;
-				case ScriptStartupBehavior.ShowTutorial: LoadScriptFromResource("Mesen.Debugger.Utilities.LuaScripts.Example.lua"); break;
+				case ScriptStartupBehavior.ShowTutorial: LoadScriptFromResource("Nexen.Debugger.Utilities.LuaScripts.Example.lua"); break;
 				case ScriptStartupBehavior.LoadLastScript:
 					if(Config.RecentScripts.Count > 0) {
 						LoadScript(Config.RecentScripts[0]);
@@ -114,7 +114,7 @@ namespace Mesen.Debugger.ViewModels
 				new ContextMenuAction() {
 					ActionType = ActionType.HelpApiReference,
 					OnClick = () => {
-						string tmpDoc = Path.Combine(ConfigManager.HomeFolder, "MesenLuaApiDoc.html");
+						string tmpDoc = Path.Combine(ConfigManager.HomeFolder, "NexenLuaApiDoc.html");
 						if(FileHelper.WriteAllText(tmpDoc, CodeCompletionHelper.GenerateHtmlDocumentation())) {
 							ApplicationHelper.OpenBrowser(tmpDoc);
 						}
@@ -335,7 +335,7 @@ namespace Mesen.Debugger.ViewModels
 		public async Task<bool> SavePrompt()
 		{
 			if(_originalText != Code) {
-				DialogResult result = await MesenMsgBox.Show(_wnd, "ScriptSaveConfirmation", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+				DialogResult result = await NexenMsgBox.Show(_wnd, "ScriptSaveConfirmation", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
 				if(result == DialogResult.Yes) {
 					return await SaveScript();
 				} else if(result == DialogResult.Cancel) {

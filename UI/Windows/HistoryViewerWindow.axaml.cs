@@ -6,17 +6,17 @@ using Avalonia.Threading;
 using System;
 using System.ComponentModel;
 using Avalonia.Data;
-using Mesen.Interop;
-using Mesen.ViewModels;
+using Nexen.Interop;
+using Nexen.ViewModels;
 using Avalonia.Layout;
-using Mesen.Utilities;
-using Mesen.Config;
+using Nexen.Utilities;
+using Nexen.Config;
 using System.Runtime.InteropServices;
-using Mesen.Controls;
+using Nexen.Controls;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class HistoryViewerWindow : MesenWindow
+	public class HistoryViewerWindow : NexenWindow
 	{
 		private HistoryViewerViewModel _model;
 		private DispatcherTimer _timer;

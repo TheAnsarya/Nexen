@@ -1,7 +1,7 @@
 ﻿using Avalonia.Data.Converters;
 using System;
 
-namespace Mesen.Localization
+namespace Nexen.Localization
 {
 	public class EnumConverter : IValueConverter
 	{

@@ -1,19 +1,19 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Mesen.Utilities;
-using Mesen.Config;
-using Mesen.Controls;
+using Nexen.Utilities;
+using Nexen.Config;
+using Nexen.Controls;
 using Avalonia.Themes.Fluent;
 using Avalonia.Styling;
 using System.Collections.Generic;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Interactivity;
-using Mesen.Windows;
-using Mesen.Interop;
+using Nexen.Windows;
+using Nexen.Interop;
 using Avalonia.VisualTree;
 
-namespace Mesen.Views
+namespace Nexen.Views
 {
 	public class PreferencesConfigView : UserControl
 	{
@@ -43,7 +43,7 @@ namespace Mesen.Views
 			if(await wnd.ShowCenteredDialog<bool>(this.GetVisualRoot() as Visual)) {
 				(this.GetVisualRoot() as Window)?.Close();
 				ApplicationHelper.GetMainWindow()?.Close();
-				ConfigManager.RestartMesen();
+				ConfigManager.RestartNexen();
 			}
 		}
 	}

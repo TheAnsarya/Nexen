@@ -1,10 +1,10 @@
 ﻿using Avalonia.Media;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class FontConfig : BaseConfig<FontConfig>
 	{

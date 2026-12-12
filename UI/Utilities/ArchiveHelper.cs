@@ -1,4 +1,4 @@
-﻿using Mesen.Interop;
+﻿using Nexen.Interop;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mesen.GUI.Utilities
+namespace Nexen.GUI.Utilities
 {
 	public class ArchiveHelper
 	{

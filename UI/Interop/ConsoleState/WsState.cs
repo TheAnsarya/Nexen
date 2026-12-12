@@ -1,8 +1,8 @@
-﻿using Mesen.Config;
+﻿using Nexen.Config;
 using System;
 using System.Runtime.InteropServices;
 
-namespace Mesen.Interop;
+namespace Nexen.Interop;
 
 public struct WsBgLayer
 {

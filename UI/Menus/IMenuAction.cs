@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Windows.Input;
 using Avalonia.Controls;
 
-namespace Mesen.Menus;
+namespace Nexen.Menus;
 
 /// <summary>
 /// Interface for all menu actions in the Nexen menu system.

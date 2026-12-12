@@ -1,15 +1,15 @@
 ﻿using System;
 using Avalonia.Controls;
-using Mesen.Interop;
-using Mesen.Debugger.Controls;
-using Mesen.Debugger.Disassembly;
+using Nexen.Interop;
+using Nexen.Debugger.Controls;
+using Nexen.Debugger.Disassembly;
 using Avalonia.Media;
-using Mesen.Debugger.Labels;
-using Mesen.Localization;
-using Mesen.Config;
-using Mesen.Debugger.Integration;
+using Nexen.Debugger.Labels;
+using Nexen.Localization;
+using Nexen.Config;
+using Nexen.Debugger.Integration;
 
-namespace Mesen.Debugger.Utilities
+namespace Nexen.Debugger.Utilities
 {
 	public static class CodeTooltipHelper
 	{

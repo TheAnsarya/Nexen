@@ -3,18 +3,18 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Mesen.Utilities;
-using Mesen.Config;
-using Mesen.Debugger.Controls;
-using Mesen.ViewModels;
-using Mesen.Windows;
+using Nexen.Utilities;
+using Nexen.Config;
+using Nexen.Debugger.Controls;
+using Nexen.ViewModels;
+using Nexen.Windows;
 using System;
 using Avalonia.Media;
 using System.Threading.Tasks;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
-namespace Mesen.Views
+namespace Nexen.Views
 {
 	public class GameboyConfigView : UserControl
 	{

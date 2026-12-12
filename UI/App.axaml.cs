@@ -5,17 +5,17 @@ using Avalonia.Controls.Platform;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Mesen.Config;
-using Mesen.Interop;
-using Mesen.Localization;
-using Mesen.Utilities;
-using Mesen.ViewModels;
-using Mesen.Windows;
+using Nexen.Config;
+using Nexen.Interop;
+using Nexen.Localization;
+using Nexen.Utilities;
+using Nexen.ViewModels;
+using Nexen.Windows;
 using System;
 using System.IO;
 using System.Reflection;
 
-namespace Mesen
+namespace Nexen
 {
 	public class App : Application
 	{
@@ -26,11 +26,11 @@ namespace Mesen
 			if(Design.IsDesignMode || ShowConfigWindow) {
 				RequestedThemeVariant = ThemeVariant.Light;
 			} else {
-				RequestedThemeVariant = ConfigManager.Config.Preferences.Theme == MesenTheme.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
+				RequestedThemeVariant = ConfigManager.Config.Preferences.Theme == NexenTheme.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
 			}
 			
 			Dispatcher.UIThread.UnhandledException += (s, e) => {
-				MesenMsgBox.ShowException(e.Exception);
+				NexenMsgBox.ShowException(e.Exception);
 				e.Handled = true;
 			};
 
@@ -57,23 +57,62 @@ namespace Mesen
 						} else {
 							errorMessage = ResourceHelper.GetMessage("UnableToStartMissingDependencies", ex.Message + Environment.NewLine + ex.StackTrace);
 						}
-						MessageBox.Show(null, errorMessage, "Mesen", MessageBoxButtons.OK, MessageBoxIcon.Error, out MessageBox msgbox);
+						MessageBox.Show(null, errorMessage, "Nexen", MessageBoxButtons.OK, MessageBoxIcon.Error, out MessageBox msgbox);
 						desktop.MainWindow = msgbox;
 						base.OnFrameworkInitializationCompleted();
 						return;
 					}
 
-					try {
-						desktop.MainWindow = new MainWindow();
-					} catch {
-						//Something broke when trying to load the main window, the settings file might be invalid/broken, try to reset them
-						Configuration.BackupSettings(ConfigManager.ConfigFile);
-						ConfigManager.ResetSettings(false);
-						desktop.MainWindow = new MainWindow();
-					}
+					SplashWindow splash = new SplashWindow();
+					splash.Show();
+					Dispatcher.UIThread.Post(() => InitializeMainWindow(desktop, splash), DispatcherPriority.Background);
 				}
 			}
 			base.OnFrameworkInitializationCompleted();
+		}
+
+		private static void InitializeMainWindow(IClassicDesktopStyleApplicationLifetime desktop, SplashWindow splash)
+		{
+			splash.SetStatus("Initializing...");
+			MainWindow mainWindow;
+			try {
+				try {
+					mainWindow = new MainWindow();
+				} catch {
+					//Something broke when trying to load the main window, the settings file might be invalid/broken, try to reset them
+					Configuration.BackupSettings(ConfigManager.ConfigFile);
+					ConfigManager.ResetSettings(false);
+					mainWindow = new MainWindow();
+				}
+			} catch(Exception ex) {
+				splash.Close();
+				string errorMessage = ResourceHelper.GetMessage("UnexpectedError", ex.Message + Environment.NewLine + ex.StackTrace);
+				MessageBox.Show(null, errorMessage, "Nexen", MessageBoxButtons.OK, MessageBoxIcon.Error, out MessageBox msgbox);
+				desktop.MainWindow = msgbox;
+				msgbox.Show();
+				return;
+			}
+
+			mainWindow.Opened += (_, _) => {
+				if(splash.IsVisible) {
+					splash.Close();
+				}
+			};
+			mainWindow.Closed += (_, _) => {
+				if(splash.IsVisible) {
+					splash.Close();
+				}
+			};
+
+			desktop.MainWindow = mainWindow;
+			try {
+				mainWindow.Show();
+			} catch {
+				if(splash.IsVisible) {
+					splash.Close();
+				}
+				throw;
+			}
 		}
 	}
 }

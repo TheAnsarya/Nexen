@@ -1,9 +1,9 @@
-﻿using Mesen.ViewModels;
+﻿using Nexen.ViewModels;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.ComponentModel;
 
-namespace Mesen.Debugger.StatusViews
+namespace Nexen.Debugger.StatusViews
 {
 	public abstract class BaseConsoleStatusViewModel : ViewModelBase
 	{

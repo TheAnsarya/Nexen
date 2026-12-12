@@ -6,15 +6,15 @@ using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using Mesen.Config;
-using Mesen.Debugger.Utilities;
-using Mesen.Localization;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+using Nexen.Config;
+using Nexen.Debugger.Utilities;
+using Nexen.Localization;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 
-namespace Mesen.Menus;
+namespace Nexen.Menus;
 
 /// <summary>
 /// Base class for all menu actions in the new menu system.
@@ -167,7 +167,7 @@ public abstract partial class MenuActionBase : ViewModelBase, IMenuAction, IDisp
 						handler();
 					} catch (Exception ex) {
 						Utilities.Log.Error(ex, $"[MenuActionBase] EXCEPTION in handler for {ActionType}");
-						Dispatcher.UIThread.Post(() => MesenMsgBox.ShowException(ex));
+						Dispatcher.UIThread.Post(() => NexenMsgBox.ShowException(ex));
 					}
 				}
 			} else {
@@ -220,7 +220,7 @@ public abstract partial class MenuActionBase : ViewModelBase, IMenuAction, IDisp
 		}
 
 		if (IsSelected?.Invoke() == true) {
-			return ConfigManager.ActiveTheme == MesenTheme.Light
+			return ConfigManager.ActiveTheme == NexenTheme.Light
 				? "Assets/MenuItemChecked.png"
 				: "Assets/MenuItemCheckedDark.png";
 		}

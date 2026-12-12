@@ -1,8 +1,8 @@
-﻿using Mesen.Interop;
-using Mesen.Utilities;
+﻿using Nexen.Interop;
+using Nexen.Utilities;
 using System;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public static class KeyPresets
 	{

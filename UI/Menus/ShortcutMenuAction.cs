@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Mesen.Config.Shortcuts;
-using Mesen.Debugger.Utilities;
-using Mesen.Interop;
-using Mesen.Services;
-using Mesen.ViewModels;
+using Nexen.Config.Shortcuts;
+using Nexen.Debugger.Utilities;
+using Nexen.Interop;
+using Nexen.Services;
+using Nexen.ViewModels;
 
-namespace Mesen.Menus;
+namespace Nexen.Menus;
 
 /// <summary>
 /// Categories for menu item enable logic.

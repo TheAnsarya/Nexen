@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	/// <summary>An emulated controller button that can be bound to several physical inputs.</summary>
 	/// <param name="Name">Name of the matching KeyMapping property.</param>

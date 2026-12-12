@@ -1,11 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Utilities;
-using Mesen.ViewModels;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 using System.Collections;
 
-namespace Mesen.Views
+namespace Nexen.Views
 {
 	public class MainMenuView : UserControl
 	{

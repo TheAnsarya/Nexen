@@ -1,12 +1,12 @@
-﻿using Mesen.Interop;
-using Mesen.Debugger.ViewModels;
+﻿using Nexen.Interop;
+using Nexen.Debugger.ViewModels;
 using System.Collections.Generic;
-using Mesen.Debugger.Controls;
+using Nexen.Debugger.Controls;
 using Avalonia.Media;
 using System.Text.RegularExpressions;
-using Mesen.Config;
+using Nexen.Config;
 
-namespace Mesen.Debugger.Disassembly
+namespace Nexen.Debugger.Disassembly
 {
 	public class SourceViewStyleProvider : BaseStyleProvider
 	{

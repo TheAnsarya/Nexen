@@ -1,11 +1,11 @@
-﻿using Mesen.Debugger.Utilities;
-using Mesen.Interop;
+﻿using Nexen.Debugger.Utilities;
+using Nexen.Interop;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 
-namespace Mesen.Debugger
+namespace Nexen.Debugger
 {
 	public static class BreakpointManager
 	{

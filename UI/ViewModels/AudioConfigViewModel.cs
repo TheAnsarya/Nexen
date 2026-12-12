@@ -1,14 +1,14 @@
 ﻿using Avalonia.Controls;
-using Mesen.Config;
-using Mesen.Interop;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Interop;
+using Nexen.Utilities;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System.Reactive.Linq;
 using System.Collections.Generic;
 using System;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class AudioConfigViewModel : DisposableViewModel
 	{

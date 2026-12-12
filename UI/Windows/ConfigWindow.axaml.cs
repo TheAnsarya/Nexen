@@ -3,18 +3,18 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 using System;
 using System.ComponentModel;
-using Mesen.Config;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Utilities;
 using System.IO;
 using Avalonia.Input;
 using Avalonia.Styling;
 
-namespace Mesen.Windows
+namespace Nexen.Windows
 {
-	public class ConfigWindow : MesenWindow
+	public class ConfigWindow : NexenWindow
 	{
 		private ConfigViewModel _model;
 		private bool _promptToSave = true;
@@ -60,7 +60,7 @@ namespace Mesen.Windows
 			}
 		}
 
-		private void OpenMesenFolder(object sender, RoutedEventArgs e)
+		private void OpenNexenFolder(object sender, RoutedEventArgs e)
 		{
 			System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo() {
 				FileName = ConfigManager.HomeFolder + Path.DirectorySeparatorChar,
@@ -71,7 +71,7 @@ namespace Mesen.Windows
 
 		private async void ResetAllSettings(object sender, RoutedEventArgs e)
 		{
-			if(await MesenMsgBox.Show(VisualRoot, "ResetSettingsConfirmation", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) == DialogResult.OK) {
+			if(await NexenMsgBox.Show(VisualRoot, "ResetSettingsConfirmation", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) == DialogResult.OK) {
 				ConfigManager.ResetSettings();
 				_promptToSave = false;
 				Close();
@@ -80,7 +80,7 @@ namespace Mesen.Windows
 
 		private async void DisplaySaveChangesPrompt()
 		{
-			DialogResult result = await MesenMsgBox.Show(this, "PromptSaveChanges", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+			DialogResult result = await NexenMsgBox.Show(this, "PromptSaveChanges", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
 			switch(result) {
 				case DialogResult.Yes: _promptToSave = false; _model.SaveConfig(); Close(); break;
 				case DialogResult.No: _promptToSave = false; _model.RevertConfig(); Close(); break;

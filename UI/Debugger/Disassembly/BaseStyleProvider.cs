@@ -1,16 +1,16 @@
 ﻿using Avalonia.Media;
-using Mesen.Debugger.Controls;
-using Mesen.Config;
-using Mesen.Debugger;
+using Nexen.Debugger.Controls;
+using Nexen.Config;
+using Nexen.Debugger;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Mesen.Interop;
-using Mesen.Utilities;
+using Nexen.Interop;
+using Nexen.Utilities;
 
-namespace Mesen.Debugger.Disassembly
+namespace Nexen.Debugger.Disassembly
 {
 	public class BaseStyleProvider : ILineStyleProvider
 	{

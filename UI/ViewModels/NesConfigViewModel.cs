@@ -1,9 +1,9 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Threading;
-using Mesen.Config;
-using Mesen.Controls;
-using Mesen.Interop;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Controls;
+using Nexen.Interop;
+using Nexen.Utilities;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
@@ -12,7 +12,7 @@ using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class NesConfigViewModel : DisposableViewModel
 	{

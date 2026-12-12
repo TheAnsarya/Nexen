@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using System;
 
-namespace Mesen.Views
+namespace Nexen.Views
 {
 	public class WsConfigView : UserControl
 	{

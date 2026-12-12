@@ -1,14 +1,14 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Styling;
-using Mesen.Config;
-using Mesen.Config.Shortcuts;
-using Mesen.Utilities;
+using Nexen.Config;
+using Nexen.Config.Shortcuts;
+using Nexen.Utilities;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Collections.Generic;
 
-namespace Mesen.ViewModels
+namespace Nexen.ViewModels
 {
 	public class PreferencesConfigViewModel : DisposableViewModel
 	{

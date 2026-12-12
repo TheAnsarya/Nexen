@@ -1,5 +1,5 @@
-﻿using Mesen.Interop;
-using Mesen.Localization;
+﻿using Nexen.Interop;
+using Nexen.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,7 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace Mesen.Debugger.Utilities
+namespace Nexen.Debugger.Utilities
 {
 	public class CodeCompletionHelper
 	{
@@ -19,8 +19,8 @@ namespace Mesen.Debugger.Utilities
 
 		static CodeCompletionHelper()
 		{
-			using StreamReader reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Mesen.Debugger.Documentation.LuaDocumentation.json")!);
-			DocEntryViewModel[] documentation = (DocEntryViewModel[]?)JsonSerializer.Deserialize(reader.ReadToEnd(), typeof(DocEntryViewModel[]), MesenCamelCaseSerializerContext.Default) ?? Array.Empty<DocEntryViewModel>();
+			using StreamReader reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Nexen.Debugger.Documentation.LuaDocumentation.json")!);
+			DocEntryViewModel[] documentation = (DocEntryViewModel[]?)JsonSerializer.Deserialize(reader.ReadToEnd(), typeof(DocEntryViewModel[]), NexenCamelCaseSerializerContext.Default) ?? Array.Empty<DocEntryViewModel>();
 
 			_documentation = new Dictionary<string, DocEntryViewModel>();
 			foreach(DocEntryViewModel entry in documentation) {
@@ -53,7 +53,7 @@ namespace Mesen.Debugger.Utilities
 			sb.AppendLine(@$"
 				<html>
 					<head>
-						<title>Mesen Lua API Reference</title>
+						<title>Nexen Lua API Reference</title>
 						<style>
 							* {{
 								margin: 0;
@@ -230,9 +230,9 @@ namespace Mesen.Debugger.Utilities
 
 			sb.AppendLine("<div class=\"maincontent\">");
 
-			sb.AppendLine("<h1 class=\"mainheader\">Mesen Lua API reference</h1>");
-			sb.AppendLine("<p><strong>Important: </strong>This API is similar but not completely compatible with the old Mesen 0.9.x (or Mesen-S) Lua APIs.</p>");
-			sb.AppendLine("<p>Generated on " + EmuApi.GetMesenBuildDate() + " for Mesen " + EmuApi.GetMesenVersion().ToString() + ".</p>");
+			sb.AppendLine("<h1 class=\"mainheader\">Nexen Lua API reference</h1>");
+			sb.AppendLine("<p><strong>Important: </strong>This API is similar but not completely compatible with the old Nexen 0.9.x (or Nexen-S) Lua APIs.</p>");
+			sb.AppendLine("<p>Generated on " + EmuApi.GetNexenBuildDate() + " for Nexen " + EmuApi.GetNexenVersion().ToString() + ".</p>");
 
 			foreach(DocEntryViewModel entry in _documentation.Values.OrderBy(x => (int)x.Category).ThenBy(x => (int?)x.Subcategory)) {
 				if(entry.Category != category) {

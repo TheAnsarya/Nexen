@@ -1,22 +1,22 @@
 ﻿using Avalonia;
 using Avalonia.Threading;
-using Mesen.Config;
-using Mesen.Debugger.Integration;
-using Mesen.Interop;
+using Nexen.Config;
+using Nexen.Debugger.Integration;
+using Nexen.Interop;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Mesen.ViewModels;
-using Mesen.Debugger.Disassembly;
-using Mesen.Debugger.Utilities;
+using Nexen.ViewModels;
+using Nexen.Debugger.Disassembly;
+using Nexen.Debugger.Utilities;
 using System.Text;
-using Mesen.Debugger.Controls;
-using Mesen.Utilities;
+using Nexen.Debugger.Controls;
+using Nexen.Utilities;
 
-namespace Mesen.Debugger.ViewModels;
+namespace Nexen.Debugger.ViewModels;
 
 public class SourceViewViewModel : DisposableViewModel, ISelectableModel
 {

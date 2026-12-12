@@ -12,7 +12,7 @@ prg[0:3] = bytes([0x4C, 0x00, 0x80])
 prg[-6:] = bytes([0, 0x80, 0, 0x80, 0, 0x80])
 rom.write_bytes(b"NES\x1a" + bytes([1, 0]) + bytes(10) + prg)
 
-dll_path = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent / "bin" / "win-x64" / "Release" / "MesenCore.dll"
+dll_path = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent / "bin" / "win-x64" / "Release" / "NexenCore.dll"
 dll = ctypes.WinDLL(str(dll_path.resolve()))
 dll.InitializeEmu.argtypes = [ctypes.c_char_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_bool, ctypes.c_bool, ctypes.c_bool, ctypes.c_bool]
 dll.LoadRom.argtypes = [ctypes.c_char_p, ctypes.c_char_p]

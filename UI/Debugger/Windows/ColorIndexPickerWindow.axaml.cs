@@ -2,17 +2,17 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.Interop;
-using Mesen.Config;
+using Nexen.Interop;
+using Nexen.Config;
 using ReactiveUI.Fody.Helpers;
 using System;
-using Mesen.Debugger.Controls;
-using Mesen.Utilities;
+using Nexen.Debugger.Controls;
+using Nexen.Utilities;
 using Avalonia.Threading;
 
-namespace Mesen.Debugger.Windows
+namespace Nexen.Debugger.Windows
 {
-	public class ColorIndexPickerWindow : MesenWindow
+	public class ColorIndexPickerWindow : NexenWindow
 	{
 		public UInt32[] Palette { get; set; } = Array.Empty<UInt32>();
 		public int SelectedPalette { get; set; }

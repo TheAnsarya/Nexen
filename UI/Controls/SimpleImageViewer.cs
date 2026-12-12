@@ -6,12 +6,12 @@ using Avalonia.Media.TextFormatting;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
-using Mesen.Utilities;
+using Nexen.Utilities;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
 
-namespace Mesen.Controls
+namespace Nexen.Controls
 {
 	public class SimpleImageViewer : Control
 	{

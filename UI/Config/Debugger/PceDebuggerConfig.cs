@@ -1,13 +1,13 @@
 ﻿using Avalonia;
 using Avalonia.Media;
-using Mesen.Debugger;
-using Mesen.Interop;
+using Nexen.Debugger;
+using Nexen.Interop;
 using ReactiveUI.Fody.Helpers;
 using System.Reactive.Linq;
 using System.Reactive;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 
-namespace Mesen.Config
+namespace Nexen.Config
 {
 	public class PceDebuggerConfig : ViewModelBase
 	{

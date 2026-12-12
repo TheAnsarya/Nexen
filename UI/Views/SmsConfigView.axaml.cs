@@ -1,11 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Mesen.ViewModels;
+using Nexen.ViewModels;
 using System;
 using System.Threading.Tasks;
 
-namespace Mesen.Views;
+namespace Nexen.Views;
 
 public class SmsConfigView : UserControl
 {

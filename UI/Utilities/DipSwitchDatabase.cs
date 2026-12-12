@@ -1,4 +1,4 @@
-﻿using Mesen.Interop;
+﻿using Nexen.Interop;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 
-namespace Mesen.Utilities
+namespace Nexen.Utilities
 {
 	public class DipSwitchDatabase
 	{
@@ -32,7 +32,7 @@ namespace Mesen.Utilities
 
 		static DipSwitchDatabase()
 		{
-			using StreamReader reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Mesen.Utilities.DipSwitchDefinitions.xml")!);
+			using StreamReader reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Nexen.Utilities.DipSwitchDefinitions.xml")!);
 			XmlDocument config = new XmlDocument();
 			config.Load(reader);
 
