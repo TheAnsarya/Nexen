@@ -1,5 +1,6 @@
 import ctypes
 import pathlib
+import re
 import sys
 import tempfile
 import time
@@ -57,10 +58,27 @@ dll.SetMemoryValue(ram, 0x20, 0)
 dll.LoadState(1)
 assert dll.GetMemoryValue(ram, 0x20) == 7
 
+created = {1: [], 2: []}
 for slot in (1, 2):
+    folder = root / "SaveStates" / "quickslot-test" / f"Slot{slot}"
     for i in range(25):
+        before = set(folder.iterdir()) if folder.exists() else set()
         dll.SetMemoryValue(ram, 0x20, slot * 40 + i)
         dll.SaveState(slot)
+        new_files = set(folder.iterdir()) - before
+        assert len(new_files) == 1, new_files
+        created[slot].append(new_files.pop().name)
+
+for names in created.values():
+    per_second = {}
+    for name in names:
+        match = re.fullmatch(r"(\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d)(?:_(\d+))?\.nexen-save", name)
+        assert match, name
+        stamp, suffix = match.groups()
+        per_second[stamp] = per_second.get(stamp, 0) + 1
+        expected = per_second[stamp]
+        assert suffix == (None if expected == 1 else f"{expected:02d}"), name
+    assert max(per_second.values()) >= 3, names
 
 items = states()
 assert len(items) == 20, len(items)
@@ -87,9 +105,13 @@ assert dll.GetMemoryValue(ram, 0x20) == 7
 manual_path = ctypes.create_string_buffer(2048)
 dll.SaveTimestampedState(manual_path, len(manual_path))
 assert manual_path.value
+assert manual_path.value.endswith(b".nexen-save")
 assert sum(s.origin == 0 for s in states()) == 1
+legacy_manual = pathlib.Path(manual_path.value.decode()).with_name("2000-01-01_00-00-00.mss")
+legacy_manual.write_bytes(pathlib.Path(manual_path.value.decode()).read_bytes())
+assert sum(s.origin == 0 for s in states()) == 2
 
 dll.ReleaseDebugger()
 dll.Release()
 temp.cleanup()
-print("PASS: legacy fallback, independent 10-save queues, newest/oldest loads, and deletion fallback")
+print("PASS: save naming, legacy compatibility, independent queues, and load/delete fallback")

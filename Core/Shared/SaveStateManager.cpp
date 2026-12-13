@@ -28,7 +28,7 @@ string SaveStateManager::GetStateFilepath(int stateIndex)
 {
 	string romFile = _emu->GetRomInfo().RomFile.GetFileName();
 	string folder = FolderUtilities::GetSaveStateFolder();
-	string filename = FolderUtilities::GetFilename(romFile, false) + "_" + std::to_string(stateIndex) + ".mss";
+	string filename = FolderUtilities::GetFilename(romFile, false) + "_" + std::to_string(stateIndex) + ".nexen-save";
 	return FolderUtilities::CombinePath(folder, filename);
 }
 
@@ -278,6 +278,12 @@ bool SaveStateManager::LoadState(string filepath, bool showSuccessMessage)
 bool SaveStateManager::LoadState(int stateIndex)
 {
 	string filepath = GetStateFilepath(stateIndex);
+	if(!std::filesystem::exists(std::filesystem::u8path(filepath))) {
+		string legacyPath = filepath.substr(0, filepath.size() - strlen(".nexen-save")) + ".mss";
+		if(std::filesystem::exists(std::filesystem::u8path(legacyPath))) {
+			filepath = legacyPath;
+		}
+	}
 	if(stateIndex == 1 || stateIndex == 2) {
 		SaveStateOrigin origin = stateIndex == 1 ? SaveStateOrigin::Slot1 : SaveStateOrigin::Slot2;
 		vector<SaveStateInfo> states = GetOriginStateList(origin);
@@ -455,29 +461,27 @@ string SaveStateManager::GetTimestampedFilepath(const char* prefix, const string
 	std::strftime(buffer, sizeof(buffer), "%Y-%m-%d_%H-%M-%S", &localTime);
 
 	string folder = directory.empty() ? GetRomSaveStateDirectory() : directory;
-	if(!directory.empty()) {
-		string base = string(prefix) + buffer + "_";
-		uint64_t highest = 0;
-		for(const string& file : FolderUtilities::GetFilesInFolder(folder, { ".mss" }, false)) {
-			string name = FolderUtilities::GetFilename(file, false);
-			string suffix = name.size() == base.size() + 10 && name.rfind(base, 0) == 0 ? name.substr(base.size()) : "";
+	string base = string(prefix) + buffer;
+	uint64_t highest = 0;
+	for(const string& file : FolderUtilities::GetFilesInFolder(folder, { ".nexen-save", ".mss" }, false)) {
+		string name = FolderUtilities::GetFilename(file, false);
+		if(name == base) {
+			highest = std::max(highest, uint64_t(1));
+		} else if(name.rfind(base + "_", 0) == 0) {
+			string suffix = name.substr(base.size() + 1);
 			if(!suffix.empty() && std::all_of(suffix.begin(), suffix.end(), [](char c) { return c >= '0' && c <= '9'; })) {
 				highest = std::max(highest, (uint64_t)std::strtoull(suffix.c_str(), nullptr, 10));
 			}
 		}
+	}
+	if(highest > 0) {
 		string suffix = std::to_string(highest + 1);
-		if(suffix.size() < 10) {
-			suffix.insert(0, 10 - suffix.size(), '0');
+		if(suffix.size() < 2) {
+			suffix.insert(0, 2 - suffix.size(), '0');
 		}
-		return FolderUtilities::CombinePath(folder, base + suffix + ".mss");
+		base += "_" + suffix;
 	}
-	string filepath = FolderUtilities::CombinePath(folder, string(prefix) + buffer + ".mss");
-
-	//Multiple saves within the same second get a numeric suffix
-	for(int i = 2; std::filesystem::exists(std::filesystem::u8path(filepath)); i++) {
-		filepath = FolderUtilities::CombinePath(folder, string(prefix) + buffer + "_" + std::to_string(i) + ".mss");
-	}
-	return filepath;
+	return FolderUtilities::CombinePath(folder, base + ".nexen-save");
 }
 
 time_t SaveStateManager::ParseTimestampFromFilename(const string& filename)
@@ -564,7 +568,7 @@ DeleteSaveState(info.filepath);
 void SaveStateManager::AddStatesFromFolder(vector<SaveStateInfo>& result, const string& directory, SaveStateOrigin origin)
 {
 	string romName = FolderUtilities::GetFilename(_emu->GetRomInfo().RomFile.GetFileName(), false);
-	for(string& file : FolderUtilities::GetFilesInFolder(directory, { ".mss" }, false)) {
+	for(string& file : FolderUtilities::GetFilesInFolder(directory, { ".nexen-save", ".mss" }, false)) {
 		SaveStateInfo info;
 		info.filepath = file;
 		info.romName = romName;
@@ -582,7 +586,7 @@ void SaveStateManager::AddStatesFromFolder(vector<SaveStateInfo>& result, const 
 void SaveStateManager::MoveLegacyOriginFiles()
 {
 	string folder = GetRomSaveStateDirectory();
-	for(const string& file : FolderUtilities::GetFilesInFolder(folder, { ".mss" }, false)) {
+	for(const string& file : FolderUtilities::GetFilesInFolder(folder, { ".nexen-save", ".mss" }, false)) {
 		SaveStateOrigin origin = GetOrigin(file);
 		if(origin == SaveStateOrigin::Auto || origin == SaveStateOrigin::RecentPlay) {
 			std::error_code ec;

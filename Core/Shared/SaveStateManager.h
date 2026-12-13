@@ -80,7 +80,7 @@ public:
 	void MoveToNextSlot();
 	void MoveToPreviousSlot();
 
-	//Timestamped (unlimited) saves, stored as {SaveStates}/{RomName}/yyyy-MM-dd_HH-mm-ss.mss
+	//Timestamped (unlimited) saves, stored under {SaveStates}/{RomName}/Manual.
 	string SaveTimestampedState();
 	string SaveOriginState(SaveStateOrigin origin);
 	static const char* GetOriginPrefix(SaveStateOrigin origin);

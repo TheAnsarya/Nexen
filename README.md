@@ -21,29 +21,21 @@ See [COMPILING.md](COMPILING.md)
 ## Save states
 
 `F1` creates a manual save, and `Shift+F1` opens the save-state picker.
+These will be in the `Manual` sub-folder and tagged as `Manual` saves.
 Quick slot 1 uses `F2` to save and `F3` to load; quick slot 2 uses
 `Shift+F2` and `Shift+F3`. Each quick slot keeps its ten newest saves in
 `SaveStates/<game>/Slot1` or `Slot2`; older entries can be loaded or deleted
 from the picker. Existing quick-slot files remain loadable whenever that
-slot's new history is empty.
+slot's new history is empty. Every 5 minutes there is a `Recent PLay` save.
+Every 30 minutes (adjustable) there is an `Auto-save`.
+New save states use the `.nexen-save` extension; legacy `.mss` states remain
+loadable. Saves in the same second use `_02`, `_03`, and so on.
 On Windows, run `python scripts\test_quickslots.py` after building the Release
 native library to check rotation and legacy-slot compatibility.
 
 ## License
 
-Nexen is available under the GPL V3 license.  Full text here: <http://www.gnu.org/licenses/gpl-3.0.en.html>
-
-Copyright (C) 2014-2025 Sour
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program.  If not, see <http://www.gnu.org/licenses/>.
+Nexen's project code is available under the [Unlicense](LICENSE).
+Third-party components retain their own licenses and notices, including GPL
+and LGPL terms where applicable; see the application's About window and
+the notices in their source files.

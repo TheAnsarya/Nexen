@@ -24,7 +24,8 @@ namespace Nexen.Utilities
 		public const string GifExt = "gif";
 		public const string AviExt = "avi";
 		public const string WaveExt = "wav";
-		public const string NexenSaveStateExt = "mss";
+		public const string NexenSaveStateExt = "nexen-save";
+		public const string LegacySaveStateExt = "mss";
 		public const string WatchFileExt = "txt";
 		public const string LuaExt = "lua";
 		public const string PngExt = "png";
