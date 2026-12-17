@@ -327,6 +327,18 @@ namespace Nexen.Debugger.Controls
 					Color borderColor = Colors.Transparent;
 					bool selected = false;
 
+					SKRect GetBackgroundRect(int start, int end, bool separateAfter)
+					{
+						SKRect rect = GetRect(start, end);
+						if(start > 0 && _dataToDraw[pos + start].SeparateLabelBefore) {
+							rect.Left = (float)((start * 3 - 0.5) * _letterSize.Width + 1);
+						}
+						if(separateAfter) {
+							rect.Right = (float)((end * 3 - 0.5) * _letterSize.Width - 1);
+						}
+						return rect;
+					}
+
 					for(int i = 0; i < _bytesPerRow; i++) {
 						if(pos + i >= _dataToDraw.Count) {
 							break;
@@ -336,7 +348,7 @@ namespace Nexen.Debugger.Controls
 
 						if(byteInfo.BackColor != bgColor || byteInfo.SeparateLabelBefore) {
 							if(bgColor != Colors.Transparent && bgStartPos >= 0) {
-								canvas.DrawRect(GetRect(bgStartPos, i), _skFillPaints[bgColor]);
+								canvas.DrawRect(GetBackgroundRect(bgStartPos, i, byteInfo.SeparateLabelBefore), _skFillPaints[bgColor]);
 								bgStartPos = -1;
 							}
 							if(byteInfo.BackColor != Colors.Transparent) {
@@ -347,7 +359,7 @@ namespace Nexen.Debugger.Controls
 					}
 
 					if(bgStartPos >= 0) {
-						canvas.DrawRect(GetRect(bgStartPos, _bytesPerRow), _skFillPaints[bgColor]);
+						canvas.DrawRect(GetBackgroundRect(bgStartPos, _bytesPerRow, false), _skFillPaints[bgColor]);
 					}
 
 					for(int i = 0; i < _bytesPerRow; i++) {
