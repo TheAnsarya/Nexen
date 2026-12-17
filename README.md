@@ -40,6 +40,24 @@ and separation. Legacy `.mlb` files can still be imported; older v1 binary
 The [label format specification](UI/Debugger/Labels/nexen-labels-format.md)
 describes the binary format and its version compatibility.
 
+## Pansy export
+
+Nexen can record a [Pansy](https://github.com/TheAnsarya/pansy) disassembly
+file (`<rom name>.pansy`, saved in the Debugger folder) while you play. It
+contains the code/data map (CDL with opcode, jump-target and sub-entry flags),
+cross-references (jsr/jmp/branch/read/write), labels, comments, memory regions
+and metadata.
+
+Configure it under Debugger Settings > Integration: enable/disable, auto-save
+interval in minutes (0 = only on game unload), save on unload, and compression.
+It is off by default. When off, the emulation hot path costs a single null
+check; when on, recording runs inline (roughly 15% in an uncapped benchmark)
+and all file building and writing happens on background threads.
+
+Limitations: only the main CPU is recorded; GBA/WS record no control-flow
+cross-references; CPU state (SNES M/X, GBA ARM/THUMB), source maps, data types
+and bookmarks are not exported.
+
 ## License
 
 Nexen's project code is available under the [Unlicense](LICENSE).
