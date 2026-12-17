@@ -40,6 +40,7 @@ namespace Nexen.Config
 
 		public void ApplyConfig()
 		{
+			Nexen.Debugger.Labels.BackgroundPansyExporter.ApplyConfig();
 			ConfigApi.SetDebugConfig(new InteropDebugConfig() {
 				BreakOnUninitRead = Debugger.BreakOnUninitRead,
 				ShowJumpLabels = Debugger.ShowJumpLabels,

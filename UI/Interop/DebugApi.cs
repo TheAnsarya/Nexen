@@ -199,6 +199,43 @@ namespace Nexen.Interop
 		[DllImport(DllPath)] public static extern DebuggerFeatures GetDebuggerFeatures(CpuType type);
 		[DllImport(DllPath)] public static extern CpuInstructionProgress GetInstructionProgress(CpuType type);
 
+		//Lightweight CDL/cross-reference recorder (does not require the debugger)
+		[DllImport(DllPath)] [return: MarshalAs(UnmanagedType.I1)] public static extern bool StartLightweightCdl();
+		[DllImport(DllPath)] public static extern void StopLightweightCdl();
+		[DllImport(DllPath)] [return: MarshalAs(UnmanagedType.I1)] public static extern bool IsLightweightCdlActive();
+		[DllImport(DllPath)] private static extern UInt32 GetLightweightCdlData([In, Out] byte[] dest, UInt32 maxLength);
+		[DllImport(DllPath)] private static extern UInt32 GetLightweightXrefCount();
+		[DllImport(DllPath)] private static extern UInt32 GetLightweightXrefs([In, Out] UInt32[] fromTo, [In, Out] byte[] types, UInt32 maxCount);
+		[DllImport(DllPath)] public static extern UInt32 GetPrgRomSize(MemoryType type);
+		[DllImport(DllPath)] public static extern UInt32 GetPrgRomCrc32(MemoryType type);
+
+		public static byte[] GetLightweightCdl(MemoryType prgRomType)
+		{
+			byte[] data = new byte[GetPrgRomSize(prgRomType)];
+			UInt32 len = GetLightweightCdlData(data, (UInt32)data.Length);
+			return len == data.Length ? data : data.AsSpan(0, (int)len).ToArray();
+		}
+
+		public static (UInt32 From, UInt32 To, byte Type)[] GetLightweightXrefs()
+		{
+			UInt32 max = GetLightweightXrefCount();
+			if(max == 0) {
+				return Array.Empty<(UInt32, UInt32, byte)>();
+			}
+
+			//Entries may be added while copying, so leave some headroom
+			max += 1024;
+			UInt32[] fromTo = new UInt32[max * 2];
+			byte[] types = new byte[max];
+			UInt32 count = GetLightweightXrefs(fromTo, types, max);
+
+			var result = new (UInt32, UInt32, byte)[count];
+			for(int i = 0; i < count; i++) {
+				result[i] = (fromTo[i * 2], fromTo[i * 2 + 1], types[i]);
+			}
+			return result;
+		}
+
 		[DllImport(DllPath)] public static extern Int32 GetMemorySize(MemoryType type);
 		[DllImport(DllPath)] public static extern Byte GetMemoryValue(MemoryType type, UInt32 address);
 		[DllImport(DllPath)] public static extern void SetMemoryValue(MemoryType type, UInt32 address, byte value);

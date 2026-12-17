@@ -1,0 +1,287 @@
+using Nexen.Interop;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+
+namespace Nexen.Debugger.Labels
+{
+	/// <summary>
+	/// Snapshot of everything exported to a .pansy file.
+	/// All ROM addresses are PRG ROM offsets (same as the CODE_DATA_MAP index).
+	/// </summary>
+	public class PansyData
+	{
+		public byte Platform;
+		public uint RomSize;
+		public uint RomCrc32;
+		public string Name = "";
+		public string Version = "";
+		public byte[] CodeDataMap = Array.Empty<byte>();
+		public List<PansySymbol> Symbols = new();
+		public List<PansyComment> Comments = new();
+		public List<PansyRegion> Regions = new();
+		public List<(uint From, uint To, byte Type)> CrossRefs = new();
+	}
+
+	public record PansySymbol(uint Address, byte Type, byte Flags, string Name);
+	public record PansyComment(uint Address, byte Type, string Text);
+	public record PansyRegion(uint Start, uint End, byte Type, byte Bank, string Name);
+
+	public static class PansyExporter
+	{
+		private const ushort FormatVersion = 0x0100;
+		private const ushort FlagCompressed = 1 << 0;
+		private const ushort FlagCrossRefs = 1 << 2;
+
+		private const uint SectionCodeDataMap = 1;
+		private const uint SectionSymbols = 2;
+		private const uint SectionComments = 3;
+		private const uint SectionRegions = 4;
+		private const uint SectionCrossRefs = 6;
+		private const uint SectionMetadata = 8;
+
+		//Symbol flag: address is in the label's own memory space (RAM, registers, ...) rather than a PRG ROM offset
+		public const byte SymbolFlagNotRom = 1;
+
+		public static byte GetPlatformId(ConsoleType type)
+		{
+			return type switch {
+				ConsoleType.Nes => 1,
+				ConsoleType.Snes => 2,
+				ConsoleType.Gameboy => 3,
+				ConsoleType.Gba => 4,
+				ConsoleType.Sms => 6,
+				ConsoleType.PcEngine => 7,
+				ConsoleType.Ws => 0x0A,
+				_ => 0
+			};
+		}
+
+		/// <summary>
+		/// Builds a snapshot from the native recorder, the label manager and static console information.
+		/// Returns null if the recorder is not running.
+		/// </summary>
+		public static PansyData? Capture(ConsoleType consoleType, string romName)
+		{
+			if(!DebugApi.IsLightweightCdlActive()) {
+				return null;
+			}
+
+			CpuType cpuType = consoleType.GetMainCpuType();
+			MemoryType prgType = cpuType.GetPrgRomMemoryType();
+
+			PansyData data = new() {
+				Platform = GetPlatformId(consoleType),
+				RomSize = DebugApi.GetPrgRomSize(prgType),
+				RomCrc32 = DebugApi.GetPrgRomCrc32(prgType),
+				Name = romName,
+				Version = typeof(PansyExporter).Assembly.GetName().Version?.ToString() ?? "",
+				CodeDataMap = DebugApi.GetLightweightCdl(prgType)
+			};
+
+			foreach(var xref in DebugApi.GetLightweightXrefs()) {
+				data.CrossRefs.Add(xref);
+			}
+
+			foreach(CodeLabel label in LabelManager.GetAllLabels()) {
+				bool isRom = label.MemoryType == prgType;
+				if(label.Label.Length > 0) {
+					data.Symbols.Add(new PansySymbol(label.Address, 1, isRom ? (byte)0 : SymbolFlagNotRom, label.Label));
+				}
+				if(label.Comment.Length > 0) {
+					data.Comments.Add(new PansyComment(label.Address, 1, label.Comment.Replace("\r", "")));
+				}
+			}
+
+			data.Regions.AddRange(GetRegions(consoleType, data.RomSize));
+			return data;
+		}
+
+		private static IEnumerable<PansyRegion> GetRegions(ConsoleType type, uint romSize)
+		{
+			yield return new PansyRegion(0, Math.Max(romSize, 1) - 1, 1, 0, "PRG ROM");
+
+			//CPU address space layout of the main CPU
+			switch(type) {
+				case ConsoleType.Nes:
+					yield return new PansyRegion(0x0000, 0x07FF, 6, 0, "Internal RAM");
+					yield return new PansyRegion(0x2000, 0x3FFF, 4, 0, "PPU registers");
+					yield return new PansyRegion(0x4000, 0x401F, 4, 0, "APU/IO registers");
+					yield return new PansyRegion(0x6000, 0x7FFF, 5, 0, "Save/Work RAM");
+					break;
+
+				case ConsoleType.Gameboy:
+					yield return new PansyRegion(0x8000, 0x9FFF, 3, 0, "Video RAM");
+					yield return new PansyRegion(0xA000, 0xBFFF, 5, 0, "Cartridge RAM");
+					yield return new PansyRegion(0xC000, 0xDFFF, 6, 0, "Work RAM");
+					yield return new PansyRegion(0xFF00, 0xFF7F, 4, 0, "I/O registers");
+					yield return new PansyRegion(0xFF80, 0xFFFE, 2, 0, "High RAM");
+					break;
+			}
+		}
+
+		public static byte[] Write(PansyData data, bool compress)
+		{
+			var sections = new List<(uint Type, byte[] Data)> {
+				(SectionCodeDataMap, data.CodeDataMap),
+				(SectionSymbols, BuildSymbols(data)),
+				(SectionComments, BuildComments(data)),
+				(SectionRegions, BuildRegions(data)),
+				(SectionMetadata, BuildMetadata(data))
+			};
+
+			if(data.CrossRefs.Count > 0) {
+				sections.Add((SectionCrossRefs, BuildCrossRefs(data)));
+			}
+
+			ushort flags = 0;
+			if(compress) {
+				flags |= FlagCompressed;
+			}
+			if(data.CrossRefs.Count > 0) {
+				flags |= FlagCrossRefs;
+			}
+
+			var stored = sections.Select(s => {
+				if(compress && s.Data.Length > 0) {
+					byte[] packed = Deflate(s.Data);
+					if(packed.Length < s.Data.Length) {
+						return (s.Type, Data: packed, Size: (uint)s.Data.Length);
+					}
+				}
+				return (s.Type, Data: s.Data, Size: (uint)s.Data.Length);
+			}).ToList();
+
+			using MemoryStream ms = new();
+			using BinaryWriter w = new(ms, Encoding.UTF8, true);
+
+			w.Write(Encoding.ASCII.GetBytes("PANSY\0\0\0"));
+			w.Write(FormatVersion);
+			w.Write(flags);
+			w.Write(data.Platform);
+			w.Write((byte)0);
+			w.Write((ushort)0);
+			w.Write(data.RomSize);
+			w.Write(data.RomCrc32);
+			w.Write((uint)stored.Count);
+			w.Write((uint)0);
+
+			uint offset = 32 + (uint)stored.Count * 16;
+			foreach(var s in stored) {
+				w.Write(s.Type);
+				w.Write(offset);
+				w.Write((uint)s.Data.Length);
+				w.Write(s.Size);
+				offset += (uint)s.Data.Length;
+			}
+
+			foreach(var s in stored) {
+				w.Write(s.Data);
+			}
+
+			w.Flush();
+			return ms.ToArray();
+		}
+
+		/// <summary>Writes atomically so a crash or a concurrent reader never sees a partial file.</summary>
+		public static void WriteFile(string path, PansyData data, bool compress)
+		{
+			byte[] bytes = Write(data, compress);
+			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+			string tmp = path + ".tmp";
+			File.WriteAllBytes(tmp, bytes);
+			File.Move(tmp, path, true);
+		}
+
+		private static byte[] Deflate(byte[] input)
+		{
+			using MemoryStream output = new();
+			using(DeflateStream ds = new(output, CompressionLevel.Optimal, true)) {
+				ds.Write(input, 0, input.Length);
+			}
+			return output.ToArray();
+		}
+
+		private static void WriteString(BinaryWriter w, string s)
+		{
+			byte[] bytes = Encoding.UTF8.GetBytes(s);
+			int len = Math.Min(bytes.Length, ushort.MaxValue);
+			w.Write((ushort)len);
+			w.Write(bytes, 0, len);
+		}
+
+		private static byte[] BuildSymbols(PansyData data)
+		{
+			using MemoryStream ms = new();
+			using BinaryWriter w = new(ms);
+			foreach(PansySymbol s in data.Symbols.OrderBy(s => s.Address)) {
+				w.Write(s.Address);
+				w.Write(s.Type);
+				w.Write(s.Flags);
+				WriteString(w, s.Name);
+				w.Write((ushort)0);
+			}
+			w.Flush();
+			return ms.ToArray();
+		}
+
+		private static byte[] BuildComments(PansyData data)
+		{
+			using MemoryStream ms = new();
+			using BinaryWriter w = new(ms);
+			foreach(PansyComment c in data.Comments.OrderBy(c => c.Address)) {
+				w.Write(c.Address);
+				w.Write(c.Type);
+				WriteString(w, c.Text);
+			}
+			w.Flush();
+			return ms.ToArray();
+		}
+
+		private static byte[] BuildRegions(PansyData data)
+		{
+			using MemoryStream ms = new();
+			using BinaryWriter w = new(ms);
+			foreach(PansyRegion r in data.Regions) {
+				w.Write(r.Start);
+				w.Write(r.End);
+				w.Write(r.Type);
+				w.Write(r.Bank);
+				w.Write((ushort)0);
+				WriteString(w, r.Name);
+			}
+			w.Flush();
+			return ms.ToArray();
+		}
+
+		private static byte[] BuildCrossRefs(PansyData data)
+		{
+			using MemoryStream ms = new();
+			using BinaryWriter w = new(ms);
+			foreach(var x in data.CrossRefs.OrderBy(x => x.From).ThenBy(x => x.To)) {
+				w.Write(x.From);
+				w.Write(x.To);
+				w.Write(x.Type);
+			}
+			w.Flush();
+			return ms.ToArray();
+		}
+
+		private static byte[] BuildMetadata(PansyData data)
+		{
+			using MemoryStream ms = new();
+			using BinaryWriter w = new(ms);
+			WriteString(w, data.Name);
+			WriteString(w, "Nexen");
+			WriteString(w, data.Version);
+			long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+			w.Write(now);
+			w.Write(now);
+			w.Flush();
+			return ms.ToArray();
+		}
+	}
+}

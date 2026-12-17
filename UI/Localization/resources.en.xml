@@ -1592,6 +1592,11 @@
 			<Control ID="chkImportComments">Import comments (restricted to the label types selected above)</Control>
 
 			<Control ID="lblSourceView">Source view</Control>
+			<Control ID="lblPansyExport">Pansy export (code/data map, labels, comments, cross-references)</Control>
+			<Control ID="chkPansyEnabled">Record data and save a .pansy file for the running game</Control>
+			<Control ID="lblPansyAutoSaveMinutes">Save every (minutes, 0 = only when the game closes): </Control>
+			<Control ID="chkPansySaveOnUnload">Save when the game is closed or another game is loaded</Control>
+			<Control ID="chkPansyCompress">Compress sections (smaller files)</Control>
 			<Control ID="lblTabSize">Tab size: </Control>
 
 			<Control ID="tabShortcuts">Shortcuts</Control>

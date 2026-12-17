@@ -29,6 +29,12 @@ namespace Nexen.Config
 		
 		[Reactive] public int TabSize { get; set; } = 4;
 
+		//Pansy export (CDL + labels + comments + cross-references), recorded without the debugger
+		[Reactive] public bool PansyEnabled { get; set; } = false;
+		[Reactive] public int PansyAutoSaveMinutes { get; set; } = 5;
+		[Reactive] public bool PansySaveOnUnload { get; set; } = true;
+		[Reactive] public bool PansyCompress { get; set; } = true;
+
 		public bool IsMemoryTypeImportEnabled(MemoryType memType)
 		{
 			switch(memType) {

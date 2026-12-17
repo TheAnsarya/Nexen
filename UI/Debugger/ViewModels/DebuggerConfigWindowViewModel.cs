@@ -84,6 +84,7 @@ namespace Nexen.Debugger.ViewModels
 			RevertChanges(Debugger, _backupDebugger);
 			RevertChanges(Script, _backupScript);
 			RevertChanges(Integration, _backupIntegration);
+			Nexen.Debugger.Labels.BackgroundPansyExporter.ApplyConfig();
 			
 			RevertChanges(Fonts.DisassemblyFont, _backupFont.DisassemblyFont);
 			RevertChanges(Fonts.AssemblerFont, _backupFont.AssemblerFont);

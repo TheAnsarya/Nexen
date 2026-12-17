@@ -289,6 +289,7 @@ namespace Nexen.Windows
 		private void OnNotification(NotificationEventArgs e)
 		{
 			DebugWindowManager.ProcessNotification(e);
+			Nexen.Debugger.Labels.BackgroundPansyExporter.ProcessNotification(e);
 
 			switch(e.NotificationType) {
 				case ConsoleNotificationType.GameLoaded:
