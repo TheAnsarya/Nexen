@@ -4,6 +4,7 @@
 #include "Core/Debugger/Debugger.h"
 #include "Core/Debugger/DebugUtilities.h"
 #include "Core/Shared/EmulatorLock.h"
+#include "Core/Shared/LightweightCdlRecorder.h"
 #include "Core/Shared/Interfaces/IConsole.h"
 #include "Core/Shared/Audio/AudioPlayerTypes.h"
 #include "Utilities/Timer.h"
@@ -67,6 +68,7 @@ private:
 
 	shared_ptr<ShortcutKeyHandler> _shortcutKeyHandler;
 	safe_ptr<Debugger> _debugger;
+	unique_ptr<LightweightCdlRecorder> _cdlRecorder;
 	shared_ptr<SystemActionManager> _systemActionManager;
 
 	const unique_ptr<EmuSettings> _settings;
@@ -220,6 +222,14 @@ public:
 	void StopDebugger();
 	DebuggerRequest GetDebugger(bool autoInit = false);
 	bool IsDebugging() { return !!_debugger; }
+
+	//Lightweight (debugger-less) code/data logging used by background Pansy export
+	bool StartCdlRecorder();
+	void StopCdlRecorder();
+	bool IsCdlRecorderActive() { return !!_cdlRecorder; }
+	uint32_t GetCdlRecorderData(uint8_t* dest, uint32_t maxLength);
+	uint32_t GetCdlRecorderXrefCount();
+	uint32_t GetCdlRecorderXrefs(uint32_t* fromTo, uint8_t* types, uint32_t maxCount);
 	Debugger* InternalGetDebugger() { return _debugger.get(); }
 
 	thread::id GetEmulationThreadId() { return _emulationThreadId; }
@@ -263,10 +273,16 @@ public:
 		if(_debugger) {
 			_debugger->ProcessMemoryRead<type, accessWidth, flags>(addr, value, opType);
 		}
+		if(_cdlRecorder) {
+			_cdlRecorder->RecordRead(type, addr, (uint32_t)value, opType);
+		}
 	}
 
 	template<CpuType type, uint8_t accessWidth = 1, MemoryAccessFlags flags = MemoryAccessFlags::None, typename T> __forceinline bool ProcessMemoryWrite(uint32_t addr, T& value, MemoryOperationType opType)
 	{
+		if(_cdlRecorder) {
+			_cdlRecorder->RecordWrite(type, addr, opType);
+		}
 		if(_debugger) {
 			return _debugger->ProcessMemoryWrite<type, accessWidth, flags>(addr, value, opType);
 		}

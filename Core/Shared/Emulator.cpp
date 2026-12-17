@@ -291,6 +291,9 @@ void Emulator::Stop(bool sendNotification, bool preventRecentGameSave, bool save
 		_emuThread.release();
 	}
 
+	//Emulation thread is stopped, safe to release the recorder (it references the console)
+	_cdlRecorder.reset();
+
 	if(_console && saveBattery) {
 		//Only save battery on power off, otherwise SaveBattery() is called by LoadRom()
 		_console->SaveBattery();
@@ -1102,6 +1105,70 @@ void Emulator::StopDebugger()
 			_blockDebuggerRequestCount--;
 		}
 	}
+}
+
+bool Emulator::StartCdlRecorder()
+{
+	if(!_console) {
+		return false;
+	}
+
+	auto lock = AcquireLock(false);
+	if(_cdlRecorder) {
+		return true;
+	}
+
+	vector<CpuType> cpuTypes = _console->GetCpuTypes();
+	if(cpuTypes.empty()) {
+		return false;
+	}
+
+	CpuType cpuType = cpuTypes[0];
+	MemoryType prgType;
+	switch(cpuType) {
+		case CpuType::Snes: prgType = MemoryType::SnesPrgRom; break;
+		case CpuType::Gameboy: prgType = MemoryType::GbPrgRom; break;
+		case CpuType::Nes: prgType = MemoryType::NesPrgRom; break;
+		case CpuType::Pce: prgType = MemoryType::PcePrgRom; break;
+		case CpuType::Sms: prgType = MemoryType::SmsPrgRom; break;
+		case CpuType::Gba: prgType = MemoryType::GbaPrgRom; break;
+		case CpuType::Ws: prgType = MemoryType::WsPrgRom; break;
+		default: return false;
+	}
+
+	uint32_t size = GetMemory(prgType).Size;
+	if(size == 0) {
+		return false;
+	}
+
+	_cdlRecorder.reset(new LightweightCdlRecorder(_console.get(), cpuType, prgType, size));
+	return true;
+}
+
+void Emulator::StopCdlRecorder()
+{
+	if(_cdlRecorder) {
+		auto lock = AcquireLock(false);
+		_cdlRecorder.reset();
+	}
+}
+
+uint32_t Emulator::GetCdlRecorderData(uint8_t* dest, uint32_t maxLength)
+{
+	LightweightCdlRecorder* recorder = _cdlRecorder.get();
+	return recorder ? recorder->CopyData(dest, maxLength) : 0;
+}
+
+uint32_t Emulator::GetCdlRecorderXrefCount()
+{
+	LightweightCdlRecorder* recorder = _cdlRecorder.get();
+	return recorder ? recorder->GetXrefCount() : 0;
+}
+
+uint32_t Emulator::GetCdlRecorderXrefs(uint32_t* fromTo, uint8_t* types, uint32_t maxCount)
+{
+	LightweightCdlRecorder* recorder = _cdlRecorder.get();
+	return recorder ? recorder->CopyXrefs(fromTo, types, maxCount) : 0;
 }
 
 bool Emulator::IsEmulationThread()

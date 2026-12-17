@@ -24,6 +24,7 @@
 #include "Core/Debugger/FrozenAddressManager.h"
 #include "Core/Gameboy/GbTypes.h"
 #include "Utilities/StringUtilities.h"
+#include "Utilities/CRC32.h"
 
 extern unique_ptr<Emulator> _emu;
 
@@ -67,6 +68,20 @@ extern "C"
 	DllExport bool __stdcall IsDebuggerRunning()
 	{
 		return _emu->GetDebugger().GetDebugger() != nullptr;
+	}
+
+	//Lightweight CDL recorder (works without the debugger)
+	DllExport bool __stdcall StartLightweightCdl() { return _emu->StartCdlRecorder(); }
+	DllExport void __stdcall StopLightweightCdl() { _emu->StopCdlRecorder(); }
+	DllExport bool __stdcall IsLightweightCdlActive() { return _emu->IsCdlRecorderActive(); }
+	DllExport uint32_t __stdcall GetLightweightCdlData(uint8_t* dest, uint32_t maxLength) { return _emu->GetCdlRecorderData(dest, maxLength); }
+	DllExport uint32_t __stdcall GetLightweightXrefCount() { return _emu->GetCdlRecorderXrefCount(); }
+	DllExport uint32_t __stdcall GetLightweightXrefs(uint32_t* fromTo, uint8_t* types, uint32_t maxCount) { return _emu->GetCdlRecorderXrefs(fromTo, types, maxCount); }
+	DllExport uint32_t __stdcall GetPrgRomSize(MemoryType type) { return _emu->GetMemory(type).Size; }
+	DllExport uint32_t __stdcall GetPrgRomCrc32(MemoryType type)
+	{
+		ConsoleMemoryInfo mem = _emu->GetMemory(type);
+		return mem.Memory ? CRC32::GetCRC((uint8_t*)mem.Memory, mem.Size) : 0;
 	}
 
 	DllExport bool __stdcall IsExecutionStopped() { return WithDebugger(bool, IsExecutionStopped()); }
