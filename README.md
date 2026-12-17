@@ -33,6 +33,13 @@ loadable. Saves in the same second use `_02`, `_03`, and so on.
 On Windows, run `python scripts\test_quickslots.py` after building the Release
 native library to check rotation and legacy-slot compatibility.
 
+Debugger labels can be exported as `.nexen-labels` files, including optional
+label colors. Enable label highlighting in Memory Viewer to see their colors
+and separation. Legacy `.mlb` files can still be imported; older v1 binary
+`.nexen-labels` files cannot be imported safely.
+The [label format specification](UI/Debugger/Labels/nexen-labels-format.md)
+describes the binary format and its version compatibility.
+
 ## License
 
 Nexen's project code is available under the [Unlicense](LICENSE).

@@ -1,4 +1,5 @@
 ﻿using Avalonia.Controls;
+using Nexen.Config;
 using Nexen.Debugger.Labels;
 using Nexen.Interop;
 using Nexen.Localization;
@@ -128,6 +129,8 @@ namespace Nexen.Debugger.ViewModels
 				MemoryType = label.MemoryType;
 				Flags = label.Flags;
 				Length = label.Length;
+				UseCustomColor = label.Color.HasValue;
+				HighlightColor = label.Color ?? (Design.IsDesignMode ? 0xFFFFB6C1u : ConfigManager.Config.Debug.HexEditor.LabelHighlight.ColorCode);
 			}
 
 			public void Commit()
@@ -138,6 +141,7 @@ namespace Nexen.Debugger.ViewModels
 				_originalLabel.MemoryType = MemoryType;
 				_originalLabel.Flags = Flags;
 				_originalLabel.Length = Length;
+				_originalLabel.Color = UseCustomColor ? HighlightColor : null;
 			}
 
 			[Reactive] public UInt32 Address { get; set; }
@@ -146,6 +150,8 @@ namespace Nexen.Debugger.ViewModels
 			[Reactive] public string Comment { get; set; } = "";
 			[Reactive] public CodeLabelFlags Flags { get; set; }
 			[Reactive] public UInt32 Length { get; set; } = 1;
+			[Reactive] public bool UseCustomColor { get; set; }
+			[Reactive] public UInt32 HighlightColor { get; set; }
 		}
 	}
 }

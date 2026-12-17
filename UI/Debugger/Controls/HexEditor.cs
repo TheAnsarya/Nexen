@@ -861,6 +861,7 @@ namespace Nexen.Debugger.Controls
 		public Color ForeColor { get; set; }
 		public Color BackColor { get; set; }
 		public Color BorderColor { get; set; }
+		public bool SeparateLabelBefore { get; set; }
 		public bool Selected { get; set; }
 		public byte Value { get; set; }
 
@@ -875,12 +876,12 @@ namespace Nexen.Debugger.Controls
 			}
 
 			ByteInfo a = (ByteInfo)obj;
-			return this.BackColor == a.BackColor && this.BorderColor == a.BorderColor && this.ForeColor == a.ForeColor && this.Selected == a.Selected;
+			return this.BackColor == a.BackColor && this.BorderColor == a.BorderColor && this.ForeColor == a.ForeColor && this.Selected == a.Selected && this.SeparateLabelBefore == a.SeparateLabelBefore;
 		}
 
 		public override int GetHashCode()
 		{
-			return (int)(this.BackColor.ToUInt32() ^ this.BorderColor.ToUInt32() ^ this.ForeColor.ToUInt32() ^ (this.Selected ? 1 : 0));
+			return (int)(this.BackColor.ToUInt32() ^ this.BorderColor.ToUInt32() ^ this.ForeColor.ToUInt32() ^ (this.Selected ? 1u : 0u) ^ (this.SeparateLabelBefore ? 2u : 0u));
 		}
 	}
 }

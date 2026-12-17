@@ -1579,7 +1579,7 @@
 			<Control ID="chkAutoLoadSymFiles">.SYM files (PCEAS, RGBDS, WLA DX, bass)</Control>
 			<Control ID="chkAutoLoadCdbFiles">.CDB files (SDCC)</Control>
 			<Control ID="chkAutoLoadElfFiles">.ELF files (devkitARM - GBA)</Control>
-			<Control ID="chkAutoLoadMlbFiles">.MLB files (Nexen label file)</Control>
+			<Control ID="chkAutoLoadMlbFiles">Nexen label files (.nexen-labels, .mlb)</Control>
 			<Control ID="chkAutoLoadFnsFiles">.FNS files (NESASM)</Control>
 			<Control ID="chkAutoLoadCdlFiles">.CDL files (Code/data log)</Control>
 
@@ -1695,6 +1695,18 @@
 			<Control ID="lblLabel">Label:</Control>
 			<Control ID="lblComment">Comment:</Control>
 			<Control ID="lblLength">Length:</Control>
+			<Control ID="lblLabelColor">Label color:</Control>
+			<Control ID="chkCustomLabelColor">Custom</Control>
+			<Control ID="clrDarkRed">Dark red</Control>
+			<Control ID="clrRed">Red</Control>
+			<Control ID="clrOrange">Orange</Control>
+			<Control ID="clrYellow">Yellow</Control>
+			<Control ID="clrLightGreen">Light green</Control>
+			<Control ID="clrGreen">Green</Control>
+			<Control ID="clrLightBlue">Light blue</Control>
+			<Control ID="clrBlue">Blue</Control>
+			<Control ID="clrDarkBlue">Dark blue</Control>
+			<Control ID="clrPurple">Purple</Control>
 			<Control ID="lblBytes">bytes</Control>
 			<Control ID="btnDelete">Delete Label</Control>
 			<Control ID="btnOk">OK</Control>

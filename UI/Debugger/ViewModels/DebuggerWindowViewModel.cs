@@ -845,7 +845,11 @@ namespace Nexen.Debugger.ViewModels
 							string initFilename = EmuApi.GetRomInfo().GetRomName() + "." + FileDialogHelper.NexenLabelExt;
 							string? filename = await FileDialogHelper.SaveFile(null, initFilename, wnd, FileDialogHelper.NexenLabelExt);
 							if(filename != null) {
-								NexenLabelFile.Export(filename);
+								try {
+									NexenLabelFile.Export(filename);
+								} catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException) {
+									await NexenMsgBox.ShowException(ex);
+								}
 							}
 						}
 					},

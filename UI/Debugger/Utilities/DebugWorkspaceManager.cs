@@ -92,7 +92,7 @@ namespace Nexen.Debugger.Utilities
 			}
 
 			if(SymbolProvider == null && ConfigManager.Config.Debug.Integration.AutoLoadMlbFiles) {
-				string? mlbPath = GetMatchingFile(FileDialogHelper.NexenLabelExt);
+				string? mlbPath = GetMatchingFile(FileDialogHelper.NexenLabelExt) ?? GetMatchingFile(FileDialogHelper.LegacyLabelExt);
 				if(mlbPath != null) {
 					LoadNexenLabelFile(mlbPath, false);
 				}
@@ -197,9 +197,13 @@ namespace Nexen.Debugger.Utilities
 
 		public static void LoadNexenLabelFile(string path, bool showResult)
 		{
-			if(File.Exists(path) && Path.GetExtension(path).ToLower() == "." + FileDialogHelper.NexenLabelExt) {
-				ResetLabels();
-				NexenLabelFile.Import(path, showResult);
+			string ext = Path.GetExtension(path);
+			if(File.Exists(path) && (ext.Equals("." + FileDialogHelper.NexenLabelExt, StringComparison.OrdinalIgnoreCase) || ext.Equals("." + FileDialogHelper.LegacyLabelExt, StringComparison.OrdinalIgnoreCase))) {
+				try {
+					NexenLabelFile.Import(path, showResult, ResetLabels);
+				} catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException) {
+					_ = NexenMsgBox.ShowException(ex);
+				}
 			}
 		}
 
@@ -229,6 +233,7 @@ namespace Nexen.Debugger.Utilities
 				case FileDialogHelper.CdbFileExt: LoadCdbFile(filename, showResult); break;
 				case FileDialogHelper.ElfFileExt: LoadElfFile(filename, showResult); break;
 				case FileDialogHelper.NexenLabelExt: LoadNexenLabelFile(filename, showResult); break;
+				case FileDialogHelper.LegacyLabelExt: LoadNexenLabelFile(filename, showResult); break;
 				case FileDialogHelper.NesAsmLabelExt: LoadNesAsmLabelFile(filename, showResult); break;
 				case FileDialogHelper.CdlExt: LoadCdlFile(filename); SymbolProvider = symbolProvider; break;
 			}

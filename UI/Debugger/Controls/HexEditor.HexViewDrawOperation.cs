@@ -271,8 +271,12 @@ namespace Nexen.Debugger.Controls
 
 							SKRect rect = GetRect(pos + i);
 							if(byteInfo.BackColor != Colors.Transparent) {
+								if(i > 0 && byteInfo.SeparateLabelBefore) {
+									rect.Left += 2;
+								}
 								canvas.DrawRect(rect, _skFillPaints[byteInfo.BackColor]);
 							}
+							rect = GetRect(pos + i);
 							if(byteInfo.Selected) {
 								canvas.DrawRect(rect, selectedPaint);
 							}
@@ -330,7 +334,7 @@ namespace Nexen.Debugger.Controls
 
 						ByteInfo byteInfo = _dataToDraw[pos + i];
 
-						if(byteInfo.BackColor != bgColor) {
+						if(byteInfo.BackColor != bgColor || byteInfo.SeparateLabelBefore) {
 							if(bgColor != Colors.Transparent && bgStartPos >= 0) {
 								canvas.DrawRect(GetRect(bgStartPos, i), _skFillPaints[bgColor]);
 								bgStartPos = -1;

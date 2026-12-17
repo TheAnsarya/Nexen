@@ -80,5 +80,13 @@ namespace Nexen.Debugger.Windows
 			_model.DeleteLabel();
 			Close(false);
 		}
+
+		private void PaletteColor_OnClick(object sender, RoutedEventArgs e)
+		{
+			if(sender is Button { Tag: string value }) {
+				_model.Label.HighlightColor = Avalonia.Media.Color.Parse(value).ToUInt32();
+				_model.Label.UseCustomColor = true;
+			}
+		}
 	}
 }

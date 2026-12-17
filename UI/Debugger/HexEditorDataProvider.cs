@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Media;
 using Nexen.Debugger.Controls;
@@ -7,6 +8,7 @@ using Nexen.Debugger;
 using Nexen.Interop;
 using Nexen.Debugger.Labels;
 using Nexen.Debugger.Utilities;
+using Nexen.Utilities;
 
 namespace Nexen.Debugger
 {
@@ -19,7 +21,8 @@ namespace Nexen.Debugger
 		private HexEditorConfig _cfg;
 		private AddressCounters[] _counters = Array.Empty<AddressCounters>();
 		private CdlFlags[]? _cdlData;
-		private bool[] _hasLabel = Array.Empty<bool>();
+		private CodeLabel?[] _labels = Array.Empty<CodeLabel?>();
+		private readonly Dictionary<uint, Color> _labelForegroundColors = new();
 		private TimingInfo _timing;
 		private ByteInfo _byteInfo = new ByteInfo();
 		private BreakpointTypeFlags[]? _breakpointTypes;
@@ -88,18 +91,21 @@ namespace Nexen.Debugger
 				}
 			}
 
-			_hasLabel = new bool[visibleByteCount];
+			_labels = new CodeLabel?[visibleByteCount];
+			_labelForegroundColors.Clear();
 			if(_cfg.LabelHighlight.Highlight) {
 				if(_memoryType.IsRelativeMemory()) {
 					AddressInfo addr = new AddressInfo();
 					addr.Type = _memoryType;
-					for(long i = 0; i < _hasLabel.Length; i++) {
+					for(long i = 0; i < _labels.Length; i++) {
 						addr.Address = (int)(firstByteIndex + i);
-						_hasLabel[i] = !string.IsNullOrWhiteSpace(LabelManager.GetLabel(addr)?.Label);
+						CodeLabel? label = LabelManager.GetLabel(addr);
+						_labels[i] = !string.IsNullOrWhiteSpace(label?.Label) ? label : null;
 					}
 				} else if(_memoryType.SupportsLabels()) {
-					for(long i = 0; i < _hasLabel.Length; i++) {
-						_hasLabel[i] = !string.IsNullOrWhiteSpace(LabelManager.GetLabel((uint)(firstByteIndex + i), _memoryType)?.Label);
+					for(long i = 0; i < _labels.Length; i++) {
+						CodeLabel? label = LabelManager.GetLabel((uint)(firstByteIndex + i), _memoryType);
+						_labels[i] = !string.IsNullOrWhiteSpace(label?.Label) ? label : null;
 					}
 				}
 			}
@@ -161,9 +167,11 @@ namespace Nexen.Debugger
 				}
 			}
 
-			if(_hasLabel[index]) {
+			CodeLabel? currentLabel = _labels[index];
+			_byteInfo.SeparateLabelBefore = currentLabel != null && index > 0 && _labels[index - 1] != null && !ReferenceEquals(currentLabel, _labels[index - 1]);
+			if(currentLabel != null) {
 				//Labels/comments
-				_byteInfo.BackColor = _cfg.LabelHighlight.Color;
+				_byteInfo.BackColor = currentLabel.Color.HasValue ? Color.FromUInt32(currentLabel.Color.Value) : _cfg.LabelHighlight.Color;
 			}
 
 			_byteInfo.BorderColor = Colors.Transparent;
@@ -188,6 +196,15 @@ namespace Nexen.Debugger
 				_byteInfo.ForeColor = DarkerColor(alpha, _cfg.WriteHighlight.Color, (framesToFade - framesSinceWrite) / framesToFade);
 			} else if(_cfg.ReadHighlight.Highlight && _counters[index].ReadStamp != 0 && framesSinceRead >= 0 && (framesSinceRead < framesToFade || framesToFade == 0)) {
 				_byteInfo.ForeColor = DarkerColor(alpha, _cfg.ReadHighlight.Color, (framesToFade - framesSinceRead) / framesToFade);
+			} else if(currentLabel?.Color != null) {
+				if(!_labelForegroundColors.TryGetValue(currentLabel.Color.Value, out Color foreground)) {
+					foreground = ColorHelper.GetContrastTextColor(ColorHelper.GetColor(_byteInfo.BackColor));
+					if(ConfigManager.ActiveTheme == NexenTheme.Dark) {
+						foreground = foreground == Colors.Black ? Colors.White : Colors.Black;
+					}
+					_labelForegroundColors[currentLabel.Color.Value] = foreground;
+				}
+				_byteInfo.ForeColor = Color.FromArgb(alpha, foreground.R, foreground.G, foreground.B);
 			} else {
 				_byteInfo.ForeColor = Color.FromArgb(alpha, 0, 0, 0);
 			}

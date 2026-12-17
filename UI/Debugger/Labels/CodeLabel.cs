@@ -16,6 +16,7 @@ namespace Nexen.Debugger.Labels
 		public string Comment { get; set; } = "";
 		public CodeLabelFlags Flags { get; set; }
 		public UInt32 Length { get; set; } = 1;
+		public UInt32? Color { get; set; }
 
 		public CodeLabel()
 		{

@@ -36,7 +36,8 @@ namespace Nexen.Utilities
 		public const string ElfFileExt = "elf";
 		public const string SymFileExt = "sym";
 		public const string CdbFileExt = "cdb";
-		public const string NexenLabelExt = "mlb";
+		public const string NexenLabelExt = "nexen-labels";
+		public const string LegacyLabelExt = "mlb";
 		public const string NesAsmLabelExt = "fns";
 		public const string BinExt = "bin";
 		public const string NesExt = "nes";
@@ -76,7 +77,7 @@ namespace Nexen.Utilities
 					} else if(ext == FileDialogHelper.FirmwareExt) {
 						filter.Add(new FilePickerFileType("All firmware files") { Patterns = new List<string>() { "*.sfc", "*.pce", "*.nes", "*.bin", "*.rom", "*.col", "*.sms", "*.gg", "*.gba" } });
 					} else if(ext == FileDialogHelper.LabelFileExt) {
-						filter.Add(new FilePickerFileType("All label files") { Patterns = new List<string>() { "*.mlb", "*.sym", "*.dbg", "*.fns", "*.elf", "*.cdb" } });
+						filter.Add(new FilePickerFileType("All label files") { Patterns = new List<string>() { "*.nexen-labels", "*.mlb", "*.sym", "*.dbg", "*.fns", "*.elf", "*.cdb" } });
 					} else {
 						filter.Add(new FilePickerFileType(ext.ToUpper() + " files") { Patterns = new List<string>() { "*." + ext } });
 					}

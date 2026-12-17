@@ -1,5 +1,6 @@
 ﻿using Nexen.Config;
 using Nexen.Debugger.Labels;
+using Nexen.Interop;
 using Nexen.Utilities;
 using Nexen.Windows;
 using System;
@@ -14,24 +15,38 @@ namespace Nexen.Debugger.Labels
 {
 	public class NexenLabelFile
 	{
-		public static void Import(string path, bool showResult)
+		public static void Import(string path, bool showResult, Action resetLabels)
 		{
 			List<CodeLabel> labels = new List<CodeLabel>(1000);
 
 			int errorCount = 0;
-			foreach(string row in File.ReadAllLines(path, Encoding.UTF8)) {
-				CodeLabel? label = CodeLabel.FromString(row);
-				if(label == null) {
-					errorCount++;
-				} else {
-					if(ConfigManager.Config.Debug.Integration.IsMemoryTypeImportEnabled(label.MemoryType)) {
-						if(label.Label.Length > 0 || ConfigManager.Config.Debug.Integration.ImportComments) {
-							labels.Add(label);
-						}
+			List<CodeLabel> parsed;
+			bool isNative = Path.GetExtension(path).Equals("." + FileDialogHelper.NexenLabelExt, StringComparison.OrdinalIgnoreCase);
+			if(isNative) {
+				parsed = NexenLabelFormat.Read(path);
+			} else {
+				parsed = new List<CodeLabel>();
+				foreach(string row in File.ReadAllLines(path, Encoding.UTF8)) {
+					CodeLabel? label = CodeLabel.FromString(row);
+					if(label == null) {
+						errorCount++;
+					} else {
+						parsed.Add(label);
 					}
 				}
 			}
 
+			foreach(CodeLabel label in parsed) {
+				if(ConfigManager.Config.Debug.Integration.IsMemoryTypeImportEnabled(label.MemoryType) &&
+					(label.Label.Length > 0 || ConfigManager.Config.Debug.Integration.ImportComments)) {
+					int memorySize = isNative ? DebugApi.GetMemorySize(label.MemoryType) : 0;
+					if(memorySize > 0 && (ulong)label.Address + label.Length > (uint)memorySize) {
+						throw new InvalidDataException($"Label '{label.Label}' exceeds the available {label.MemoryType} memory range.");
+					}
+					labels.Add(label);
+				}
+			}
+			resetLabels();
 			LabelManager.SetLabels(labels);
 
 			if(showResult) {
@@ -41,22 +56,7 @@ namespace Nexen.Debugger.Labels
 
 		public static void Export(string path)
 		{
-			List<CodeLabel> labels = LabelManager.GetAllLabels();
-
-			labels.Sort((CodeLabel a, CodeLabel b) => {
-				int result = a.MemoryType.CompareTo(b.MemoryType);
-				if(result == 0) {
-					return a.Address.CompareTo(b.Address);
-				} else {
-					return result;
-				}
-			});
-
-			StringBuilder sb = new StringBuilder();
-			foreach(CodeLabel label in labels) {
-				sb.Append(label.ToString() + "\n");
-			}
-			FileHelper.WriteAllText(path, sb.ToString(), Encoding.UTF8);
+			NexenLabelFormat.Write(path, LabelManager.GetAllLabels(), EmuApi.GetRomInfo());
 		}
 	}
 }

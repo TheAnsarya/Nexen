@@ -75,8 +75,24 @@ namespace Nexen.Debugger.Windows
 		protected override void OnOpened(EventArgs e)
 		{
 			base.OnOpened(e);
+			LabelManager.OnLabelUpdated += LabelManager_OnLabelUpdated;
 			InitializeActions();
 			_editor.Focus();
+		}
+
+		protected override void OnClosed(EventArgs e)
+		{
+			LabelManager.OnLabelUpdated -= LabelManager_OnLabelUpdated;
+			base.OnClosed(e);
+		}
+
+		private void LabelManager_OnLabelUpdated(object? sender, EventArgs e)
+		{
+			Dispatcher.UIThread.Post(() => {
+				_prevByteOffset = -1;
+				_prevMousePos = new Point(double.NaN, double.NaN);
+				_editor.InvalidateVisual();
+			});
 		}
 
 		protected override void OnGotFocus(GotFocusEventArgs e)

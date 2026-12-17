@@ -17,10 +17,21 @@
 	x:Class="Nexen.Debugger.Windows.LabelEditWindow"
 	x:DataType="vm:LabelEditViewModel"
 	Icon="/Assets/EditLabel.png"
-	Width="350" Height="250"
-	MinWidth="350" MinHeight="250"
+	Width="390" Height="310"
+	MinWidth="390" MinHeight="310"
 	Title="{l:Translate wndTitle}"
 >
+	<Window.Styles>
+		<Style Selector="Button.labelColor">
+			<Setter Property="Width" Value="19" />
+			<Setter Property="Height" Value="19" />
+			<Setter Property="MinWidth" Value="0" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="Margin" Value="1" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="BorderBrush" Value="Gray" />
+		</Style>
+	</Window.Styles>
 	<Design.DataContext>
 		<vm:LabelEditViewModel />
 	</Design.DataContext>
@@ -35,7 +46,7 @@
 		<Grid
 			DockPanel.Dock="Right"
 			ColumnDefinitions="Auto,*"
-			RowDefinitions="Auto,Auto,Auto,*,Auto,Auto"
+			RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto"
 			Margin="5 0 5 0"
 		>
 			<TextBlock Grid.Column="0" Grid.Row="0" Text="{l:Translate lblMemoryType}" />
@@ -82,7 +93,27 @@
 				<TextBlock Text="{l:Translate lblBytes}" Margin="3 0" />
 			</StackPanel>
 
-			<Grid Grid.Row="5" Margin="0 5" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" RowDefinitions="Auto" IsVisible="{Binding ErrorMessage.Length}" >
+			<TextBlock Grid.Column="0" Grid.Row="5" Text="{l:Translate lblLabelColor}" />
+			<StackPanel Grid.Column="1" Grid.Row="5">
+				<StackPanel Orientation="Horizontal">
+					<CheckBox Content="{l:Translate chkCustomLabelColor}" IsChecked="{Binding Label.UseCustomColor}" />
+					<dc:ColorPickerField Color="{Binding Label.HighlightColor}" IsEnabled="{Binding Label.UseCustomColor}" />
+				</StackPanel>
+				<WrapPanel>
+					<Button Classes="labelColor" Background="#C00000" Tag="#FFC00000" ToolTip.Tip="{l:Translate clrDarkRed}" AutomationProperties.Name="{l:Translate clrDarkRed}" Click="PaletteColor_OnClick" />
+					<Button Classes="labelColor" Background="#FF0000" Tag="#FFFF0000" ToolTip.Tip="{l:Translate clrRed}" AutomationProperties.Name="{l:Translate clrRed}" Click="PaletteColor_OnClick" />
+					<Button Classes="labelColor" Background="#FFC000" Tag="#FFFFC000" ToolTip.Tip="{l:Translate clrOrange}" AutomationProperties.Name="{l:Translate clrOrange}" Click="PaletteColor_OnClick" />
+					<Button Classes="labelColor" Background="#FFFF00" Tag="#FFFFFF00" ToolTip.Tip="{l:Translate clrYellow}" AutomationProperties.Name="{l:Translate clrYellow}" Click="PaletteColor_OnClick" />
+					<Button Classes="labelColor" Background="#92D050" Tag="#FF92D050" ToolTip.Tip="{l:Translate clrLightGreen}" AutomationProperties.Name="{l:Translate clrLightGreen}" Click="PaletteColor_OnClick" />
+					<Button Classes="labelColor" Background="#00B050" Tag="#FF00B050" ToolTip.Tip="{l:Translate clrGreen}" AutomationProperties.Name="{l:Translate clrGreen}" Click="PaletteColor_OnClick" />
+					<Button Classes="labelColor" Background="#00B0F0" Tag="#FF00B0F0" ToolTip.Tip="{l:Translate clrLightBlue}" AutomationProperties.Name="{l:Translate clrLightBlue}" Click="PaletteColor_OnClick" />
+					<Button Classes="labelColor" Background="#0070C0" Tag="#FF0070C0" ToolTip.Tip="{l:Translate clrBlue}" AutomationProperties.Name="{l:Translate clrBlue}" Click="PaletteColor_OnClick" />
+					<Button Classes="labelColor" Background="#002060" Tag="#FF002060" ToolTip.Tip="{l:Translate clrDarkBlue}" AutomationProperties.Name="{l:Translate clrDarkBlue}" Click="PaletteColor_OnClick" />
+					<Button Classes="labelColor" Background="#7030A0" Tag="#FF7030A0" ToolTip.Tip="{l:Translate clrPurple}" AutomationProperties.Name="{l:Translate clrPurple}" Click="PaletteColor_OnClick" />
+				</WrapPanel>
+			</StackPanel>
+
+			<Grid Grid.Row="6" Margin="0 5" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" RowDefinitions="Auto" IsVisible="{Binding ErrorMessage.Length}" >
 				<Image Source="/Assets/Warning.png" Stretch="None" />
 				<TextBlock Grid.Column="1" Text="{Binding ErrorMessage}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="3 0 0 0" />
 			</Grid>
