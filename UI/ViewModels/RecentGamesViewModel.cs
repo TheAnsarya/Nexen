@@ -26,10 +26,32 @@ namespace Nexen.ViewModels
 		[Reactive] public GameScreenMode Mode { get; private set; }
 		[Reactive] public List<RecentGameInfo> GameEntries { get; private set; } = new List<RecentGameInfo>();
 		private SaveStateOrigin? _saveFilter;
+		private List<RecentGameInfo> _saveEntries = new();
+		private FileSystemWatcher? _saveWatcher;
+		private FileSystemWatcher? _saveParentWatcher;
+		private bool _saveWatcherNeedsRestart;
+		private string? _trackedSaveDirectory;
+		private int _saveCacheVersion;
+		private bool _saveCacheRefreshRunning;
+		private readonly DispatcherTimer _saveRefreshTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+		private readonly DispatcherTimer _saveWatcherRetryTimer = new() { Interval = TimeSpan.FromSeconds(5) };
 		
 		public RecentGamesViewModel()
 		{
 			Visible = ConfigManager.Config.Preferences.GameSelectionScreenMode != GameSelectionMode.Disabled;
+			_saveRefreshTimer.Tick += (_, _) => {
+				_saveRefreshTimer.Stop();
+				if(_saveWatcherNeedsRestart) {
+					StartWatchingSaves();
+				}
+				RequestSaveCacheRefresh();
+			};
+			_saveWatcherRetryTimer.Tick += (_, _) => {
+				if(_trackedSaveDirectory != null) {
+					StartWatchingSaves();
+					RequestSaveCacheRefresh();
+				}
+			};
 		}
 
 		public void Init(GameScreenMode mode)
@@ -64,10 +86,18 @@ namespace Nexen.ViewModels
 
 				_saveFilter = null;
 				Title = ResourceHelper.GetMessage("SaveStatePickerTitle");
-				List<RecentGameInfo> entries = GetTimestampedEntries();
-				ShowEntries(entries);
-				ApplySaveFilter(entries);
-				if(entries.Count == 0) {
+				if(_trackedSaveDirectory == null) {
+					OnGameLoaded();
+				}
+				if(_trackedSaveDirectory == null) {
+					ResumeIfNeeded();
+					EmuApi.DisplayMessage("SaveStates", "NoSaveStates");
+					return;
+				}
+				_saveCacheVersion++;
+				_saveEntries = GetTimestampedEntries(EmuApi.GetSaveStateList(_trackedSaveDirectory));
+				ShowEntries(_saveEntries);
+				if(_saveEntries.Count == 0) {
 					EmuApi.DisplayMessage("SaveStates", "NoSaveStates");
 				}
 			}
@@ -140,10 +170,10 @@ namespace Nexen.ViewModels
 			return entries;
 		}
 
-		private List<RecentGameInfo> GetTimestampedEntries()
+		private List<RecentGameInfo> GetTimestampedEntries(SaveStateInfo[] states)
 		{
 			List<RecentGameInfo> entries = new();
-			foreach(SaveStateInfo state in EmuApi.GetSaveStateList()) {
+			foreach(SaveStateInfo state in states) {
 				(string label, string color) = state.Origin switch {
 					SaveStateOrigin.Auto => (ResourceHelper.GetMessage("AutoSave"), "#2E9E5B"),
 					SaveStateOrigin.RecentPlay => (ResourceHelper.GetMessage("RecentPlaySave"), "#D9822B"),
@@ -169,23 +199,155 @@ namespace Nexen.ViewModels
 
 		private void RefreshPicker()
 		{
-			if(Mode != GameScreenMode.SaveStatePicker) {
+			if(!Visible || Mode != GameScreenMode.SaveStatePicker || _trackedSaveDirectory == null) {
 				return;
 			}
 
-			List<RecentGameInfo> entries = GetTimestampedEntries();
-			if(entries.Count == 0) {
+			_saveCacheVersion++;
+			_saveEntries = GetTimestampedEntries(EmuApi.GetSaveStateList(_trackedSaveDirectory));
+			UpdateVisibleSaveEntries();
+		}
+
+		private void UpdateVisibleSaveEntries()
+		{
+			if(!Visible || Mode != GameScreenMode.SaveStatePicker) {
+				return;
+			}
+			if(_saveEntries.Count == 0) {
 				Close();
 				EmuApi.DisplayMessage("SaveStates", "NoSaveStates");
 			} else {
-				ApplySaveFilter(entries);
+				ApplySaveFilter(_saveEntries);
 			}
+		}
+
+		public void OnGameLoaded()
+		{
+			OnGameUnloaded();
+			if(!EmuApi.IsRunning()) {
+				return;
+			}
+			_trackedSaveDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(EmuApi.GetRomSaveStateDirectory()));
+			StartWatchingSaves();
+			RequestSaveCacheRefresh();
+		}
+
+		public void OnGameUnloaded()
+		{
+			StopWatchingSaves();
+			_trackedSaveDirectory = null;
+			_saveEntries = new();
+			_saveCacheVersion++;
+		}
+
+		private void RequestSaveCacheRefresh()
+		{
+			_saveCacheVersion++;
+			StartSaveCacheRefresh();
+		}
+
+		private void StartSaveCacheRefresh()
+		{
+			if(_saveCacheRefreshRunning || _trackedSaveDirectory == null) {
+				return;
+			}
+			string directory = _trackedSaveDirectory;
+			int version = _saveCacheVersion;
+			_saveCacheRefreshRunning = true;
+			Task.Run(() => EmuApi.GetSaveStateList(directory)).ContinueWith(task => Dispatcher.UIThread.Post(() => {
+				_saveCacheRefreshRunning = false;
+				if(task.IsFaulted) {
+					EmuApi.WriteLogEntry("[SaveStates] Cache refresh failed: " + task.Exception);
+				} else if(version == _saveCacheVersion && directory == _trackedSaveDirectory) {
+					_saveEntries = GetTimestampedEntries(task.Result);
+					UpdateVisibleSaveEntries();
+				}
+				if(version != _saveCacheVersion && _trackedSaveDirectory != null) {
+					StartSaveCacheRefresh();
+				}
+			}), TaskScheduler.Default);
+		}
+
+		private void StartWatchingSaves()
+		{
+			StopWatchingSaves();
+			if(_trackedSaveDirectory == null) {
+				return;
+			}
+			try {
+				string gameDirectory = _trackedSaveDirectory;
+				string parent = Path.GetDirectoryName(gameDirectory) ?? throw new IOException("Save-state directory has no parent.");
+				StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+				bool IsGameDirectory(string path) => path.Equals(gameDirectory, comparison);
+
+				FileSystemWatcher watcher = new(gameDirectory) {
+					IncludeSubdirectories = true,
+					NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size
+				};
+				_saveWatcher = watcher;
+				FileSystemWatcher parentWatcher = new(parent) { NotifyFilter = NotifyFilters.DirectoryName };
+				_saveParentWatcher = parentWatcher;
+				void QueueRefresh(bool restartWatcher = false)
+				{
+					Dispatcher.UIThread.Post(() => {
+						if(ReferenceEquals(_saveWatcher, watcher) && _trackedSaveDirectory != null) {
+							_saveWatcherNeedsRestart |= restartWatcher;
+							_saveRefreshTimer.Stop();
+							_saveRefreshTimer.Start();
+						}
+					});
+				}
+				void HandleError(Exception error)
+				{
+					Dispatcher.UIThread.Post(() => {
+						if(ReferenceEquals(_saveWatcher, watcher)) {
+							EmuApi.WriteLogEntry("[SaveStates] File watcher failed: " + error.Message);
+							StopWatchingSaves();
+							_saveWatcherRetryTimer.Start();
+							RequestSaveCacheRefresh();
+						}
+					});
+				}
+				watcher.Created += (_, _) => QueueRefresh();
+				watcher.Changed += (_, _) => QueueRefresh();
+				watcher.Deleted += (_, _) => QueueRefresh();
+				watcher.Renamed += (_, _) => QueueRefresh();
+				watcher.Error += (_, e) => HandleError(e.GetException());
+				parentWatcher.Created += (_, e) => { if(IsGameDirectory(e.FullPath)) QueueRefresh(true); };
+				parentWatcher.Deleted += (_, e) => { if(IsGameDirectory(e.FullPath)) QueueRefresh(true); };
+				parentWatcher.Renamed += (_, e) => { if(IsGameDirectory(e.FullPath) || IsGameDirectory(e.OldFullPath)) QueueRefresh(true); };
+				parentWatcher.Error += (_, e) => HandleError(e.GetException());
+				watcher.EnableRaisingEvents = true;
+				parentWatcher.EnableRaisingEvents = true;
+			} catch(IOException ex) {
+				WatchSavesFailed(ex);
+			} catch(UnauthorizedAccessException ex) {
+				WatchSavesFailed(ex);
+			}
+		}
+
+		private void WatchSavesFailed(Exception ex)
+		{
+			StopWatchingSaves();
+			EmuApi.WriteLogEntry("[SaveStates] Cannot watch save-state changes: " + ex.Message);
+			_saveWatcherRetryTimer.Start();
+		}
+
+		private void StopWatchingSaves()
+		{
+			_saveRefreshTimer.Stop();
+			_saveWatcherRetryTimer.Stop();
+			_saveWatcherNeedsRestart = false;
+			_saveWatcher?.Dispose();
+			_saveWatcher = null;
+			_saveParentWatcher?.Dispose();
+			_saveParentWatcher = null;
 		}
 
 		public void SetSaveFilter(SaveStateOrigin? filter)
 		{
 			_saveFilter = filter;
-			ApplySaveFilter(GetTimestampedEntries());
+			ApplySaveFilter(_saveEntries);
 		}
 
 		private void ApplySaveFilter(List<RecentGameInfo> entries)

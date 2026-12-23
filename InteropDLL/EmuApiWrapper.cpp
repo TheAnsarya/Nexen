@@ -303,22 +303,46 @@ extern "C" {
 	};
 
 	DllExport void __stdcall SaveTimestampedState(char* outFilepath, int32_t maxLength) { StringUtilities::CopyToBuffer(_emu->GetSaveStateManager()->SaveTimestampedState(), outFilepath, maxLength); }
+	DllExport void __stdcall GetRomSaveStateDirectory(char* outPath, int32_t maxLength) { StringUtilities::CopyToBuffer(_emu->GetSaveStateManager()->GetRomSaveStateDirectory(), outPath, maxLength); }
 	DllExport uint32_t __stdcall GetSaveStateCount() { return _emu->GetSaveStateManager()->GetSaveStateCount(); }
 	DllExport bool __stdcall DeleteSaveState(char* filepath) { return _emu->GetSaveStateManager()->DeleteSaveState(filepath); }
+	static void CopySaveStateInfo(InteropSaveStateInfo& output, const SaveStateInfo& state)
+	{
+		memset(&output, 0, sizeof(output));
+		StringUtilities::CopyToBuffer(state.filepath, output.filepath, sizeof(output.filepath));
+		StringUtilities::CopyToBuffer(state.romName, output.romName, sizeof(output.romName));
+		output.timestamp = (int64_t)state.timestamp;
+		output.fileSize = state.fileSize;
+		output.origin = (uint32_t)state.origin;
+	}
+
 	DllExport uint32_t __stdcall GetSaveStateList(InteropSaveStateInfo* outInfoArray, uint32_t maxCount)
 	{
 		vector<SaveStateInfo> states = _emu->GetSaveStateManager()->GetSaveStateList();
 		uint32_t count = std::min<uint32_t>((uint32_t)states.size(), maxCount);
 		for(uint32_t i = 0; i < count; i++) {
-			memset(&outInfoArray[i], 0, sizeof(InteropSaveStateInfo));
-			StringUtilities::CopyToBuffer(states[i].filepath, outInfoArray[i].filepath, sizeof(outInfoArray[i].filepath));
-			StringUtilities::CopyToBuffer(states[i].romName, outInfoArray[i].romName, sizeof(outInfoArray[i].romName));
-			outInfoArray[i].timestamp = (int64_t)states[i].timestamp;
-			outInfoArray[i].fileSize = states[i].fileSize;
-			outInfoArray[i].origin = (uint32_t)states[i].origin;
+			CopySaveStateInfo(outInfoArray[i], states[i]);
 		}
 		return count;
 	}
+	static InteropSaveStateInfo* CreateSaveStateListSnapshot(const vector<SaveStateInfo>& states, uint32_t* count)
+	{
+		*count = (uint32_t)states.size();
+		unique_ptr<InteropSaveStateInfo[]> result(new InteropSaveStateInfo[*count]);
+		for(uint32_t i = 0; i < *count; i++) {
+			CopySaveStateInfo(result[i], states[i]);
+		}
+		return result.release();
+	}
+	DllExport InteropSaveStateInfo* __stdcall GetSaveStateListSnapshot(uint32_t* count)
+	{
+		return CreateSaveStateListSnapshot(_emu->GetSaveStateManager()->GetSaveStateList(), count);
+	}
+	DllExport InteropSaveStateInfo* __stdcall GetSaveStateListSnapshotForDirectory(char* directory, uint32_t* count)
+	{
+		return CreateSaveStateListSnapshot(SaveStateManager::GetSaveStateListForDirectory(directory), count);
+	}
+	DllExport void __stdcall ReleaseSaveStateListSnapshot(InteropSaveStateInfo* snapshot) { delete[] snapshot; }
 	DllExport void __stdcall LoadRecentGame(char* filepath, bool resetGame) { _emu->GetSaveStateManager()->LoadRecentGame(filepath, resetGame); }
 	DllExport int32_t __stdcall GetSaveStatePreview(char* saveStatePath, uint8_t* pngData, uint32_t maxSize) { return _emu->GetSaveStateManager()->GetSaveStatePreview(saveStatePath, pngData, maxSize); }
 

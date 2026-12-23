@@ -297,6 +297,7 @@ namespace Nexen.Windows
 					RomInfo romInfo = EmuApi.GetRomInfo();
 					
 					Dispatcher.UIThread.Post(() => {
+						_model.RecentGames.OnGameLoaded();
 						bool wasAudioFile = _model.AudioPlayer != null;
 						bool updateConfig = _model.RomInfo.Format != romInfo.Format;
 						_model.RomInfo = romInfo;
@@ -346,6 +347,10 @@ namespace Nexen.Windows
 					});
 
 					LoadRomHelper.ResetReloadCounter();
+					break;
+
+				case ConsoleNotificationType.BeforeGameUnload:
+					Dispatcher.UIThread.Post(() => _model.RecentGames.OnGameUnloaded());
 					break;
 
 				case ConsoleNotificationType.GameLoadFailed:

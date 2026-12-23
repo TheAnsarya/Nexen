@@ -565,9 +565,8 @@ DeleteSaveState(info.filepath);
 }
 }
 }
-void SaveStateManager::AddStatesFromFolder(vector<SaveStateInfo>& result, const string& directory, SaveStateOrigin origin)
+void SaveStateManager::AddStatesFromFolder(vector<SaveStateInfo>& result, const string& directory, const string& romName, SaveStateOrigin origin)
 {
-	string romName = FolderUtilities::GetFilename(_emu->GetRomInfo().RomFile.GetFileName(), false);
 	for(string& file : FolderUtilities::GetFilesInFolder(directory, { ".nexen-save", ".mss" }, false)) {
 		SaveStateInfo info;
 		info.filepath = file;
@@ -575,22 +574,28 @@ void SaveStateManager::AddStatesFromFolder(vector<SaveStateInfo>& result, const 
 		info.timestamp = ParseTimestampFromFilename(file);
 		info.origin = origin == SaveStateOrigin::Manual ? GetOrigin(file) : origin;
 
-		ifstream stream(file, ios::binary | ios::ate);
-		info.fileSize = stream ? (uint32_t)stream.tellg() : 0;
+		std::error_code sizeError, timeError;
+		info.fileSize = (uint32_t)std::filesystem::file_size(std::filesystem::u8path(file), sizeError);
+		if(sizeError) {
+			info.fileSize = 0;
+		}
+		info.lastWriteTime = std::filesystem::last_write_time(std::filesystem::u8path(file), timeError);
+		info.hasLastWriteTime = !timeError;
 
 		result.push_back(info);
 	}
 }
 
 //Auto/recent saves used to be stored next to the manual saves, move them to their own folders
-void SaveStateManager::MoveLegacyOriginFiles()
+void SaveStateManager::MoveLegacyOriginFiles(const string& folder)
 {
-	string folder = GetRomSaveStateDirectory();
 	for(const string& file : FolderUtilities::GetFilesInFolder(folder, { ".nexen-save", ".mss" }, false)) {
 		SaveStateOrigin origin = GetOrigin(file);
 		if(origin == SaveStateOrigin::Auto || origin == SaveStateOrigin::RecentPlay) {
 			std::error_code ec;
-			string target = FolderUtilities::CombinePath(GetOriginDirectory(origin, true), FolderUtilities::GetFilename(file, true));
+			string destination = FolderUtilities::CombinePath(folder, origin == SaveStateOrigin::Auto ? "Auto" : "RecentPlay");
+			FolderUtilities::CreateFolder(destination);
+			string target = FolderUtilities::CombinePath(destination, FolderUtilities::GetFilename(file, true));
 			std::filesystem::rename(std::filesystem::u8path(file), std::filesystem::u8path(target), ec);
 		}
 	}
@@ -599,14 +604,11 @@ void SaveStateManager::MoveLegacyOriginFiles()
 static void SortNewestFirst(vector<SaveStateInfo>& result)
 {
 	std::sort(result.begin(), result.end(), [](const SaveStateInfo& a, const SaveStateInfo& b) {
-		std::error_code ecA, ecB;
-		auto timeA = std::filesystem::last_write_time(std::filesystem::u8path(a.filepath), ecA);
-		auto timeB = std::filesystem::last_write_time(std::filesystem::u8path(b.filepath), ecB);
-		if((bool)ecA != (bool)ecB) {
-			return !ecA;
+		if(a.hasLastWriteTime != b.hasLastWriteTime) {
+			return a.hasLastWriteTime;
 		}
-		if(!ecA && timeA != timeB) {
-			return timeA > timeB;
+		if(a.hasLastWriteTime && a.lastWriteTime != b.lastWriteTime) {
+			return a.lastWriteTime > b.lastWriteTime;
 		}
 		if(a.timestamp != b.timestamp) {
 			return a.timestamp > b.timestamp;
@@ -619,20 +621,29 @@ static void SortNewestFirst(vector<SaveStateInfo>& result)
 vector<SaveStateInfo> SaveStateManager::GetOriginStateList(SaveStateOrigin origin)
 {
 	vector<SaveStateInfo> result;
-	AddStatesFromFolder(result, GetOriginDirectory(origin, false), origin);
+	string romName = FolderUtilities::GetFilename(_emu->GetRomInfo().RomFile.GetFileName(), false);
+	AddStatesFromFolder(result, GetOriginDirectory(origin, false), romName, origin);
 	SortNewestFirst(result);
 	return result;
 }
 
 vector<SaveStateInfo> SaveStateManager::GetSaveStateList()
 {
+	return GetSaveStateListForDirectory(GetRomSaveStateDirectory());
+}
+
+vector<SaveStateInfo> SaveStateManager::GetSaveStateListForDirectory(const string& directory)
+{
 	vector<SaveStateInfo> result;
-	MoveLegacyOriginFiles();
+	MoveLegacyOriginFiles(directory);
+	string romName = FolderUtilities::GetFilename(directory, true);
 
 	//Saves in the root folder are numbered/legacy manual saves
-	AddStatesFromFolder(result, GetRomSaveStateDirectory(), SaveStateOrigin::Manual);
-	for(SaveStateOrigin origin : { SaveStateOrigin::Manual, SaveStateOrigin::Auto, SaveStateOrigin::RecentPlay, SaveStateOrigin::Slot1, SaveStateOrigin::Slot2 }) {
-		AddStatesFromFolder(result, GetOriginDirectory(origin, false), origin);
+	AddStatesFromFolder(result, directory, romName, SaveStateOrigin::Manual);
+	for(const auto& item : { std::pair<SaveStateOrigin, const char*>{ SaveStateOrigin::Manual, "Manual" },
+		{ SaveStateOrigin::Auto, "Auto" }, { SaveStateOrigin::RecentPlay, "RecentPlay" },
+		{ SaveStateOrigin::Slot1, "Slot1" }, { SaveStateOrigin::Slot2, "Slot2" } }) {
+		AddStatesFromFolder(result, FolderUtilities::CombinePath(directory, item.second), romName, item.first);
 	}
 
 	SortNewestFirst(result);

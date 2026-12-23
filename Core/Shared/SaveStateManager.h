@@ -1,6 +1,7 @@
 #pragma once
 #include "pch.h"
 #include <ctime>
+#include <filesystem>
 
 class Emulator;
 struct RenderedFrame;
@@ -22,6 +23,8 @@ struct SaveStateInfo
 	time_t timestamp; //Local time of the save, parsed from the filename
 	uint32_t fileSize;
 	SaveStateOrigin origin = SaveStateOrigin::Manual;
+	std::filesystem::file_time_type lastWriteTime;
+	bool hasLastWriteTime = false;
 };
 
 class SaveStateManager
@@ -37,12 +40,11 @@ private:
 	Emulator* _emu;
 
 	string GetStateFilepath(int stateIndex);
-	string GetRomSaveStateDirectory();
 	string GetTimestampedFilepath(const char* prefix = "", const string& folder = "");
 	string GetQuickSlotDirectory(int stateIndex);
 	string GetOriginDirectory(SaveStateOrigin origin, bool create);
-	void AddStatesFromFolder(vector<SaveStateInfo>& result, const string& directory, SaveStateOrigin origin);
-	void MoveLegacyOriginFiles();
+	static void AddStatesFromFolder(vector<SaveStateInfo>& result, const string& directory, const string& romName, SaveStateOrigin origin);
+	static void MoveLegacyOriginFiles(const string& directory);
 	vector<SaveStateInfo> GetOriginStateList(SaveStateOrigin origin);
 	void PruneOrigin(SaveStateOrigin origin);
 	static time_t ParseTimestampFromFilename(const string& filename);
@@ -58,6 +60,7 @@ public:
 	static constexpr uint32_t AutoSaveStateIndex = 11;
 
 	SaveStateManager(Emulator* emu);
+	string GetRomSaveStateDirectory();
 
 	void SaveState();
 	bool LoadState();
@@ -86,6 +89,7 @@ public:
 	static const char* GetOriginPrefix(SaveStateOrigin origin);
 	static SaveStateOrigin GetOrigin(const string& filepath);
 	vector<SaveStateInfo> GetSaveStateList();
+	static vector<SaveStateInfo> GetSaveStateListForDirectory(const string& directory);
 	bool DeleteSaveState(const string& filepath);
 	uint32_t GetSaveStateCount();
 };

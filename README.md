@@ -32,6 +32,10 @@ New save states use the `.nexen-save` extension; legacy `.mss` states remain
 loadable. Saves in the same second use `_02`, `_03`, and so on.
 On Windows, run `python scripts\test_quickslots.py` after building the Release
 native library to check rotation and legacy-slot compatibility.
+The load-state picker reads save metadata when opened and loads previews only
+for the current page. The current game's list is kept up to date in the
+background, including while the picker is closed. Opening the picker also
+refreshes the list, and filter changes reuse it.
 
 Debugger labels can be exported as `.nexen-labels` files, including optional
 label colors. Enable label highlighting in Memory Viewer to see their colors

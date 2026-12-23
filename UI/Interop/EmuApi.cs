@@ -127,22 +127,28 @@ namespace Nexen.Interop
 		[DllImport(DllPath, EntryPoint = "SaveTimestampedState")] private static extern void SaveTimestampedStateWrapper(IntPtr outFilepath, Int32 maxLength);
 		public static string SaveTimestampedState() { return Utf8Utilities.CallStringApi(SaveTimestampedStateWrapper, 2048); }
 
-		[DllImport(DllPath, EntryPoint = "GetSaveStateList")] private static extern UInt32 GetSaveStateListWrapper([Out] InteropSaveStateInfo[] outInfoArray, UInt32 maxCount);
-		public static SaveStateInfo[] GetSaveStateList()
+		[DllImport(DllPath, EntryPoint = "GetRomSaveStateDirectory")] private static extern void GetRomSaveStateDirectoryWrapper(IntPtr outPath, Int32 maxLength);
+		public static string GetRomSaveStateDirectory() { return Utf8Utilities.CallStringApi(GetRomSaveStateDirectoryWrapper, 32768); }
+
+		[DllImport(DllPath)] private static extern IntPtr GetSaveStateListSnapshot(out UInt32 count);
+		[DllImport(DllPath)] private static extern IntPtr GetSaveStateListSnapshotForDirectory([MarshalAs(UnmanagedType.LPUTF8Str)] string directory, out UInt32 count);
+		[DllImport(DllPath)] private static extern void ReleaseSaveStateListSnapshot(IntPtr snapshot);
+		public static SaveStateInfo[] GetSaveStateList(string? directory = null)
 		{
-			int maxCount = checked((int)GetSaveStateCount());
-			if(maxCount == 0) {
-				return Array.Empty<SaveStateInfo>();
+			UInt32 count;
+			IntPtr snapshot = directory == null ? GetSaveStateListSnapshot(out count) : GetSaveStateListSnapshotForDirectory(directory, out count);
+			try {
+				int length = checked((int)count);
+				int itemSize = Marshal.SizeOf<InteropSaveStateInfo>();
+				SaveStateInfo[] result = new SaveStateInfo[length];
+				for(int i = 0; i < length; i++) {
+					IntPtr item = IntPtr.Add(snapshot, checked(i * itemSize));
+					result[i] = new SaveStateInfo(Marshal.PtrToStructure<InteropSaveStateInfo>(item));
+				}
+				return result;
+			} finally {
+				ReleaseSaveStateListSnapshot(snapshot);
 			}
-
-			InteropSaveStateInfo[] interopArray = new InteropSaveStateInfo[maxCount];
-			UInt32 count = GetSaveStateListWrapper(interopArray, (UInt32)maxCount);
-
-			SaveStateInfo[] result = new SaveStateInfo[count];
-			for(int i = 0; i < count; i++) {
-				result[i] = new SaveStateInfo(interopArray[i]);
-			}
-			return result;
 		}
 
 		[DllImport(DllPath)] public static extern UInt32 GetSaveStateCount();
