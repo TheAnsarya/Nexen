@@ -94,8 +94,11 @@ namespace Nexen.ViewModels
 					EmuApi.DisplayMessage("SaveStates", "NoSaveStates");
 					return;
 				}
-				_saveCacheVersion++;
-				_saveEntries = GetTimestampedEntries(EmuApi.GetSaveStateList(_trackedSaveDirectory));
+				if(!RefreshSaveCacheNow()) {
+					Visible = false;
+					ResumeIfNeeded();
+					return;
+				}
 				ShowEntries(_saveEntries);
 				if(_saveEntries.Count == 0) {
 					EmuApi.DisplayMessage("SaveStates", "NoSaveStates");
@@ -203,9 +206,23 @@ namespace Nexen.ViewModels
 				return;
 			}
 
-			_saveCacheVersion++;
-			_saveEntries = GetTimestampedEntries(EmuApi.GetSaveStateList(_trackedSaveDirectory));
-			UpdateVisibleSaveEntries();
+			if(RefreshSaveCacheNow()) {
+				UpdateVisibleSaveEntries();
+			}
+		}
+
+		private bool RefreshSaveCacheNow()
+		{
+			try {
+				_saveCacheVersion++;
+				_saveEntries = GetTimestampedEntries(EmuApi.GetSaveStateList(_trackedSaveDirectory));
+				return true;
+			} catch(IOException ex) {
+				EmuApi.WriteLogEntry("[SaveStates] Cache refresh failed: " + ex.Message);
+				EmuApi.DisplayMessage("SaveStates", "SaveStateListError");
+				_saveWatcherRetryTimer.Start();
+				return false;
+			}
 		}
 
 		private void UpdateVisibleSaveEntries()
@@ -258,6 +275,9 @@ namespace Nexen.ViewModels
 				_saveCacheRefreshRunning = false;
 				if(task.IsFaulted) {
 					EmuApi.WriteLogEntry("[SaveStates] Cache refresh failed: " + task.Exception);
+					if(_trackedSaveDirectory != null) {
+						_saveWatcherRetryTimer.Start();
+					}
 				} else if(version == _saveCacheVersion && directory == _trackedSaveDirectory) {
 					_saveEntries = GetTimestampedEntries(task.Result);
 					UpdateVisibleSaveEntries();

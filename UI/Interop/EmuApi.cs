@@ -137,6 +137,9 @@ namespace Nexen.Interop
 		{
 			UInt32 count;
 			IntPtr snapshot = directory == null ? GetSaveStateListSnapshot(out count) : GetSaveStateListSnapshotForDirectory(directory, out count);
+			if(snapshot == IntPtr.Zero) {
+				throw new IOException("Could not read the save-state directory: " + directory);
+			}
 			try {
 				int length = checked((int)count);
 				int itemSize = Marshal.SizeOf<InteropSaveStateInfo>();

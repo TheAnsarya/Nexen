@@ -340,7 +340,12 @@ extern "C" {
 	}
 	DllExport InteropSaveStateInfo* __stdcall GetSaveStateListSnapshotForDirectory(char* directory, uint32_t* count)
 	{
-		return CreateSaveStateListSnapshot(SaveStateManager::GetSaveStateListForDirectory(directory), count);
+		try {
+			return CreateSaveStateListSnapshot(SaveStateManager::GetSaveStateListForDirectory(directory), count);
+		} catch(const std::filesystem::filesystem_error&) {
+			*count = 0;
+			return nullptr;
+		}
 	}
 	DllExport void __stdcall ReleaseSaveStateListSnapshot(InteropSaveStateInfo* snapshot) { delete[] snapshot; }
 	DllExport void __stdcall LoadRecentGame(char* filepath, bool resetGame) { _emu->GetSaveStateManager()->LoadRecentGame(filepath, resetGame); }

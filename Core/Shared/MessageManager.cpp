@@ -56,6 +56,7 @@ std::unordered_map<string, string> MessageManager::_enResources = {
 	{ "NetplayVersionMismatch", u8"Netplay client is not running the same version of Nexen and has been disconnected." },
 	{ "NetplayNotAllowed", u8"This action is not allowed while connected to a server." },
 	{ "NoSaveStates", u8"No save states found for this game." },
+	{ "SaveStateListError", u8"Could not read the save-state folder. Check the log for details." },
 	{ "NoRecentGames", u8"No recent games." },
 	{ "OverclockEnabled", u8"Overclocking enabled." },
 	{ "OverclockDisabled", u8"Overclocking disabled." },

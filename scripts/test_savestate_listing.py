@@ -77,9 +77,13 @@ with tempfile.TemporaryDirectory(prefix="nexen-state-list-") as temp:
     assert pathlib.Path(os.fsdecode(changed[0].path)) == modified
     assert changed[0].size == 7
     by_directory = snapshot(folder)
-    assert [(s.path, s.rom, s.timestamp, s.size, s.origin) for s in by_directory] == [
-        (s.path, s.rom, s.timestamp, s.size, s.origin) for s in changed
-    ]
+    for a, b in zip(by_directory, changed):
+        assert (pathlib.Path(os.fsdecode(a.path)), a.rom, a.timestamp, a.size, a.origin) == (
+            pathlib.Path(os.fsdecode(b.path)), b.rom, b.timestamp, b.size, b.origin
+        ), (
+            a.path, b.path, a.rom, b.rom, a.timestamp, b.timestamp, a.size, b.size, a.origin, b.origin
+        )
+    assert len(by_directory) == len(changed)
     dll.ReleaseDebugger()
     dll.Release()
     print("Picker snapshot (1501 saves), milliseconds:", ", ".join(f"{t:.1f}" for t in times))
