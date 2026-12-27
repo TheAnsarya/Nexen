@@ -72,6 +72,17 @@ try {
 		var model = new RecentGamesViewModel();
 		model.Visible = false;
 		model.OnGameLoaded();
+		string emulatorSave = EmuApi.SaveTimestampedState();
+		Require(File.Exists(emulatorSave), "Emulator created a save");
+		WaitFor(() => {
+			model.SetSaveFilter(null);
+			return model.GameEntries.Any(e => Path.GetFullPath(e.FileName) == Path.GetFullPath(emulatorSave));
+		}, "Emulator save is cached while the picker is closed");
+		File.Delete(emulatorSave);
+		WaitFor(() => {
+			model.SetSaveFilter(null);
+			return model.GameEntries.All(e => Path.GetFullPath(e.FileName) != Path.GetFullPath(emulatorSave)) && model.GameEntries.Count == 4;
+		}, "Deleted emulator save leaves the closed picker cache");
 		string beforeOpen = CreateState("Manual", "2026-01-01_00-00-08");
 		WaitFor(() => {
 			model.SetSaveFilter(null);
