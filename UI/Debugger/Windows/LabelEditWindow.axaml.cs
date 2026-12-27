@@ -83,8 +83,12 @@ namespace Nexen.Debugger.Windows
 
 		private void PaletteColor_OnClick(object sender, RoutedEventArgs e)
 		{
-			if(sender is Button { Tag: string value }) {
-				_model.Label.HighlightColor = Avalonia.Media.Color.Parse(value).ToUInt32();
+			if(sender is Button button) {
+				_model.Label.HighlightColor = button.Tag switch {
+					UInt32 color => color,
+					string color => Avalonia.Media.Color.Parse(color).ToUInt32(),
+					_ => throw new InvalidOperationException("Label color swatch has no color.")
+				};
 				_model.Label.UseCustomColor = true;
 			}
 		}

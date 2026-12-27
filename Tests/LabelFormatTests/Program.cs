@@ -2,9 +2,12 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
+using Avalonia;
 using Avalonia.Media;
 using Nexen.Config;
 using Nexen.Debugger;
@@ -90,6 +93,7 @@ static void WriteFixture(string path, bool compressed, bool legacy)
 
 string root = Path.Combine(Path.GetTempPath(), "nexen-label-test-" + Guid.NewGuid());
 Directory.CreateDirectory(root);
+typeof(ConfigManager).GetField("_homeFolder", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, root);
 try {
 	var labels = new[] {
 		new CodeLabel { Address = 0x12, Length = 3, MemoryType = MemoryType.NesInternalRam, Label = "First", Comment = "one\né", Flags = CodeLabelFlags.AutoJumpLabel, Color = 0xFF0070C0 },
@@ -162,8 +166,50 @@ try {
 		DebugApi.InitializeDebugger();
 		var first = new CodeLabel { Address = 0, Length = 3, MemoryType = MemoryType.NesInternalRam, Label = "First", Color = 0xFFFF0000 };
 		var second = new CodeLabel { Address = 3, Length = 2, MemoryType = MemoryType.NesInternalRam, Label = "Second", Color = first.Color };
+		var third = new CodeLabel { Address = 5, Length = 1, MemoryType = MemoryType.NesInternalRam, Label = "Third", Color = 0xFF123456 };
+		var uncolored = new CodeLabel { Address = 6, Length = 1, MemoryType = MemoryType.NesInternalRam, Label = "Uncolored" };
+		var darkRow = new LabelViewModel(third, CpuType.Nes);
+		var lightRow = new LabelViewModel(new CodeLabel { MemoryType = MemoryType.NesMemory, Color = 0xFFFFFF00 }, CpuType.Nes);
+		var plainRow = new LabelViewModel(uncolored, CpuType.Nes);
+		Require(((ISolidColorBrush)darkRow.RowBackground).Color == Color.FromUInt32(third.Color!.Value) &&
+			((ISolidColorBrush)darkRow.RowBrush).Color == Colors.White, "Dark label background has readable text");
+		Require(((ISolidColorBrush)lightRow.RowBackground).Color == Colors.Yellow &&
+			((ISolidColorBrush)lightRow.RowBrush).Color == Colors.Black, "Light label background has readable text");
+		Require(plainRow.RowBackground == AvaloniaProperty.UnsetValue, "Uncolored labels use the normal background");
 		LabelManager.SetLabel(first, false);
 		LabelManager.SetLabel(second, false);
+		LabelManager.SetLabel(third, false);
+		LabelManager.SetLabel(uncolored, false);
+		ConfigManager.Config.Debug.HexEditor.RecentLabelColors = Enumerable.Range(0, 20).Select(i => 0xFF000000u + (uint)i).ToList();
+		using(var editor = new LabelEditViewModel(CpuType.Nes, first.Clone(), first)) {
+			Require(editor.UsedColors.Select(swatch => swatch.Color).SequenceEqual(new[] { third.Color!.Value, first.Color!.Value }),
+				"Label colors include each custom color once and exclude uncolored labels");
+			Require(editor.RecentColors.Count == 16, "Recent swatches are bounded");
+			editor.Label.HighlightColor = 0xFF000005;
+			editor.Label.UseCustomColor = true;
+			Require(editor.RecentColors[0].Color == 0xFF000005 &&
+				ConfigManager.Config.Debug.HexEditor.RecentLabelColors[0] == 0xFF000000,
+				"Color choices update the open editor without saving before confirmation");
+			editor.Commit();
+		}
+		var recents = ConfigManager.Config.Debug.HexEditor.RecentLabelColors;
+		Require(recents.Count == 16 && recents[0] == 0xFF000005 && recents.Distinct().Count() == 16 &&
+			recents[1] == 0xFF000000 && recents[15] == 0xFF00000F, "Committed color is moved to the front of recent colors");
+		using(var settings = JsonDocument.Parse(File.ReadAllText(ConfigManager.ConfigFile))) {
+			var saved = settings.RootElement.GetProperty("Debug").GetProperty("HexEditor").GetProperty("RecentLabelColors");
+			Require(saved.GetArrayLength() == 16 && saved[0].GetUInt32() == 0xFF000005, "Recent colors persist in settings");
+		}
+		using(var editor = new LabelEditViewModel(CpuType.Nes, first.Clone(), first)) {
+			Require(editor.RecentColors[0].Color == 0xFF000005, "Reopened editor shows the most recent color");
+			editor.Label.HighlightColor = 0xFFFFFFFF;
+		}
+		Require(recents[0] == 0xFF000005, "Canceling an edit does not add a recent color");
+		using(var editor = new LabelEditViewModel(CpuType.Nes, first.Clone(), first)) {
+			editor.Label.HighlightColor = 0xFFFFFFFF;
+			editor.Label.UseCustomColor = false;
+			editor.Commit();
+		}
+		Require(recents[0] == 0xFF000005, "Saving without a custom color does not add a recent color");
 		try {
 			NexenLabelFile.Import(Path.Combine(root, "legacy.nexen-labels"), false, LabelManager.ResetLabels);
 			throw new Exception("Ambiguous v1 import was accepted");
@@ -193,7 +239,7 @@ try {
 		NexenLabelFile.Import(mlbPath, false, LabelManager.ResetLabels);
 		CodeLabel? imported = LabelManager.GetLabel(0x10, MemoryType.NesInternalRam);
 		Require(imported?.Label == "LegacyLabel" && imported.Length == 2 && imported.Comment == "old comment", "Legacy .mlb import");
-		Console.WriteLine("PASS: label format, compressed v2, safe rejection, legacy import, workspace color, and memory-label boundaries");
+		Console.WriteLine("PASS: label colors and history, label format, legacy import, and memory-label boundaries");
 	} finally {
 		DebugApi.ReleaseDebugger();
 		EmuApi.Release();

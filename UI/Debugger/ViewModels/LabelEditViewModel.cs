@@ -16,6 +16,18 @@ namespace Nexen.Debugger.ViewModels
 {
 	public class LabelEditViewModel : DisposableViewModel
 	{
+		private const int MaxRecentColors = 16;
+		private static readonly UInt32[][] ThemePalette = {
+			new UInt32[] { 0xFF808080, 0xFF193179, 0xFF1465D0, 0xFF007E75, 0xFFEA7B00, 0xFFE5BE00, 0xFF79513F, 0xFF16843A, 0xFF009DC4, 0xFF7739AF, 0xFFE62E28 },
+			new UInt32[] { 0xFFFFFFFF, 0xFFAABBEE, 0xFFA2C6F6, 0xFFA0DED4, 0xFFFFCF99, 0xFFF8E58A, 0xFFD2B2A3, 0xFFB0E0A7, 0xFFA1DBF2, 0xFFCDB2E6, 0xFFF4A6A4 },
+			new UInt32[] { 0xFFBDBDBD, 0xFF7893E3, 0xFF6AA4F1, 0xFF36BEAE, 0xFFFFA847, 0xFFB89800, 0xFFAE7D68, 0xFF69CF73, 0xFF20C8F0, 0xFFB084D7, 0xFFEE716D },
+			new UInt32[] { 0xFF969696, 0xFF4D71DA, 0xFF3282EB, 0xFF00988D, 0xFFB95F00, 0xFF8F7600, 0xFF94604A, 0xFF26A441, 0xFF007B99, 0xFF975DCA, 0xFFAE1914 },
+			new UInt32[] { 0xFF626262, 0xFF284FC2, 0xFF104988, 0xFF005C55, 0xFF703B00, 0xFF665500, 0xFF533025, 0xFF11622C, 0xFF005A70, 0xFF442164, 0xFF6E100D },
+			new UInt32[] { 0xFF000000, 0xFF0A1533, 0xFF09294C, 0xFF003D39, 0xFF3D2000, 0xFF3D3300, 0xFF2E1814, 0xFF093417, 0xFF00313D, 0xFF1F0F2E, 0xFF370806 }
+		};
+		private static readonly IReadOnlyList<LabelColorSwatch> ThemeColors = ThemePalette[0].Select(color => new LabelColorSwatch(color)).ToArray();
+		private static readonly IReadOnlyList<LabelColorSwatch> ThemeShades = ThemePalette.Skip(1).SelectMany(row => row).Select(color => new LabelColorSwatch(color)).ToArray();
+
 		[Reactive] public ReactiveCodeLabel Label { get; set; }
 
 		[ObservableAsProperty] public bool OkEnabled { get; }
@@ -26,6 +38,10 @@ namespace Nexen.Debugger.ViewModels
 		
 		public Enum[] AvailableMemoryTypes { get; private set; } = Array.Empty<Enum>();
 		public CpuType CpuType { get; }
+		public IReadOnlyList<LabelColorSwatch> ThemeBaseColors => ThemeColors;
+		public IReadOnlyList<LabelColorSwatch> ThemeShadeColors => ThemeShades;
+		public ObservableCollection<LabelColorSwatch> RecentColors { get; } = new();
+		public IReadOnlyList<LabelColorSwatch> UsedColors { get; private set; } = Array.Empty<LabelColorSwatch>();
 
 		private CodeLabel? _originalLabel;
 
@@ -42,6 +58,15 @@ namespace Nexen.Debugger.ViewModels
 			if(Design.IsDesignMode) {
 				return;
 			}
+
+			foreach(UInt32 color in ConfigManager.Config.Debug.HexEditor.RecentLabelColors.Distinct().Take(MaxRecentColors)) {
+				RecentColors.Add(new LabelColorSwatch(color));
+			}
+			UsedColors = LabelManager.GetAllLabels()
+				.Where(item => item.Color.HasValue).Select(item => item.Color!.Value)
+				.Distinct().OrderBy(color => color).Select(color => new LabelColorSwatch(color)).ToArray();
+
+			AddDisposable(this.WhenAnyValue(x => x.Label.HighlightColor).Skip(1).Subscribe(RememberColor));
 
 			CpuType = cpuType;
 			AvailableMemoryTypes = Enum.GetValues<MemoryType>().Where(t => cpuType.CanAccessMemoryType(t) && t.SupportsLabels() && DebugApi.GetMemorySize(t) > 0).Cast<Enum>().ToArray();
@@ -113,6 +138,24 @@ namespace Nexen.Debugger.ViewModels
 		public void Commit()
 		{
 			Label.Commit();
+			if(Label.UseCustomColor) {
+				HexEditorConfig config = ConfigManager.Config.Debug.HexEditor;
+				RememberColor(Label.HighlightColor);
+				config.RecentLabelColors = RecentColors.Select(swatch => swatch.Color).ToList();
+				ConfigManager.Config.Save();
+			}
+		}
+
+		private void RememberColor(UInt32 color)
+		{
+			LabelColorSwatch? existing = RecentColors.FirstOrDefault(swatch => swatch.Color == color);
+			if(existing != null) {
+				RecentColors.Remove(existing);
+			}
+			RecentColors.Insert(0, new LabelColorSwatch(color));
+			while(RecentColors.Count > MaxRecentColors) {
+				RecentColors.RemoveAt(RecentColors.Count - 1);
+			}
 		}
 
 		public class ReactiveCodeLabel : ReactiveObject
@@ -152,6 +195,17 @@ namespace Nexen.Debugger.ViewModels
 			[Reactive] public UInt32 Length { get; set; } = 1;
 			[Reactive] public bool UseCustomColor { get; set; }
 			[Reactive] public UInt32 HighlightColor { get; set; }
+		}
+	}
+
+	public sealed class LabelColorSwatch
+	{
+		public UInt32 Color { get; }
+		public string Description => $"#{Color:X8}";
+
+		public LabelColorSwatch(UInt32 color)
+		{
+			Color = color;
 		}
 	}
 }

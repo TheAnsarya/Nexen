@@ -191,7 +191,10 @@ namespace Nexen.Debugger.ViewModels
 		public string LabelComment { get; private set; }
 		public int RelAddress { get; private set; }
 		public string RelAddressDisplay => RelAddress >= 0 ? ("$" + RelAddress.ToString(_format)) : (_isUnmappedType ? "" : "<unavailable>");
-		public object RowBrush => RelAddress >= 0 || _isUnmappedType ? AvaloniaProperty.UnsetValue : Brushes.Gray;
+		public object RowBackground { get; }
+		private object ColorTextBrush { get; }
+		public object RowBrush => ColorTextBrush != AvaloniaProperty.UnsetValue ? ColorTextBrush :
+			RelAddress >= 0 || _isUnmappedType ? AvaloniaProperty.UnsetValue : Brushes.Gray;
 		public FontStyle RowStyle => RelAddress >= 0 || _isUnmappedType ? FontStyle.Normal : FontStyle.Italic;
 
 		public event PropertyChangedEventHandler? PropertyChanged;
@@ -212,6 +215,16 @@ namespace Nexen.Debugger.ViewModels
 			Label = label;
 			LabelText = label.Label;
 			LabelComment = label.Comment;
+			if(label.Color is UInt32 color) {
+				Color background = Color.FromUInt32(color);
+				RowBackground = new SolidColorBrush(background);
+				ColorTextBrush = background.A == byte.MaxValue
+					? new SolidColorBrush(ColorHelper.GetContrastTextColor(background))
+					: AvaloniaProperty.UnsetValue;
+			} else {
+				RowBackground = AvaloniaProperty.UnsetValue;
+				ColorTextBrush = AvaloniaProperty.UnsetValue;
+			}
 			CpuType = cpuType;
 			RelAddress = Label.GetRelativeAddress(CpuType).Address;
 			_format = "X" + cpuType.GetAddressSize();

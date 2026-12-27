@@ -13,14 +13,23 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:dvm="using:Nexen.Debugger.ViewModels"
 	xmlns:dc="using:Nexen.Debugger.Controls"
+	xmlns:u="using:Nexen.Utilities"
 	mc:Ignorable="d" d:DesignWidth="350" d:DesignHeight="250"
 	x:Class="Nexen.Debugger.Windows.LabelEditWindow"
 	x:DataType="vm:LabelEditViewModel"
 	Icon="/Assets/EditLabel.png"
-	Width="390" Height="310"
-	MinWidth="390" MinHeight="310"
+	Width="680" Height="510"
+	MinWidth="620" MinHeight="490"
 	Title="{l:Translate wndTitle}"
 >
+	<Window.Resources>
+		<u:ArgbColorToBrushConverter x:Key="ColorToBrushConverter" />
+		<DataTemplate x:Key="LabelColorSwatchTemplate" x:DataType="vm:LabelColorSwatch">
+			<Button Classes="labelColor" Background="{Binding Color, Converter={StaticResource ColorToBrushConverter}}"
+				Tag="{Binding Color}" ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Description}"
+				Click="PaletteColor_OnClick" />
+		</DataTemplate>
+	</Window.Resources>
 	<Window.Styles>
 		<Style Selector="Button.labelColor">
 			<Setter Property="Width" Value="19" />
@@ -43,11 +52,11 @@
 			<c:ButtonWithIcon Icon="Assets/Close.png" Text="{l:Translate btnDelete}" Click="Delete_OnClick" IsVisible="{Binding AllowDelete}" />
 		</DockPanel>
 
-		<Grid
-			DockPanel.Dock="Right"
+		<Grid ColumnDefinitions="*,210" Margin="5 0 5 0">
+		<Grid Grid.Column="0"
 			ColumnDefinitions="Auto,*"
 			RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto"
-			Margin="5 0 5 0"
+			Margin="0 0 5 0"
 		>
 			<TextBlock Grid.Column="0" Grid.Row="0" Text="{l:Translate lblMemoryType}" />
 			<c:EnumComboBox 
@@ -99,6 +108,18 @@
 					<CheckBox Content="{l:Translate chkCustomLabelColor}" IsChecked="{Binding Label.UseCustomColor}" />
 					<dc:ColorPickerField Color="{Binding Label.HighlightColor}" IsEnabled="{Binding Label.UseCustomColor}" />
 				</StackPanel>
+				<TextBlock Margin="0 4 0 0" Text="{l:Translate lblThemeColors}" />
+				<ItemsControl Width="231" HorizontalAlignment="Left" ItemsSource="{Binding ThemeBaseColors}" ItemTemplate="{StaticResource LabelColorSwatchTemplate}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate><UniformGrid Columns="11" /></ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+				</ItemsControl>
+				<ItemsControl Width="231" HorizontalAlignment="Left" Margin="0 4 0 0" ItemsSource="{Binding ThemeShadeColors}" ItemTemplate="{StaticResource LabelColorSwatchTemplate}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate><UniformGrid Columns="11" /></ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+				</ItemsControl>
+				<TextBlock Margin="0 6 0 0" Text="{l:Translate lblStandardColors}" />
 				<WrapPanel>
 					<Button Classes="labelColor" Background="#C00000" Tag="#FFC00000" ToolTip.Tip="{l:Translate clrDarkRed}" AutomationProperties.Name="{l:Translate clrDarkRed}" Click="PaletteColor_OnClick" />
 					<Button Classes="labelColor" Background="#FF0000" Tag="#FFFF0000" ToolTip.Tip="{l:Translate clrRed}" AutomationProperties.Name="{l:Translate clrRed}" Click="PaletteColor_OnClick" />
@@ -117,6 +138,23 @@
 				<Image Source="/Assets/Warning.png" Stretch="None" />
 				<TextBlock Grid.Column="1" Text="{Binding ErrorMessage}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="3 0 0 0" />
 			</Grid>
+		</Grid>
+		<Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*" Margin="5 0 0 0">
+			<TextBlock Text="{l:Translate lblRecentLabelColors}" />
+			<ItemsControl Grid.Row="1" ItemsSource="{Binding RecentColors}" ItemTemplate="{StaticResource LabelColorSwatchTemplate}">
+				<ItemsControl.ItemsPanel>
+					<ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+				</ItemsControl.ItemsPanel>
+			</ItemsControl>
+			<TextBlock Grid.Row="2" Margin="0 8 0 0" Text="{l:Translate lblUsedLabelColors}" />
+			<ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+				<ItemsControl ItemsSource="{Binding UsedColors}" ItemTemplate="{StaticResource LabelColorSwatchTemplate}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+				</ItemsControl>
+			</ScrollViewer>
+		</Grid>
 		</Grid>
 	</DockPanel>
 </Window>

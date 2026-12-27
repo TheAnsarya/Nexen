@@ -1702,6 +1702,10 @@
 			<Control ID="lblLength">Length:</Control>
 			<Control ID="lblLabelColor">Label color:</Control>
 			<Control ID="chkCustomLabelColor">Custom</Control>
+			<Control ID="lblThemeColors">Theme colors</Control>
+			<Control ID="lblStandardColors">Standard colors</Control>
+			<Control ID="lblRecentLabelColors">Recent colors</Control>
+			<Control ID="lblUsedLabelColors">Colors in labels</Control>
 			<Control ID="clrDarkRed">Dark red</Control>
 			<Control ID="clrRed">Red</Control>
 			<Control ID="clrOrange">Orange</Control>
