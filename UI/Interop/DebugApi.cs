@@ -206,6 +206,8 @@ namespace Nexen.Interop
 		[DllImport(DllPath)] private static extern UInt32 GetLightweightCdlData([In, Out] byte[] dest, UInt32 maxLength);
 		[DllImport(DllPath)] private static extern UInt32 GetLightweightXrefCount();
 		[DllImport(DllPath)] private static extern UInt32 GetLightweightXrefs([In, Out] UInt32[] fromTo, [In, Out] byte[] types, UInt32 maxCount);
+		[DllImport(DllPath)] private static extern UInt32 GetLightweightSnesStateCount();
+		[DllImport(DllPath)] private static extern UInt32 GetLightweightSnesStates([In, Out] UInt32[] addresses, [In, Out] UInt32[] states, UInt32 maxCount);
 		[DllImport(DllPath)] public static extern UInt32 GetPrgRomSize(MemoryType type);
 		[DllImport(DllPath)] public static extern UInt32 GetPrgRomCrc32(MemoryType type);
 
@@ -234,6 +236,29 @@ namespace Nexen.Interop
 				result[i] = (fromTo[i * 2], fromTo[i * 2 + 1], types[i]);
 			}
 			return result;
+		}
+
+		public static (UInt32 Address, UInt32 State)[] GetLightweightSnesStates()
+		{
+			UInt32 max = GetLightweightSnesStateCount();
+			if(max == 0) {
+				return Array.Empty<(UInt32, UInt32)>();
+			}
+			max += 1024;
+			while(true) {
+				UInt32[] addresses = new UInt32[max];
+				UInt32[] states = new UInt32[max];
+				UInt32 count = GetLightweightSnesStates(addresses, states, max);
+				if(count == max) {
+					max = Math.Min(max * 2, (1u << 24) + 1);
+					continue;
+				}
+				var result = new (UInt32, UInt32)[count];
+				for(int i = 0; i < count; i++) {
+					result[i] = (addresses[i], states[i]);
+				}
+				return result;
+			}
 		}
 
 		[DllImport(DllPath)] public static extern Int32 GetMemorySize(MemoryType type);

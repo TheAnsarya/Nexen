@@ -1188,6 +1188,18 @@ uint32_t Emulator::GetCdlRecorderXrefs(uint32_t* fromTo, uint8_t* types, uint32_
 	return recorder ? recorder->CopyXrefs(fromTo, types, maxCount) : 0;
 }
 
+uint32_t Emulator::GetCdlRecorderSnesStateCount()
+{
+	std::lock_guard<std::mutex> recorderLock(_cdlRecorderLock);
+	return _cdlRecorder ? _cdlRecorder->GetSnesStateCount() : 0;
+}
+
+uint32_t Emulator::GetCdlRecorderSnesStates(uint32_t* addresses, uint32_t* states, uint32_t maxCount)
+{
+	std::lock_guard<std::mutex> recorderLock(_cdlRecorderLock);
+	return _cdlRecorder ? _cdlRecorder->CopySnesStates(addresses, states, maxCount) : 0;
+}
+
 bool Emulator::IsEmulationThread()
 {
 	return _emulationThreadId == _currentThreadId;

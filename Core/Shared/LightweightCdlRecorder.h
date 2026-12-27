@@ -5,6 +5,7 @@
 #include "Core/Shared/MemoryType.h"
 
 class IConsole;
+class SnesCpu;
 enum class MemoryOperationType;
 
 enum class PansyXrefType : uint8_t
@@ -34,13 +35,19 @@ class LightweightCdlRecorder
 private:
 	static constexpr uint32_t XrefCapacity = 1 << 20;
 	static constexpr uint32_t XrefMaxFill = XrefCapacity / 2;
+	static constexpr uint32_t SnesStatePageShift = 10;
+	static constexpr uint32_t SnesStatePageSize = 1 << SnesStatePageShift;
+	static constexpr uint32_t SnesStatePageCount = 1 << (24 - SnesStatePageShift);
 
 	IConsole* _console;
+	SnesCpu* _snesCpu = nullptr;
 	CpuType _cpuType;
 	MemoryType _cpuMemType;
 	MemoryType _prgRomType;
 	uint32_t _size;
 	vector<uint8_t> _cdl;
+	unique_ptr<atomic<uint32_t*>[]> _snesStatePages;
+	atomic<uint32_t> _snesStateCount = 0;
 
 	//Opcode class table (0 = none, 1 = jsr/call, 2 = jmp, 3 = branch), indexed by opcode byte
 	uint8_t _opClass[256] = {};
@@ -52,6 +59,7 @@ private:
 	//Open-addressing hash set of edges (key = ((from + 1) << 32) | to), 0 = empty slot
 	vector<uint64_t> _xrefKeys;
 	vector<uint8_t> _xrefTypes;
+	vector<uint32_t> _xrefSlots;
 	atomic<uint32_t> _xrefCount = 0;
 
 	//Small direct-mapped filter in front of the hash set: hot loops repeat the same edges thousands of times
@@ -63,14 +71,16 @@ private:
 	void AddXref(uint32_t from, uint32_t to, PansyXrefType type);
 	bool ResolveRom(uint32_t addr, uint32_t& romOffset);
 	void AddFlags(uint32_t offset, uint8_t flags);
+	void RecordSnesCpuState(uint32_t addr);
 	uint32_t NextCpuAddress(uint32_t addr);
 
 public:
 	LightweightCdlRecorder(IConsole* console, CpuType cpuType, MemoryType prgRomType, uint32_t prgRomSize);
+	~LightweightCdlRecorder();
 
 	CpuType GetCpuType() { return _cpuType; }
 	uint32_t GetSize() { return _size; }
-	void SetConsole(IConsole* console) { _console = console; }
+	void SetConsole(IConsole* console);
 
 	void RecordRead(CpuType cpuType, uint32_t addr, uint32_t value, MemoryOperationType opType);
 	void RecordWrite(CpuType cpuType, uint32_t addr, MemoryOperationType opType);
@@ -78,4 +88,6 @@ public:
 	uint32_t CopyData(uint8_t* dest, uint32_t maxLength);
 	uint32_t GetXrefCount() { return _xrefCount.load(std::memory_order_relaxed); }
 	uint32_t CopyXrefs(uint32_t* fromTo, uint8_t* types, uint32_t maxCount);
+	uint32_t GetSnesStateCount() { return _snesStateCount.load(std::memory_order_acquire); }
+	uint32_t CopySnesStates(uint32_t* addresses, uint32_t* states, uint32_t maxCount);
 };

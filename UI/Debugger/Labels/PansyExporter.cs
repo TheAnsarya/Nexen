@@ -12,7 +12,7 @@ namespace Nexen.Debugger.Labels
 {
 	/// <summary>
 	/// Snapshot of everything exported to a .pansy file.
-	/// All ROM addresses are PRG ROM offsets (same as the CODE_DATA_MAP index).
+	/// ROM addresses use PRG ROM offsets except CPU-state entries, which use CPU addresses.
 	/// </summary>
 	public class PansyData
 	{
@@ -28,12 +28,14 @@ namespace Nexen.Debugger.Labels
 		public List<(uint From, uint To, byte Type)> CrossRefs = new();
 		public List<string> SourceFiles = new();
 		public List<PansySourceLocation> SourceMap = new();
+		public List<PansyCpuState> CpuStates = new();
 	}
 
 	public record PansySymbol(uint Address, byte Type, byte Flags, string Name);
 	public record PansyComment(uint Address, byte Type, string Text);
 	public record PansyRegion(uint Start, uint End, byte Type, byte Bank, string Name);
 	public record PansySourceLocation(uint Address, ushort FileIndex, ushort Line, ushort Column);
+	public record PansyCpuState(uint Address, byte Flags, byte DataBank, ushort DirectPage, byte Mode);
 
 	public static class PansyExporter
 	{
@@ -41,6 +43,7 @@ namespace Nexen.Debugger.Labels
 		private const ushort FlagCompressed = 1 << 0;
 		private const ushort FlagSourceMap = 1 << 1;
 		private const ushort FlagCrossRefs = 1 << 2;
+		private const ushort FlagCpuState = 1 << 4;
 
 		private const uint SectionCodeDataMap = 1;
 		private const uint SectionSymbols = 2;
@@ -49,6 +52,7 @@ namespace Nexen.Debugger.Labels
 		private const uint SectionCrossRefs = 6;
 		private const uint SectionSourceMap = 7;
 		private const uint SectionMetadata = 8;
+		private const uint SectionCpuState = 9;
 
 		//Symbol flag: address is in the label's own memory space (RAM, registers, ...) rather than a PRG ROM offset
 		public const byte SymbolFlagNotRom = 1;
@@ -91,6 +95,12 @@ namespace Nexen.Debugger.Labels
 
 			foreach(var xref in DebugApi.GetLightweightXrefs()) {
 				data.CrossRefs.Add(xref);
+			}
+			if(consoleType == ConsoleType.Snes) {
+				foreach(var state in DebugApi.GetLightweightSnesStates()) {
+					data.CpuStates.Add(new PansyCpuState(state.Address, (byte)((state.State >> 25) & 3),
+						(byte)(state.State >> 16), (ushort)state.State, (byte)((state.State >> 24) & 1)));
+				}
 			}
 
 			foreach(CodeLabel label in LabelManager.GetAllLabels()) {
@@ -173,6 +183,9 @@ namespace Nexen.Debugger.Labels
 			if(data.SourceMap.Count > 0) {
 				sections.Add((SectionSourceMap, BuildSourceMap(data)));
 			}
+			if(data.CpuStates.Count > 0) {
+				sections.Add((SectionCpuState, BuildCpuStates(data)));
+			}
 
 			ushort flags = 0;
 			if(compress) {
@@ -183,6 +196,9 @@ namespace Nexen.Debugger.Labels
 			}
 			if(data.SourceMap.Count > 0) {
 				flags |= FlagSourceMap;
+			}
+			if(data.CpuStates.Count > 0) {
+				flags |= FlagCpuState;
 			}
 
 			var stored = sections.Select(s => {
@@ -332,6 +348,21 @@ namespace Nexen.Debugger.Labels
 				w.Write(source.Line);
 				w.Write(source.Column);
 			}
+			return ms.ToArray();
+		}
+
+		private static byte[] BuildCpuStates(PansyData data)
+		{
+			using MemoryStream ms = new();
+			using BinaryWriter w = new(ms);
+			foreach(PansyCpuState state in data.CpuStates.OrderBy(s => s.Address)) {
+				w.Write(state.Address);
+				w.Write(state.Flags);
+				w.Write(state.DataBank);
+				w.Write(state.DirectPage);
+				w.Write(state.Mode);
+			}
+			w.Flush();
 			return ms.ToArray();
 		}
 

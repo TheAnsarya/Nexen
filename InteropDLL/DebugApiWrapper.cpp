@@ -77,6 +77,8 @@ extern "C"
 	DllExport uint32_t __stdcall GetLightweightCdlData(uint8_t* dest, uint32_t maxLength) { return _emu->GetCdlRecorderData(dest, maxLength); }
 	DllExport uint32_t __stdcall GetLightweightXrefCount() { return _emu->GetCdlRecorderXrefCount(); }
 	DllExport uint32_t __stdcall GetLightweightXrefs(uint32_t* fromTo, uint8_t* types, uint32_t maxCount) { return _emu->GetCdlRecorderXrefs(fromTo, types, maxCount); }
+	DllExport uint32_t __stdcall GetLightweightSnesStateCount() { return _emu->GetCdlRecorderSnesStateCount(); }
+	DllExport uint32_t __stdcall GetLightweightSnesStates(uint32_t* addresses, uint32_t* states, uint32_t maxCount) { return _emu->GetCdlRecorderSnesStates(addresses, states, maxCount); }
 	DllExport uint32_t __stdcall GetPrgRomSize(MemoryType type) { return _emu->GetMemory(type).Size; }
 	DllExport uint32_t __stdcall GetPrgRomCrc32(MemoryType type)
 	{

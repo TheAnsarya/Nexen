@@ -3,18 +3,42 @@
 #include "Core/Shared/Interfaces/IConsole.h"
 #include "Core/Shared/MemoryOperationType.h"
 #include "Core/Debugger/DebugUtilities.h"
+#include "Core/SNES/SnesConsole.h"
+#include "Core/SNES/SnesCpu.h"
 
 LightweightCdlRecorder::LightweightCdlRecorder(IConsole* console, CpuType cpuType, MemoryType prgRomType, uint32_t prgRomSize)
 {
-	_console = console;
 	_cpuType = cpuType;
+	SetConsole(console);
 	_cpuMemType = DebugUtilities::GetCpuMemoryType(cpuType);
 	_prgRomType = prgRomType;
 	_size = prgRomSize;
 	_cdl.resize(prgRomSize);
 	_xrefKeys.resize(XrefCapacity);
 	_xrefTypes.resize(XrefCapacity);
+	_xrefSlots.resize(XrefMaxFill);
+	if(cpuType == CpuType::Snes) {
+		_snesStatePages = std::make_unique<atomic<uint32_t*>[]>(SnesStatePageCount);
+		for(uint32_t i = 0; i < SnesStatePageCount; i++) {
+			_snesStatePages[i].store(nullptr, std::memory_order_relaxed);
+		}
+	}
 	BuildOpcodeTable();
+}
+
+LightweightCdlRecorder::~LightweightCdlRecorder()
+{
+	if(_snesStatePages) {
+		for(uint32_t i = 0; i < SnesStatePageCount; i++) {
+			delete[] _snesStatePages[i].load(std::memory_order_relaxed);
+		}
+	}
+}
+
+void LightweightCdlRecorder::SetConsole(IConsole* console)
+{
+	_console = console;
+	_snesCpu = console && _cpuType == CpuType::Snes ? static_cast<SnesConsole*>(console)->GetCpu() : nullptr;
 }
 
 void LightweightCdlRecorder::BuildOpcodeTable()
@@ -108,19 +132,45 @@ void LightweightCdlRecorder::AddXref(uint32_t from, uint32_t to, PansyXrefType t
 		slot = (slot + 1) & mask;
 	}
 
-	if(_xrefCount.load(std::memory_order_relaxed) >= XrefMaxFill) {
+	uint32_t count = _xrefCount.load(std::memory_order_relaxed);
+	if(count >= XrefMaxFill) {
 		return;
 	}
 
 	_xrefTypes[slot] = (uint8_t)type;
 	std::atomic_ref<uint64_t>(_xrefKeys[slot]).store(key, std::memory_order_release);
-	_xrefCount.fetch_add(1, std::memory_order_relaxed);
+	_xrefSlots[count] = slot;
+	_xrefCount.store(count + 1, std::memory_order_release);
 }
 
 void LightweightCdlRecorder::AddFlags(uint32_t offset, uint8_t flags)
 {
 	auto value = std::atomic_ref<uint8_t>(_cdl[offset]);
 	value.store(value.load(std::memory_order_relaxed) | flags, std::memory_order_relaxed);
+}
+
+void LightweightCdlRecorder::RecordSnesCpuState(uint32_t addr)
+{
+	uint32_t pageIndex = addr >> SnesStatePageShift;
+	if(pageIndex >= SnesStatePageCount) {
+		return;
+	}
+	uint32_t* page = _snesStatePages[pageIndex].load(std::memory_order_relaxed);
+	if(!page) {
+		page = new uint32_t[SnesStatePageSize]();
+		_snesStatePages[pageIndex].store(page, std::memory_order_release);
+	}
+	const SnesCpuState& state = _snesCpu->GetState();
+	uint32_t packed = 0x80000000u | state.D | ((uint32_t)state.DBR << 16)
+		| ((uint32_t)state.EmulationMode << 24) | ((uint32_t)(state.PS & 0x30) << 21);
+	auto entry = std::atomic_ref<uint32_t>(page[addr & (SnesStatePageSize - 1)]);
+	uint32_t previous = entry.load(std::memory_order_relaxed);
+	if(previous != packed) {
+		entry.store(packed, std::memory_order_relaxed);
+		if(previous == 0) {
+			_snesStateCount.fetch_add(1, std::memory_order_release);
+		}
+	}
 }
 
 uint32_t LightweightCdlRecorder::NextCpuAddress(uint32_t addr)
@@ -143,6 +193,9 @@ void LightweightCdlRecorder::RecordRead(CpuType cpuType, uint32_t addr, uint32_t
 			if(!ResolveRom(addr, abs)) {
 				_prevValid = false;
 				return;
+			}
+			if(_snesCpu) {
+				RecordSnesCpuState(addr);
 			}
 
 			uint8_t flags = (uint8_t)CdlFlags::Code | PansyCdlFlags::Opcode;
@@ -207,14 +260,34 @@ uint32_t LightweightCdlRecorder::CopyData(uint8_t* dest, uint32_t maxLength)
 
 uint32_t LightweightCdlRecorder::CopyXrefs(uint32_t* fromTo, uint8_t* types, uint32_t maxCount)
 {
+	uint32_t count = std::min(maxCount, _xrefCount.load(std::memory_order_acquire));
+	for(uint32_t i = 0; i < count; i++) {
+		uint32_t slot = _xrefSlots[i];
+		uint64_t key = std::atomic_ref<uint64_t>(_xrefKeys[slot]).load(std::memory_order_relaxed);
+		fromTo[i * 2] = (uint32_t)(key >> 32) - 1;
+		fromTo[i * 2 + 1] = (uint32_t)key;
+		types[i] = _xrefTypes[slot];
+	}
+	return count;
+}
+
+uint32_t LightweightCdlRecorder::CopySnesStates(uint32_t* addresses, uint32_t* states, uint32_t maxCount)
+{
+	if(!_snesStatePages) {
+		return 0;
+	}
 	uint32_t count = 0;
-	for(uint32_t i = 0; i < XrefCapacity && count < maxCount; i++) {
-		uint64_t key = std::atomic_ref<uint64_t>(_xrefKeys[i]).load(std::memory_order_acquire);
-		if(key != 0) {
-			fromTo[count * 2] = (uint32_t)(key >> 32) - 1;
-			fromTo[count * 2 + 1] = (uint32_t)key;
-			types[count] = _xrefTypes[i];
-			count++;
+	for(uint32_t i = 0; i < SnesStatePageCount && count < maxCount; i++) {
+		uint32_t* page = _snesStatePages[i].load(std::memory_order_acquire);
+		if(!page) {
+			continue;
+		}
+		for(uint32_t j = 0; j < SnesStatePageSize && count < maxCount; j++) {
+			uint32_t state = std::atomic_ref<uint32_t>(page[j]).load(std::memory_order_relaxed);
+			if(state != 0) {
+				addresses[count] = (i << SnesStatePageShift) | j;
+				states[count++] = state;
+			}
 		}
 	}
 	return count;

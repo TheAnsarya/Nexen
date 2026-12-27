@@ -231,6 +231,8 @@ public:
 	uint32_t GetCdlRecorderData(uint8_t* dest, uint32_t maxLength);
 	uint32_t GetCdlRecorderXrefCount();
 	uint32_t GetCdlRecorderXrefs(uint32_t* fromTo, uint8_t* types, uint32_t maxCount);
+	uint32_t GetCdlRecorderSnesStateCount();
+	uint32_t GetCdlRecorderSnesStates(uint32_t* addresses, uint32_t* states, uint32_t maxCount);
 	Debugger* InternalGetDebugger() { return _debugger.get(); }
 
 	thread::id GetEmulationThreadId() { return _emulationThreadId; }

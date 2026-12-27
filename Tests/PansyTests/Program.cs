@@ -1,4 +1,4 @@
-// Usage: PansyTests <path to NexenCore.dll> <path to an NES ROM>
+// Usage: PansyTests <path to NexenCore.dll> <path to an NES ROM> [path to an SNES ROM]
 // Verifies the lightweight recorder + Pansy writer end to end, and measures emulation speed with the recorder off/on.
 using System;
 using System.Collections.Generic;
@@ -23,19 +23,17 @@ static void Require(bool condition, string message)
 	}
 }
 
-static uint Frames() => EmuApi.GetTimingInfo(CpuType.Nes).FrameCount;
-
-static double MeasureFps(int ms)
+static double MeasureFps(int ms, CpuType cpuType = CpuType.Nes)
 {
-	uint start = Frames();
+	uint start = EmuApi.GetTimingInfo(cpuType).FrameCount;
 	Stopwatch sw = Stopwatch.StartNew();
 	Thread.Sleep(ms);
-	uint end = Frames();
+	uint end = EmuApi.GetTimingInfo(cpuType).FrameCount;
 	return (end - start) / sw.Elapsed.TotalSeconds;
 }
 
-if(args.Length != 2) {
-	Console.Error.WriteLine("Usage: PansyTests <NexenCore.dll> <nes rom>");
+if(args.Length < 2 || args.Length > 3) {
+	Console.Error.WriteLine("Usage: PansyTests <NexenCore.dll> <nes rom> [snes rom]");
 	return 2;
 }
 
@@ -81,6 +79,15 @@ try {
 		Require(jumpTargets > 0 && branch > 0, "Branch targets recorded");
 		Require(data.CrossRefs.Count(x => x.Type == 1 && (data.CodeDataMap[x.To] & 8) == 0) == 0, "Every JSR target flagged as sub entry");
 
+		var snapshotTimer = Stopwatch.StartNew();
+		(UInt32 From, UInt32 To, byte Type)[] snapshotXrefs = Array.Empty<(UInt32, UInt32, byte)>();
+		for(int i = 0; i < 64; i++) {
+			snapshotXrefs = DebugApi.GetLightweightXrefs();
+		}
+		snapshotTimer.Stop();
+		Require(data.CrossRefs.All(snapshotXrefs.Contains), "Repeated snapshots preserve recorded cross-references");
+		Console.WriteLine($"64 cross-reference snapshots: {snapshotTimer.Elapsed.TotalMilliseconds:F1} ms");
+
 		foreach(bool compress in new[] { false, true }) {
 			string path = Path.Combine(root, compress ? "c.pansy" : "u.pansy");
 			PansyExporter.WriteFile(path, data, compress);
@@ -88,6 +95,7 @@ try {
 			Require(System.Text.Encoding.ASCII.GetString(file, 0, 5) == "PANSY", "Magic");
 			Require(BitConverter.ToUInt16(file, 8) == 0x0100, "Version");
 			Require((BitConverter.ToUInt16(file, 10) & 1) == (compress ? 1 : 0), "Compressed flag");
+			Require((BitConverter.ToUInt16(file, 10) & 0x10) == 0, "NES has no CPU-state flag");
 			Require(file[12] == 1, "NES platform id");
 			Require(BitConverter.ToUInt32(file, 16) == data.RomSize, "Rom size");
 			Require(BitConverter.ToUInt32(file, 20) == data.RomCrc32, "Rom crc");
@@ -173,6 +181,7 @@ try {
 		EmuApi.Stop();
 		Require(!DebugApi.IsLightweightCdlActive(), "Recorder released with the game");
 
+		Console.WriteLine("Testing NES fixtures");
 		byte[] fixture = new byte[16 + 32768 + 8192];
 		"NES\x1a"u8.CopyTo(fixture);
 		fixture[4] = 2;
@@ -245,6 +254,85 @@ try {
 			Require(System.Text.Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadUInt16())) == "main.asm", "Source-map filename");
 			Require(reader.ReadUInt32() == 5 && reader.ReadUInt16() == 0 && reader.ReadUInt16() == 2 && reader.ReadUInt16() == 1,
 				"Source-map address and location");
+		}
+
+		Console.WriteLine("Testing SNES CPU-state capture");
+		byte[] snesRom = new byte[32768];
+		byte[] snesCode = { 0x38, 0xFB, 0x18, 0xFB, 0xC2, 0x30, 0xA9, 0x34, 0x12, 0x5B, 0xE2, 0x30, 0xA9, 0x5A, 0x48, 0xAB, 0x4C, 0x00, 0x80 };
+		snesCode.CopyTo(snesRom, 0);
+		System.Text.Encoding.ASCII.GetBytes("NEXEN TEST ROM       ").CopyTo(snesRom, 0x7FC0);
+		snesRom[0x7FD5] = 0x20;
+		snesRom[0x7FD7] = 5;
+		snesRom[0x7FDC] = 0xFF;
+		snesRom[0x7FDD] = 0xFF;
+		snesRom[0x7FFC] = 0;
+		snesRom[0x7FFD] = 0x80;
+		string snesPath = Path.Combine(root, "cpu-state.sfc");
+		File.WriteAllBytes(snesPath, snesRom);
+		Require(EmuApi.LoadRom(snesPath), "Load synthetic SNES ROM");
+		Require(DebugApi.StartLightweightCdl(), "Start SNES recorder");
+		PansyData? snesData = null;
+		Require(SpinWait.SpinUntil(() => {
+			snesData = PansyExporter.Capture(ConsoleType.Snes, "snes");
+			return snesData != null && snesData.CpuStates.Any(s => s.Address == 0x8002 && s.Mode == 1 && s.Flags == 3)
+				&& snesData.CpuStates.Any(s => s.Address == 0x8006 && s.Mode == 0 && s.Flags == 0)
+				&& snesData.CpuStates.Any(s => s.Address == 0x8010 && s.DataBank == 0x5A && s.DirectPage == 0x1234);
+		}, 5000), "Record SNES emulation/native modes, register widths, data bank and direct page");
+		foreach(bool compress in new[] { false, true }) {
+			byte[] snesFile = PansyExporter.Write(snesData!, compress);
+			Require((BitConverter.ToUInt16(snesFile, 10) & 0x10) != 0, "SNES CPU-state header flag");
+			int cpuSection = Enumerable.Range(0, (int)BitConverter.ToUInt32(snesFile, 24))
+				.Select(i => 32 + i * 16).Single(i => BitConverter.ToUInt32(snesFile, i) == 9);
+			int cpuOffset = (int)BitConverter.ToUInt32(snesFile, cpuSection + 4);
+			int storedSize = (int)BitConverter.ToUInt32(snesFile, cpuSection + 8);
+			int cpuSize = (int)BitConverter.ToUInt32(snesFile, cpuSection + 12);
+			Require(cpuSize == snesData!.CpuStates.Count * 9, "CPU-state section contains complete entries");
+			using var stored = new MemoryStream(snesFile, cpuOffset, storedSize);
+			using var raw = new MemoryStream();
+			if(storedSize != cpuSize) {
+				using var deflate = new DeflateStream(stored, CompressionMode.Decompress);
+				deflate.CopyTo(raw);
+			} else {
+				stored.CopyTo(raw);
+			}
+			raw.Position = 0;
+			using var reader = new BinaryReader(raw);
+			var decoded = new List<PansyCpuState>();
+			while(raw.Position < raw.Length) {
+				decoded.Add(new PansyCpuState(reader.ReadUInt32(), reader.ReadByte(), reader.ReadByte(), reader.ReadUInt16(), reader.ReadByte()));
+			}
+			Require(decoded.SequenceEqual(snesData.CpuStates.OrderBy(s => s.Address)), "SNES CPU-state section round-trips");
+		}
+		Parallel.For(0, 8, _ => {
+			Require(DebugApi.GetLightweightSnesStates().Any(s => s.Address == 0x8010),
+				"Concurrent SNES snapshot preserves recorded CPU state");
+		});
+		using(var powerCycle = new ManualResetEventSlim()) {
+			using var listener = new NotificationListener();
+			listener.OnNotification += e => {
+				if(e.NotificationType == ConsoleNotificationType.GameLoaded && e.Parameter != IntPtr.Zero
+					&& Marshal.PtrToStructure<GameLoadedEventParams>(e.Parameter).IsPowerCycle) {
+					powerCycle.Set();
+				}
+			};
+			EmuApi.ExecuteShortcut(new ExecuteShortcutParams { Shortcut = EmulatorShortcut.ExecPowerCycle });
+			Require(powerCycle.Wait(5000), "SNES power cycle completes");
+		}
+		Require(DebugApi.IsLightweightCdlActive() && DebugApi.GetLightweightSnesStates().Any(s => s.Address == 0x8010),
+			"SNES recorder preserves CPU states after power cycle");
+		DebugApi.StopLightweightCdl();
+		EmuApi.Stop();
+
+		if(args.Length == 3) {
+			Require(EmuApi.LoadRom(args[2]), "Load SNES benchmark ROM");
+			Thread.Sleep(500);
+			double snesOff1 = MeasureFps(4000, CpuType.Snes);
+			Require(DebugApi.StartLightweightCdl(), "Start SNES benchmark recorder");
+			double snesOn = MeasureFps(4000, CpuType.Snes);
+			DebugApi.StopLightweightCdl();
+			double snesOff2 = MeasureFps(4000, CpuType.Snes);
+			Console.WriteLine($"SNES fps off={snesOff1:F0}/{snesOff2:F0} on={snesOn:F0} => recorder overhead {(1 - snesOn / ((snesOff1 + snesOff2) / 2)) * 100:F1}%");
+			EmuApi.Stop();
 		}
 
 		Console.WriteLine("PASS");

@@ -63,9 +63,12 @@ Periodic and manual file exports run on background threads; the unload export
 runs synchronously before the game is released.
 
 Limitations: only the main CPU is recorded; GBA/WS record no control-flow
-cross-references; CPU state (SNES M/X, GBA ARM/THUMB), data types and bookmarks
-are not exported. Source mappings require source files and a symbol provider
-loaded in the debugger, and include only mappings to PRG ROM. The recorder
+cross-references, and GBA ARM/THUMB state, data types and bookmarks are not
+exported. SNES CPU state is recorded at executed PRG ROM opcode CPU addresses;
+only the latest state at each CPU address is retained, including across bank
+switches, so differing execution contexts are not preserved. Source mappings
+require source files and a symbol provider loaded in the debugger, and include
+only mappings to PRG ROM. The recorder
 retains at most 524,288 distinct cross-references per session.
 
 ## License
