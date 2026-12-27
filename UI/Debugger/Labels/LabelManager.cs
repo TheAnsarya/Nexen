@@ -32,7 +32,9 @@ namespace Nexen.Debugger.Labels
 		public static void ResetLabels()
 		{
 			DebugApi.ClearLabels();
-			_labels.Clear();
+			lock(_labels) {
+				_labels.Clear();
+			}
 			_labelsByKey.Clear();
 			_reverseLookup.Clear();
 
@@ -99,7 +101,9 @@ namespace Nexen.Debugger.Labels
 
 		public static List<CodeLabel> GetAllLabels()
 		{
-			return _labels.ToList();
+			lock(_labels) {
+				return _labels.ToList();
+			}
 		}
 
 		private static UInt64 GetKey(UInt32 address, MemoryType memType)
@@ -145,7 +149,9 @@ namespace Nexen.Debugger.Labels
 				}
 			}
 
-			_labels.Add(label);
+			lock(_labels) {
+				_labels.Add(label);
+			}
 			if(label.Label.Length > 0) {
 				_reverseLookup[label.Label] = label;
 			}
@@ -161,7 +167,9 @@ namespace Nexen.Debugger.Labels
 		{
 			bool needEvent = false;
 
-			_labels.Remove(label);
+			lock(_labels) {
+				_labels.Remove(label);
+			}
 			for(UInt32 i = label.Address; i < label.Address + label.Length; i++) {
 				UInt64 key = GetKey(i, label.MemoryType);
 				if(_labelsByKey.ContainsKey(key)) {

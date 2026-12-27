@@ -292,7 +292,10 @@ void Emulator::Stop(bool sendNotification, bool preventRecentGameSave, bool save
 	}
 
 	//Emulation thread is stopped, safe to release the recorder (it references the console)
-	_cdlRecorder.reset();
+	{
+		std::lock_guard<std::mutex> recorderLock(_cdlRecorderLock);
+		_cdlRecorder.reset();
+	}
 
 	if(_console && saveBattery) {
 		//Only save battery on power off, otherwise SaveBattery() is called by LoadRom()
@@ -496,6 +499,12 @@ bool Emulator::InternalLoadRom(VirtualFile romFile, VirtualFile patchFile, bool 
 	}
 
 	InitConsole(console, originalConsoleMemory, forPowerCycle);
+	if(!stopRom) {
+		std::lock_guard<std::mutex> recorderLock(_cdlRecorderLock);
+		if(_cdlRecorder) {
+			_cdlRecorder->SetConsole(_console.get());
+		}
+	}
 
 	//Restore pollcounter (used by movies when a power cycle is in the movie)
 	_console->GetControlManager()->SetPollCounter(pollCounter);
@@ -1109,11 +1118,11 @@ void Emulator::StopDebugger()
 
 bool Emulator::StartCdlRecorder()
 {
-	if(!_console) {
+	auto lock = AcquireLock(false);
+	std::lock_guard<std::mutex> recorderLock(_cdlRecorderLock);
+	if(!_console || _stopFlag) {
 		return false;
 	}
-
-	auto lock = AcquireLock(false);
 	if(_cdlRecorder) {
 		return true;
 	}
@@ -1147,26 +1156,34 @@ bool Emulator::StartCdlRecorder()
 
 void Emulator::StopCdlRecorder()
 {
-	if(_cdlRecorder) {
-		auto lock = AcquireLock(false);
-		_cdlRecorder.reset();
-	}
+	auto lock = AcquireLock(false);
+	std::lock_guard<std::mutex> recorderLock(_cdlRecorderLock);
+	_cdlRecorder.reset();
+}
+
+bool Emulator::IsCdlRecorderActive()
+{
+	std::lock_guard<std::mutex> recorderLock(_cdlRecorderLock);
+	return !!_cdlRecorder;
 }
 
 uint32_t Emulator::GetCdlRecorderData(uint8_t* dest, uint32_t maxLength)
 {
+	std::lock_guard<std::mutex> recorderLock(_cdlRecorderLock);
 	LightweightCdlRecorder* recorder = _cdlRecorder.get();
 	return recorder ? recorder->CopyData(dest, maxLength) : 0;
 }
 
 uint32_t Emulator::GetCdlRecorderXrefCount()
 {
+	std::lock_guard<std::mutex> recorderLock(_cdlRecorderLock);
 	LightweightCdlRecorder* recorder = _cdlRecorder.get();
 	return recorder ? recorder->GetXrefCount() : 0;
 }
 
 uint32_t Emulator::GetCdlRecorderXrefs(uint32_t* fromTo, uint8_t* types, uint32_t maxCount)
 {
+	std::lock_guard<std::mutex> recorderLock(_cdlRecorderLock);
 	LightweightCdlRecorder* recorder = _cdlRecorder.get();
 	return recorder ? recorder->CopyXrefs(fromTo, types, maxCount) : 0;
 }

@@ -29,6 +29,7 @@
 #include <sstream>
 #include <list>
 #include <atomic>
+#include <mutex>
 #include <thread>
 #include <deque>
 #include <algorithm>

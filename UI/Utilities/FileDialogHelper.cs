@@ -32,6 +32,7 @@ namespace Nexen.Utilities
 		public const string DmpExt = "dmp";
 		public const string IpsExt = "ips";
 		public const string CdlExt = "cdl";
+		public const string PansyExt = "pansy";
 		public const string DbgFileExt = "dbg";
 		public const string ElfFileExt = "elf";
 		public const string SymFileExt = "sym";

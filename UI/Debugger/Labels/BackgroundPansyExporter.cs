@@ -1,6 +1,9 @@
 using Nexen.Config;
 using Nexen.Interop;
+using Nexen.Utilities;
+using Avalonia.Threading;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,19 +11,27 @@ using System.Threading.Tasks;
 namespace Nexen.Debugger.Labels
 {
 	/// <summary>
-	/// Schedules Pansy exports. Everything runs on thread-pool threads (never the UI or emulation thread);
-	/// the only emulation-thread cost is the native recorder, which is only active while Pansy is enabled.
+	/// Schedules periodic exports and captures a final snapshot before the game is unloaded.
 	/// </summary>
 	public static class BackgroundPansyExporter
 	{
 		//Protects recorder lifetime: the native recorder is released when the game unloads
 		private static readonly object _gate = new();
 		private static readonly object _fileLock = new();
+		private static readonly SemaphoreSlim _configGate = new(1, 1);
 		private static Timer? _timer;
 		private static bool _gameActive;
 		private static ConsoleType _consoleType;
 		private static string _romName = "";
 		private static int _timerMinutes = -1;
+		private static long _gameGeneration;
+		private static long _captureSequence;
+		private static readonly Dictionary<string, long> _savedSequences = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
+		public static long GameGeneration
+		{
+			get { lock(_gate) { return _gameGeneration; } }
+		}
 
 		public static void ProcessNotification(NotificationEventArgs e)
 		{
@@ -28,6 +39,7 @@ namespace Nexen.Debugger.Labels
 				case ConsoleNotificationType.GameLoaded:
 					RomInfo info = EmuApi.GetRomInfo();
 					lock(_gate) {
+						_gameGeneration++;
 						_gameActive = true;
 						_consoleType = info.ConsoleType;
 						_romName = info.GetRomName();
@@ -44,35 +56,53 @@ namespace Nexen.Debugger.Labels
 		/// <summary>Starts/stops recording and reschedules the timer to match the current configuration.</summary>
 		public static void ApplyConfig()
 		{
-			Task.Run(() => {
+			_ = Task.Run(async () => {
+				await _configGate.WaitAsync();
 				try {
-					lock(_gate) {
-						IntegrationConfig cfg = ConfigManager.Config.Debug.Integration;
-						bool enabled = _gameActive && cfg.PansyEnabled;
-						if(!enabled) {
-							StopTimer();
-							if(DebugApi.IsLightweightCdlActive()) {
-								DebugApi.StopLightweightCdl();
-							}
-							return;
+					while(true) {
+						bool active, enabled;
+						long generation;
+						lock(_gate) {
+							active = _gameActive;
+							enabled = active && ConfigManager.Config.Debug.Integration.PansyEnabled;
+							generation = _gameGeneration;
 						}
 
-						if(!DebugApi.IsLightweightCdlActive() && !DebugApi.StartLightweightCdl()) {
-							return;
+						bool started = true;
+						if(active && enabled) {
+							started = DebugApi.IsLightweightCdlActive() || DebugApi.StartLightweightCdl();
+						} else if(active && DebugApi.IsLightweightCdlActive()) {
+							DebugApi.StopLightweightCdl();
 						}
 
-						int minutes = Math.Max(0, cfg.PansyAutoSaveMinutes);
-						if(minutes != _timerMinutes) {
-							StopTimer();
-							if(minutes > 0) {
-								TimeSpan period = TimeSpan.FromMinutes(minutes);
-								_timer = new Timer(_ => ExportNow(), null, period, period);
+						lock(_gate) {
+							IntegrationConfig cfg = ConfigManager.Config.Debug.Integration;
+							if(generation != _gameGeneration || enabled != (_gameActive && cfg.PansyEnabled)) {
+								continue;
 							}
-							_timerMinutes = minutes;
+							if(!enabled) {
+								StopTimer();
+								return;
+							}
+							if(!started) {
+								throw new InvalidOperationException("The Pansy recorder could not be started for this game.");
+							}
+							int minutes = Math.Max(0, cfg.PansyAutoSaveMinutes);
+							if(minutes != _timerMinutes) {
+								StopTimer();
+								if(minutes > 0) {
+									TimeSpan period = TimeSpan.FromMinutes(minutes);
+									_timer = new Timer(_ => ExportNow(), null, period, period);
+								}
+								_timerMinutes = minutes;
+							}
+							return;
 						}
 					}
 				} catch(Exception ex) {
-					Console.Error.WriteLine("Pansy config apply failed: " + ex.Message);
+					ReportFailure("configuration", ex);
+				} finally {
+					_configGate.Release();
 				}
 			});
 		}
@@ -89,18 +119,21 @@ namespace Nexen.Debugger.Labels
 			PansyData? data = null;
 			string romName;
 			bool compress;
+			long sequence = 0;
 			lock(_gate) {
 				romName = _romName;
 				compress = ConfigManager.Config.Debug.Integration.PansyCompress;
 				if(_gameActive && ConfigManager.Config.Debug.Integration.PansyEnabled && ConfigManager.Config.Debug.Integration.PansySaveOnUnload) {
 					data = Capture();
+					sequence = ++_captureSequence;
 				}
 				_gameActive = false;
+				_gameGeneration++;
 				StopTimer();
 			}
 
 			if(data != null) {
-				Save(romName, data, compress);
+				Save(romName, data, compress, sequence);
 			}
 		}
 
@@ -110,6 +143,7 @@ namespace Nexen.Debugger.Labels
 			PansyData? data;
 			string romName;
 			bool compress;
+			long sequence;
 			lock(_gate) {
 				if(!_gameActive) {
 					return;
@@ -117,33 +151,73 @@ namespace Nexen.Debugger.Labels
 				romName = _romName;
 				compress = ConfigManager.Config.Debug.Integration.PansyCompress;
 				data = Capture();
+				sequence = ++_captureSequence;
 			}
 
 			if(data != null) {
-				Save(romName, data, compress);
+				Save(romName, data, compress, sequence);
+			}
+		}
+
+		/// <summary>Exports a snapshot to a user-selected path, reporting failures to the caller.</summary>
+		public static void ExportTo(string path, long gameGeneration)
+		{
+			PansyData data;
+			bool compress;
+			long sequence;
+			lock(_gate) {
+				if(!_gameActive || _gameGeneration != gameGeneration || !DebugApi.IsLightweightCdlActive()) {
+					throw new InvalidOperationException("Pansy recording is not active for the selected game.");
+				}
+				compress = ConfigManager.Config.Debug.Integration.PansyCompress;
+				data = PansyExporter.Capture(_consoleType, _romName)
+					?? throw new InvalidOperationException("Pansy recording is not active.");
+				sequence = ++_captureSequence;
+			}
+
+			if(!WriteIfNewest(path, data, compress, sequence)) {
+				throw new InvalidOperationException("A newer Pansy snapshot has already been saved to this file.");
 			}
 		}
 
 		private static PansyData? Capture()
 		{
 			try {
-				return PansyExporter.Capture(_consoleType, _romName);
+				return PansyExporter.Capture(_consoleType, _romName)
+					?? throw new InvalidOperationException("Pansy recording is not active.");
 			} catch(Exception ex) {
-				Console.Error.WriteLine("Pansy capture failed: " + ex.Message);
+				ReportFailure("capture", ex);
 				return null;
 			}
 		}
 
-		private static void Save(string romName, PansyData data, bool compress)
+		private static void Save(string romName, PansyData data, bool compress, long sequence)
 		{
 			try {
 				string path = Path.Combine(ConfigManager.DebuggerFolder, romName + ".pansy");
-				lock(_fileLock) {
-					PansyExporter.WriteFile(path, data, compress);
-				}
+				WriteIfNewest(path, data, compress, sequence);
 			} catch(Exception ex) {
-				Console.Error.WriteLine("Pansy export failed: " + ex.Message);
+				ReportFailure("export", ex);
 			}
+		}
+
+		private static bool WriteIfNewest(string path, PansyData data, bool compress, long sequence)
+		{
+			path = Path.GetFullPath(path);
+			lock(_fileLock) {
+				if(_savedSequences.TryGetValue(path, out long saved) && saved > sequence) {
+					return false;
+				}
+				PansyExporter.WriteFile(path, data, compress);
+				_savedSequences[path] = sequence;
+				return true;
+			}
+		}
+
+		private static void ReportFailure(string operation, Exception ex)
+		{
+			Console.Error.WriteLine($"Pansy {operation} failed: {ex}");
+			Dispatcher.UIThread.Post(() => _ = NexenMsgBox.ShowException(new InvalidOperationException($"Pansy {operation} failed: {ex.Message}", ex)));
 		}
 	}
 }

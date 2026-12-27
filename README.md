@@ -49,18 +49,24 @@ describes the binary format and its version compatibility.
 Nexen can record a [Pansy](https://github.com/TheAnsarya/pansy) disassembly
 file (`<rom name>.pansy`, saved in the Debugger folder) while you play. It
 contains the code/data map (CDL with opcode, jump-target and sub-entry flags),
-cross-references (jsr/jmp/branch/read/write), labels, comments, memory regions
-and metadata.
+cross-references (jsr/jmp/branch/read/write), labels, comments, memory regions,
+available source mappings from the debugger's loaded symbol provider, and metadata.
 
-Configure it under Debugger Settings > Integration: enable/disable, auto-save
-interval in minutes (0 = only on game unload), save on unload, and compression.
+Configure it at the top of Debugger Settings > Integration: enable/disable,
+auto-save interval in minutes (0 disables periodic saves), save on unload, and
+compression. Save on unload is independent of the periodic interval.
+While recording is enabled, use Debugger > Workspace > Save Pansy data as...
+to export to a chosen file.
 It is off by default. When off, the emulation hot path costs a single null
-check; when on, recording runs inline (roughly 15% in an uncapped benchmark)
-and all file building and writing happens on background threads.
+check; when on, recording runs inline (roughly 15% in an uncapped benchmark).
+Periodic and manual file exports run on background threads; the unload export
+runs synchronously before the game is released.
 
 Limitations: only the main CPU is recorded; GBA/WS record no control-flow
-cross-references; CPU state (SNES M/X, GBA ARM/THUMB), source maps, data types
-and bookmarks are not exported.
+cross-references; CPU state (SNES M/X, GBA ARM/THUMB), data types and bookmarks
+are not exported. Source mappings require source files and a symbol provider
+loaded in the debugger, and include only mappings to PRG ROM. The recorder
+retains at most 524,288 distinct cross-references per session.
 
 ## License
 

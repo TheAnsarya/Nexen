@@ -195,8 +195,31 @@
 					</StackPanel>
 				</TabItem.Header>
 
+				<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
 				<StackPanel Margin="5">
-					<c:OptionSection Header="{l:Translate lblIntegrationSettings}" Margin="0">
+					<c:OptionSection Header="{l:Translate lblPansyExport}" Margin="0">
+						<StackPanel>
+							<CheckBox
+								IsChecked="{Binding Integration.PansyEnabled}"
+								Content="{l:Translate chkPansyEnabled}"
+							/>
+							<StackPanel Orientation="Horizontal" IsEnabled="{Binding Integration.PansyEnabled}">
+								<TextBlock VerticalAlignment="Center" Text="{l:Translate lblPansyAutoSaveMinutes}" />
+								<c:NexenNumericUpDown Value="{Binding Integration.PansyAutoSaveMinutes}" Minimum="0" Maximum="1440" />
+							</StackPanel>
+							<CheckBox
+								IsEnabled="{Binding Integration.PansyEnabled}"
+								IsChecked="{Binding Integration.PansySaveOnUnload}"
+								Content="{l:Translate chkPansySaveOnUnload}"
+							/>
+							<CheckBox
+								IsEnabled="{Binding Integration.PansyEnabled}"
+								IsChecked="{Binding Integration.PansyCompress}"
+								Content="{l:Translate chkPansyCompress}"
+							/>
+						</StackPanel>
+					</c:OptionSection>
+					<c:OptionSection Header="{l:Translate lblIntegrationSettings}">
 						<CheckBox
 							IsChecked="{Binding Integration.ResetLabelsOnImport}"
 							Content="{l:Translate chkResetLabelsOnImport}"
@@ -261,28 +284,6 @@
 							Margin="0 5 0 0"
 						/>
 					</c:OptionSection>
-					<c:OptionSection Header="{l:Translate lblPansyExport}">
-						<StackPanel>
-							<CheckBox
-								IsChecked="{Binding Integration.PansyEnabled}"
-								Content="{l:Translate chkPansyEnabled}"
-							/>
-							<StackPanel Orientation="Horizontal" IsEnabled="{Binding Integration.PansyEnabled}">
-								<TextBlock VerticalAlignment="Center" Text="{l:Translate lblPansyAutoSaveMinutes}" />
-								<c:NexenNumericUpDown Value="{Binding Integration.PansyAutoSaveMinutes}" Minimum="0" Maximum="1440" />
-							</StackPanel>
-							<CheckBox
-								IsEnabled="{Binding Integration.PansyEnabled}"
-								IsChecked="{Binding Integration.PansySaveOnUnload}"
-								Content="{l:Translate chkPansySaveOnUnload}"
-							/>
-							<CheckBox
-								IsEnabled="{Binding Integration.PansyEnabled}"
-								IsChecked="{Binding Integration.PansyCompress}"
-								Content="{l:Translate chkPansyCompress}"
-							/>
-						</StackPanel>
-					</c:OptionSection>
 					<c:OptionSection Header="{l:Translate lblSourceView}">
 						<StackPanel Orientation="Horizontal">
 							<TextBlock VerticalAlignment="Center" Text="{l:Translate lblTabSize}" />
@@ -290,6 +291,7 @@
 						</StackPanel>
 					</c:OptionSection>
 				</StackPanel>
+				</ScrollViewer>
 			</TabItem>
 
 			<TabItem IsEnabled="False" MinHeight="10">

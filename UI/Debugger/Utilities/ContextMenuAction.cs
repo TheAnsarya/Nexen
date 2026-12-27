@@ -755,6 +755,8 @@ namespace Nexen.Debugger.Utilities
 		LoadCdl,
 		[IconFile("SaveFloppy")]
 		SaveCdl,
+		[IconFile("SaveFloppy")]
+		SavePansy,
 
 		MoveProgramCounter,
 		RunToLocation,

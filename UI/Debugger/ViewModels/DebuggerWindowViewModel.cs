@@ -829,6 +829,23 @@ namespace Nexen.Debugger.ViewModels
 				ActionType = ActionType.Workspace,
 				SubActions = new() {
 					new ContextMenuAction() {
+						ActionType = ActionType.SavePansy,
+						IsEnabled = () => DebugApi.IsLightweightCdlActive(),
+						OnClick = async () => {
+							long gameGeneration = BackgroundPansyExporter.GameGeneration;
+							string name = EmuApi.GetRomInfo().GetRomName() + "." + FileDialogHelper.PansyExt;
+							string? filename = await FileDialogHelper.SaveFile(ConfigManager.DebuggerFolder, name, wnd, FileDialogHelper.PansyExt);
+							if(filename != null) {
+								try {
+									await Task.Run(() => BackgroundPansyExporter.ExportTo(filename, gameGeneration));
+								} catch(Exception ex) {
+									await NexenMsgBox.ShowException(ex);
+								}
+							}
+						}
+					},
+					new ContextMenuSeparator(),
+					new ContextMenuAction() {
 						ActionType = ActionType.ImportLabels,
 						Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.ImportLabels),
 						OnClick = async () => {

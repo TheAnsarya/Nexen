@@ -1,4 +1,6 @@
 using Nexen.Interop;
+using Nexen.Debugger.Integration;
+using Nexen.Debugger.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -24,16 +26,20 @@ namespace Nexen.Debugger.Labels
 		public List<PansyComment> Comments = new();
 		public List<PansyRegion> Regions = new();
 		public List<(uint From, uint To, byte Type)> CrossRefs = new();
+		public List<string> SourceFiles = new();
+		public List<PansySourceLocation> SourceMap = new();
 	}
 
 	public record PansySymbol(uint Address, byte Type, byte Flags, string Name);
 	public record PansyComment(uint Address, byte Type, string Text);
 	public record PansyRegion(uint Start, uint End, byte Type, byte Bank, string Name);
+	public record PansySourceLocation(uint Address, ushort FileIndex, ushort Line, ushort Column);
 
 	public static class PansyExporter
 	{
 		private const ushort FormatVersion = 0x0100;
 		private const ushort FlagCompressed = 1 << 0;
+		private const ushort FlagSourceMap = 1 << 1;
 		private const ushort FlagCrossRefs = 1 << 2;
 
 		private const uint SectionCodeDataMap = 1;
@@ -41,6 +47,7 @@ namespace Nexen.Debugger.Labels
 		private const uint SectionComments = 3;
 		private const uint SectionRegions = 4;
 		private const uint SectionCrossRefs = 6;
+		private const uint SectionSourceMap = 7;
 		private const uint SectionMetadata = 8;
 
 		//Symbol flag: address is in the label's own memory space (RAM, registers, ...) rather than a PRG ROM offset
@@ -97,7 +104,34 @@ namespace Nexen.Debugger.Labels
 			}
 
 			data.Regions.AddRange(GetRegions(consoleType, data.RomSize));
+			if(DebugWorkspaceManager.SymbolProvider is ISymbolProvider provider) {
+				CaptureSourceMap(data, provider, prgType);
+			}
 			return data;
+		}
+
+		public static void CaptureSourceMap(PansyData data, ISymbolProvider provider, MemoryType prgType)
+		{
+			foreach(SourceFileInfo file in provider.SourceFiles) {
+				ushort? fileIndex = null;
+				for(int line = 0; line < file.Data.Length; line++) {
+					AddressInfo? address = provider.GetLineAddress(file, line);
+					if(address == null || address.Value.Type != prgType || address.Value.Address < 0 || (uint)address.Value.Address >= data.RomSize) {
+						continue;
+					}
+					if(line >= ushort.MaxValue) {
+						throw new InvalidDataException("A Pansy source line exceeds the format limit.");
+					}
+					if(fileIndex == null) {
+						if(data.SourceFiles.Count >= ushort.MaxValue) {
+							throw new InvalidDataException("Too many Pansy source files.");
+						}
+						fileIndex = (ushort)data.SourceFiles.Count;
+						data.SourceFiles.Add(file.Name);
+					}
+					data.SourceMap.Add(new PansySourceLocation((uint)address.Value.Address, fileIndex.Value, (ushort)(line + 1), 1));
+				}
+			}
 		}
 
 		private static IEnumerable<PansyRegion> GetRegions(ConsoleType type, uint romSize)
@@ -136,6 +170,9 @@ namespace Nexen.Debugger.Labels
 			if(data.CrossRefs.Count > 0) {
 				sections.Add((SectionCrossRefs, BuildCrossRefs(data)));
 			}
+			if(data.SourceMap.Count > 0) {
+				sections.Add((SectionSourceMap, BuildSourceMap(data)));
+			}
 
 			ushort flags = 0;
 			if(compress) {
@@ -143,6 +180,9 @@ namespace Nexen.Debugger.Labels
 			}
 			if(data.CrossRefs.Count > 0) {
 				flags |= FlagCrossRefs;
+			}
+			if(data.SourceMap.Count > 0) {
+				flags |= FlagSourceMap;
 			}
 
 			var stored = sections.Select(s => {
@@ -208,9 +248,11 @@ namespace Nexen.Debugger.Labels
 		private static void WriteString(BinaryWriter w, string s)
 		{
 			byte[] bytes = Encoding.UTF8.GetBytes(s);
-			int len = Math.Min(bytes.Length, ushort.MaxValue);
-			w.Write((ushort)len);
-			w.Write(bytes, 0, len);
+			if(bytes.Length > ushort.MaxValue) {
+				throw new InvalidDataException("A Pansy string exceeds the format limit.");
+			}
+			w.Write((ushort)bytes.Length);
+			w.Write(bytes);
 		}
 
 		private static byte[] BuildSymbols(PansyData data)
@@ -261,12 +303,35 @@ namespace Nexen.Debugger.Labels
 		{
 			using MemoryStream ms = new();
 			using BinaryWriter w = new(ms);
-			foreach(var x in data.CrossRefs.OrderBy(x => x.From).ThenBy(x => x.To)) {
+			foreach(var x in data.CrossRefs.Distinct().OrderBy(x => x.From).ThenBy(x => x.To).ThenBy(x => x.Type)) {
 				w.Write(x.From);
 				w.Write(x.To);
 				w.Write(x.Type);
 			}
 			w.Flush();
+			return ms.ToArray();
+		}
+
+		private static byte[] BuildSourceMap(PansyData data)
+		{
+			if(data.SourceFiles.Count > ushort.MaxValue) {
+				throw new InvalidDataException("Too many Pansy source files.");
+			}
+			using MemoryStream ms = new();
+			using BinaryWriter w = new(ms);
+			w.Write((ushort)data.SourceFiles.Count);
+			foreach(string file in data.SourceFiles) {
+				WriteString(w, file);
+			}
+			foreach(PansySourceLocation source in data.SourceMap.OrderBy(s => s.Address).ThenBy(s => s.FileIndex).ThenBy(s => s.Line)) {
+				if(source.FileIndex >= data.SourceFiles.Count || source.Line == 0 || source.Column == 0 || source.Address >= data.RomSize) {
+					throw new InvalidDataException("Invalid Pansy source map entry.");
+				}
+				w.Write(source.Address);
+				w.Write(source.FileIndex);
+				w.Write(source.Line);
+				w.Write(source.Column);
+			}
 			return ms.ToArray();
 		}
 

@@ -69,6 +69,7 @@ private:
 	shared_ptr<ShortcutKeyHandler> _shortcutKeyHandler;
 	safe_ptr<Debugger> _debugger;
 	unique_ptr<LightweightCdlRecorder> _cdlRecorder;
+	std::mutex _cdlRecorderLock;
 	shared_ptr<SystemActionManager> _systemActionManager;
 
 	const unique_ptr<EmuSettings> _settings;
@@ -226,7 +227,7 @@ public:
 	//Lightweight (debugger-less) code/data logging used by background Pansy export
 	bool StartCdlRecorder();
 	void StopCdlRecorder();
-	bool IsCdlRecorderActive() { return !!_cdlRecorder; }
+	bool IsCdlRecorderActive();
 	uint32_t GetCdlRecorderData(uint8_t* dest, uint32_t maxLength);
 	uint32_t GetCdlRecorderXrefCount();
 	uint32_t GetCdlRecorderXrefs(uint32_t* fromTo, uint8_t* types, uint32_t maxCount);

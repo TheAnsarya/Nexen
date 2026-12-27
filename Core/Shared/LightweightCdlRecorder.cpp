@@ -34,14 +34,12 @@ void LightweightCdlRecorder::BuildOpcodeTable()
 
 	switch(_cpuType) {
 		case CpuType::Nes:
-			_maxInstrLength = 3;
 			set({ 0x20 }, 1);
 			set({ 0x4C, 0x6C }, 2);
 			setMasked(0x1F, 0x10, 3);
 			break;
 
 		case CpuType::Snes:
-			_maxInstrLength = 4;
 			set({ 0x20, 0xFC, 0x22 }, 1);
 			set({ 0x4C, 0x5C, 0x6C, 0x7C, 0xDC }, 2);
 			setMasked(0x1F, 0x10, 3);
@@ -49,7 +47,6 @@ void LightweightCdlRecorder::BuildOpcodeTable()
 			break;
 
 		case CpuType::Pce:
-			_maxInstrLength = 7;
 			set({ 0x20, 0x44 }, 1);
 			set({ 0x4C, 0x6C, 0x7C }, 2);
 			setMasked(0x1F, 0x10, 3);
@@ -57,7 +54,6 @@ void LightweightCdlRecorder::BuildOpcodeTable()
 			break;
 
 		case CpuType::Gameboy:
-			_maxInstrLength = 3;
 			set({ 0xCD, 0xC4, 0xCC, 0xD4, 0xDC }, 1);
 			setMasked(0xC7, 0xC7, 1);
 			set({ 0xC3, 0xC2, 0xCA, 0xD2, 0xDA, 0xE9 }, 2);
@@ -65,7 +61,6 @@ void LightweightCdlRecorder::BuildOpcodeTable()
 			break;
 
 		case CpuType::Sms:
-			_maxInstrLength = 4;
 			set({ 0xCD }, 1);
 			setMasked(0xC7, 0xC4, 1);
 			setMasked(0xC7, 0xC7, 1);
@@ -76,7 +71,6 @@ void LightweightCdlRecorder::BuildOpcodeTable()
 
 		default:
 			//GBA/WS: control flow can't be classified from a single opcode byte, only data cross-refs are recorded
-			_maxInstrLength = 0;
 			break;
 	}
 }
@@ -96,30 +90,45 @@ bool LightweightCdlRecorder::ResolveRom(uint32_t addr, uint32_t& romOffset)
 void LightweightCdlRecorder::AddXref(uint32_t from, uint32_t to, PansyXrefType type)
 {
 	uint64_t key = ((uint64_t)(from + 1) << 32) | to;
-	uint64_t hash = key * 0x9E3779B97F4A7C15ull;
+	uint64_t hash = (key ^ ((uint64_t)type * 0xD6E8FEB86659FD93ull)) * 0x9E3779B97F4A7C15ull;
 	uint32_t recentSlot = (uint32_t)(hash >> 52) & (RecentSize - 1);
-	if(_recentXrefs[recentSlot] == key) {
+	if(_recentXrefs[recentSlot] == key && _recentTypes[recentSlot] == (uint8_t)type) {
 		return;
 	}
 	_recentXrefs[recentSlot] = key;
+	_recentTypes[recentSlot] = (uint8_t)type;
 
 	uint32_t mask = XrefCapacity - 1;
 	uint32_t slot = (uint32_t)(hash >> 40) & mask;
 
-	while(_xrefKeys[slot] != 0) {
-		if(_xrefKeys[slot] == key) {
+	while(std::atomic_ref<uint64_t>(_xrefKeys[slot]).load(std::memory_order_relaxed) != 0) {
+		if(std::atomic_ref<uint64_t>(_xrefKeys[slot]).load(std::memory_order_relaxed) == key && _xrefTypes[slot] == (uint8_t)type) {
 			return;
 		}
 		slot = (slot + 1) & mask;
 	}
 
-	if(_xrefCount >= XrefMaxFill) {
+	if(_xrefCount.load(std::memory_order_relaxed) >= XrefMaxFill) {
 		return;
 	}
 
 	_xrefTypes[slot] = (uint8_t)type;
-	_xrefKeys[slot] = key;
-	_xrefCount++;
+	std::atomic_ref<uint64_t>(_xrefKeys[slot]).store(key, std::memory_order_release);
+	_xrefCount.fetch_add(1, std::memory_order_relaxed);
+}
+
+void LightweightCdlRecorder::AddFlags(uint32_t offset, uint8_t flags)
+{
+	auto value = std::atomic_ref<uint8_t>(_cdl[offset]);
+	value.store(value.load(std::memory_order_relaxed) | flags, std::memory_order_relaxed);
+}
+
+uint32_t LightweightCdlRecorder::NextCpuAddress(uint32_t addr)
+{
+	if(_cpuType == CpuType::Snes) {
+		return (addr & 0xFF0000) | ((addr + 1) & 0xFFFF);
+	}
+	return (addr + 1) & 0xFFFF;
 }
 
 void LightweightCdlRecorder::RecordRead(CpuType cpuType, uint32_t addr, uint32_t value, MemoryOperationType opType)
@@ -138,25 +147,28 @@ void LightweightCdlRecorder::RecordRead(CpuType cpuType, uint32_t addr, uint32_t
 
 			uint8_t flags = (uint8_t)CdlFlags::Code | PansyCdlFlags::Opcode;
 
-			//A jump/call/branch followed by an opcode fetch outside the instruction's own bytes is a taken transfer
-			if(_prevValid && _prevClass && (addr <= _prevCpuAddr || addr > _prevCpuAddr + _maxInstrLength)) {
+			//Operand fetches establish the sequential address, including short taken branches.
+			if(_prevValid && _prevClass && addr != _nextCpuAddr) {
 				PansyXrefType type = (PansyXrefType)_prevClass;
 				AddXref(_prevAbs, abs, type);
 				flags |= type == PansyXrefType::Jsr ? (uint8_t)CdlFlags::SubEntryPoint : (uint8_t)CdlFlags::JumpTarget;
 			}
 
-			_cdl[abs] |= flags;
+			AddFlags(abs, flags);
 			_prevValid = true;
-			_prevCpuAddr = addr;
+			_nextCpuAddr = NextCpuAddress(addr);
 			_prevAbs = abs;
 			_prevClass = _opClass[value & 0xFF];
 			break;
 		}
 
 		case MemoryOperationType::ExecOperand: {
+			if(_prevValid) {
+				_nextCpuAddr = NextCpuAddress(addr);
+			}
 			uint32_t abs;
 			if(ResolveRom(addr, abs)) {
-				_cdl[abs] |= (uint8_t)CdlFlags::Code;
+				AddFlags(abs, (uint8_t)CdlFlags::Code);
 			}
 			break;
 		}
@@ -164,7 +176,7 @@ void LightweightCdlRecorder::RecordRead(CpuType cpuType, uint32_t addr, uint32_t
 		case MemoryOperationType::Read: {
 			uint32_t abs;
 			if(ResolveRom(addr, abs)) {
-				_cdl[abs] |= (uint8_t)CdlFlags::Data;
+				AddFlags(abs, (uint8_t)CdlFlags::Data | PansyCdlFlags::Read);
 				if(_prevValid) {
 					AddXref(_prevAbs, abs, PansyXrefType::Read);
 				}
@@ -187,7 +199,9 @@ void LightweightCdlRecorder::RecordWrite(CpuType cpuType, uint32_t addr, MemoryO
 uint32_t LightweightCdlRecorder::CopyData(uint8_t* dest, uint32_t maxLength)
 {
 	uint32_t len = std::min(maxLength, _size);
-	memcpy(dest, _cdl.data(), len);
+	for(uint32_t i = 0; i < len; i++) {
+		dest[i] = std::atomic_ref<uint8_t>(_cdl[i]).load(std::memory_order_relaxed);
+	}
 	return len;
 }
 
@@ -195,7 +209,7 @@ uint32_t LightweightCdlRecorder::CopyXrefs(uint32_t* fromTo, uint8_t* types, uin
 {
 	uint32_t count = 0;
 	for(uint32_t i = 0; i < XrefCapacity && count < maxCount; i++) {
-		uint64_t key = _xrefKeys[i];
+		uint64_t key = std::atomic_ref<uint64_t>(_xrefKeys[i]).load(std::memory_order_acquire);
 		if(key != 0) {
 			fromTo[count * 2] = (uint32_t)(key >> 32) - 1;
 			fromTo[count * 2 + 1] = (uint32_t)key;
@@ -204,13 +218,4 @@ uint32_t LightweightCdlRecorder::CopyXrefs(uint32_t* fromTo, uint8_t* types, uin
 		}
 	}
 	return count;
-}
-
-void LightweightCdlRecorder::Reset()
-{
-	std::fill(_cdl.begin(), _cdl.end(), 0);
-	std::fill(_xrefKeys.begin(), _xrefKeys.end(), 0);
-	std::fill(std::begin(_recentXrefs), std::end(_recentXrefs), 0);
-	_xrefCount = 0;
-	_prevValid = false;
 }
