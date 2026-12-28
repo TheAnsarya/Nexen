@@ -459,6 +459,15 @@ bool SnesMemoryManager::IsRegister(uint32_t cpuAddress)
 	return handler == _registerHandlerA.get() || handler == _registerHandlerB.get();
 }
 
+AddressInfo SnesMemoryManager::GetRomAddressForRecording(uint32_t cpuAddress)
+{
+	IMemoryHandler* handler = _mappings.GetHandler(cpuAddress);
+	if(!handler || handler == _registerHandlerA.get() || handler == _registerHandlerB.get()) {
+		return { -1, MemoryType::None };
+	}
+	return handler->GetAbsoluteAddress(cpuAddress);
+}
+
 bool SnesMemoryManager::IsWorkRam(uint32_t cpuAddress)
 {
 	IMemoryHandler* handler = _mappings.GetHandler(cpuAddress);

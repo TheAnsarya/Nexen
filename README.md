@@ -80,6 +80,11 @@ require source files and a symbol provider loaded in the debugger, and include
 only mappings to PRG ROM. The recorder retains at most 524,288 distinct
 cross-references per session.
 
+For a repeatable uncapped throughput comparison, run
+`dotnet run --project Tests\PansyTests\PansyTests.csproj -c Debug -p:Platform=x64 -- <NexenCore.dll> <nes-rom> <snes-rom> --benchmark`.
+It alternates recording off/on for three samples each on both games and a
+synthetic NES RAM loop; compare runs on the same machine without concurrent builds.
+
 ## License
 
 Nexen's project code is available under the [Unlicense](LICENSE).

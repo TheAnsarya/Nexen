@@ -5,7 +5,9 @@
 #include "Core/Shared/MemoryType.h"
 
 class IConsole;
+class BaseMapper;
 class SnesCpu;
+class SnesMemoryManager;
 enum class MemoryOperationType;
 
 enum class PansyXrefType : uint8_t
@@ -47,7 +49,9 @@ private:
 	};
 
 	IConsole* _console;
+	BaseMapper* _nesMapper = nullptr;
 	SnesCpu* _snesCpu = nullptr;
+	SnesMemoryManager* _snesMemory = nullptr;
 	CpuType _cpuType;
 	MemoryType _cpuMemType;
 	MemoryType _prgRomType;

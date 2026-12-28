@@ -210,6 +210,21 @@ public:
 
 	void SetRegion(ConsoleRegion region);
 
+	__forceinline bool TryGetPrgRomOffset(uint16_t addr, uint32_t& offset) const
+	{
+		//Read live pages because mapper-specific raw mappings need not update page-type metadata.
+		uint8_t* page = _prgPages[addr >> 8];
+		if(addr < 0x2000 || !page) {
+			return false;
+		}
+		uintptr_t relative = reinterpret_cast<uintptr_t>(page) + (uint8_t)addr - reinterpret_cast<uintptr_t>(_prgRom);
+		if(relative >= _prgSize) {
+			return false;
+		}
+		offset = (uint32_t)relative;
+		return true;
+	}
+
 	__forceinline bool HasCpuClockHook() { return _hasCpuClockHook; }
 	virtual void ProcessCpuClock();
 	

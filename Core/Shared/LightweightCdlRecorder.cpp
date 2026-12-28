@@ -3,15 +3,18 @@
 #include "Core/Shared/Interfaces/IConsole.h"
 #include "Core/Shared/MemoryOperationType.h"
 #include "Core/Debugger/DebugUtilities.h"
+#include "Core/NES/NesConsole.h"
+#include "Core/NES/BaseMapper.h"
 #include "Core/SNES/SnesConsole.h"
 #include "Core/SNES/SnesCpu.h"
+#include "Core/SNES/SnesMemoryManager.h"
 
 LightweightCdlRecorder::LightweightCdlRecorder(IConsole* console, CpuType cpuType, MemoryType prgRomType, uint32_t prgRomSize)
 {
 	_cpuType = cpuType;
+	_prgRomType = prgRomType;
 	SetConsole(console);
 	_cpuMemType = DebugUtilities::GetCpuMemoryType(cpuType);
-	_prgRomType = prgRomType;
 	_size = prgRomSize;
 	_cdl.resize(prgRomSize);
 	_xrefKeys.resize(XrefCapacity);
@@ -44,7 +47,11 @@ LightweightCdlRecorder::~LightweightCdlRecorder()
 void LightweightCdlRecorder::SetConsole(IConsole* console)
 {
 	_console = console;
+	_nesMapper = console && _cpuType == CpuType::Nes && _prgRomType == MemoryType::NesPrgRom
+		? static_cast<NesConsole*>(console)->GetMapper() : nullptr;
 	_snesCpu = console && _cpuType == CpuType::Snes ? static_cast<SnesConsole*>(console)->GetCpu() : nullptr;
+	_snesMemory = console && _cpuType == CpuType::Snes && _prgRomType == MemoryType::SnesPrgRom
+		? static_cast<SnesConsole*>(console)->GetMemoryManager() : nullptr;
 }
 
 void LightweightCdlRecorder::BuildOpcodeTable()
@@ -108,8 +115,16 @@ void LightweightCdlRecorder::BuildOpcodeTable()
 bool LightweightCdlRecorder::ResolveRom(uint32_t addr, uint32_t& romOffset)
 {
 	//The mapping is resolved on every access (no cache) so bank switching is always handled correctly
-	AddressInfo rel = { (int32_t)addr, _cpuMemType };
-	AddressInfo abs = _console->GetAbsoluteAddress(rel);
+	if(_nesMapper) {
+		return _nesMapper->TryGetPrgRomOffset((uint16_t)addr, romOffset);
+	}
+	AddressInfo abs;
+	if(_snesMemory) {
+		abs = _snesMemory->GetRomAddressForRecording(addr);
+	} else {
+		AddressInfo rel = { (int32_t)addr, _cpuMemType };
+		abs = _console->GetAbsoluteAddress(rel);
+	}
 	if(abs.Type == _prgRomType && abs.Address >= 0 && (uint32_t)abs.Address < _size) {
 		romOffset = (uint32_t)abs.Address;
 		return true;
