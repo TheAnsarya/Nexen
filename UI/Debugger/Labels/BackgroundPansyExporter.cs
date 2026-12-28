@@ -27,6 +27,7 @@ namespace Nexen.Debugger.Labels
 		private static long _gameGeneration;
 		private static long _captureSequence;
 		private static readonly Dictionary<string, long> _savedSequences = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+		private static Task _pendingWrites = Task.CompletedTask;
 
 		public static long GameGeneration
 		{
@@ -116,47 +117,41 @@ namespace Nexen.Debugger.Labels
 
 		private static void OnBeforeGameUnload()
 		{
-			PansyData? data = null;
-			string romName;
-			bool compress;
-			long sequence = 0;
 			lock(_gate) {
-				romName = _romName;
-				compress = ConfigManager.Config.Debug.Integration.PansyCompress;
 				if(_gameActive && ConfigManager.Config.Debug.Integration.PansyEnabled && ConfigManager.Config.Debug.Integration.PansySaveOnUnload) {
-					data = Capture();
-					sequence = ++_captureSequence;
+					PansyData? data = Capture();
+					if(data != null) {
+						QueueSave(_romName, data, ConfigManager.Config.Debug.Integration.PansyCompress, ++_captureSequence);
+					}
 				}
 				_gameActive = false;
 				_gameGeneration++;
 				StopTimer();
-			}
-
-			if(data != null) {
-				Save(romName, data, compress, sequence);
 			}
 		}
 
 		/// <summary>Exports immediately (used by the timer and available for a manual export).</summary>
 		public static void ExportNow()
 		{
-			PansyData? data;
-			string romName;
-			bool compress;
-			long sequence;
 			lock(_gate) {
 				if(!_gameActive) {
 					return;
 				}
-				romName = _romName;
-				compress = ConfigManager.Config.Debug.Integration.PansyCompress;
-				data = Capture();
-				sequence = ++_captureSequence;
+				PansyData? data = Capture();
+				if(data != null) {
+					QueueSave(_romName, data, ConfigManager.Config.Debug.Integration.PansyCompress, ++_captureSequence);
+				}
 			}
+		}
 
-			if(data != null) {
-				Save(romName, data, compress, sequence);
+		/// <summary>Waits for automatic exports after the emulator has stopped.</summary>
+		public static void WaitForPendingExports()
+		{
+			Task pending;
+			lock(_gate) {
+				pending = _pendingWrites;
 			}
+			pending.GetAwaiter().GetResult();
 		}
 
 		/// <summary>Exports a snapshot to a user-selected path, reporting failures to the caller.</summary>
@@ -165,6 +160,7 @@ namespace Nexen.Debugger.Labels
 			PansyData data;
 			bool compress;
 			long sequence;
+			Task pending;
 			lock(_gate) {
 				if(!_gameActive || _gameGeneration != gameGeneration || !DebugApi.IsLightweightCdlActive()) {
 					throw new InvalidOperationException("Pansy recording is not active for the selected game.");
@@ -173,8 +169,10 @@ namespace Nexen.Debugger.Labels
 				data = PansyExporter.Capture(_consoleType, _romName)
 					?? throw new InvalidOperationException("Pansy recording is not active.");
 				sequence = ++_captureSequence;
+				pending = _pendingWrites;
 			}
 
+			pending.GetAwaiter().GetResult();
 			if(!WriteIfNewest(path, data, compress, sequence)) {
 				throw new InvalidOperationException("A newer Pansy snapshot has already been saved to this file.");
 			}
@@ -191,10 +189,17 @@ namespace Nexen.Debugger.Labels
 			}
 		}
 
-		private static void Save(string romName, PansyData data, bool compress, long sequence)
+		//Called under _gate so the queue follows capture order, even during game switches.
+		private static void QueueSave(string romName, PansyData data, bool compress, long sequence)
+		{
+			string path = Path.Combine(ConfigManager.DebuggerFolder, romName + ".pansy");
+			_pendingWrites = _pendingWrites.ContinueWith(_ => Save(path, data, compress, sequence),
+				CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+		}
+
+		private static void Save(string path, PansyData data, bool compress, long sequence)
 		{
 			try {
-				string path = Path.Combine(ConfigManager.DebuggerFolder, romName + ".pansy");
 				WriteIfNewest(path, data, compress, sequence);
 			} catch(Exception ex) {
 				ReportFailure("export", ex);
@@ -208,7 +213,7 @@ namespace Nexen.Debugger.Labels
 				if(_savedSequences.TryGetValue(path, out long saved) && saved > sequence) {
 					return false;
 				}
-				PansyExporter.WriteFile(path, data, compress);
+				PansyExporter.WriteFile(path, data, compress, true);
 				_savedSequences[path] = sequence;
 				return true;
 			}
@@ -217,6 +222,7 @@ namespace Nexen.Debugger.Labels
 		private static void ReportFailure(string operation, Exception ex)
 		{
 			Console.Error.WriteLine($"Pansy {operation} failed: {ex}");
+			Log.Error($"Pansy {operation} failed: {ex}");
 			Dispatcher.UIThread.Post(() => _ = NexenMsgBox.ShowException(new InvalidOperationException($"Pansy {operation} failed: {ex.Message}", ex)));
 		}
 	}

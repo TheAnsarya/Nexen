@@ -8,6 +8,25 @@
 			<Control ID="mnuTools">_Tools</Control>
 			<Control ID="mnuDebug">_Debug</Control>
 			<Control ID="mnuHelp">_Help</Control>
+			<Control ID="mnuFolders">Folders (open in file manager)</Control>
+			<Control ID="folderHome">Nexen data</Control>
+			<Control ID="folderGames">Games</Control>
+			<Control ID="folderSaves">Save data</Control>
+			<Control ID="folderSaveStates">Save states</Control>
+			<Control ID="folderScreenshots">Screenshots</Control>
+			<Control ID="folderVideos">Videos</Control>
+			<Control ID="folderAudio">Audio recordings</Control>
+			<Control ID="folderMovies">Movies</Control>
+			<Control ID="folderDebugger">Debugger</Control>
+			<Control ID="folderPansy">Pansy exports</Control>
+			<Control ID="folderCheats">Cheats</Control>
+			<Control ID="folderGameConfig">Game settings</Control>
+			<Control ID="folderFirmware">Firmware</Control>
+			<Control ID="folderBackups">Backups</Control>
+			<Control ID="folderHdPacks">HD packs</Control>
+			<Control ID="folderRecentGames">Recent games</Control>
+			<Control ID="folderSatellaview">Satellaview</Control>
+			<Control ID="folderTests">Tests</Control>
 		</Form>
 		<Form ID="StateGrid">
 			<Control ID="filterAll">All</Control>

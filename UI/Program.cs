@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Nexen.Interop;
+using Nexen.Debugger.Labels;
 
 namespace Nexen
 {
@@ -88,6 +89,7 @@ namespace Nexen
 			if(instance.FirstInstance) {
 				Program.CommandLineArgs = (string[])args.Clone();
 				BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, ShutdownMode.OnMainWindowClose);
+				BackgroundPansyExporter.WaitForPendingExports();
 			}
 
 			Log.CloseAndFlush();

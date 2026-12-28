@@ -244,21 +244,14 @@ namespace Nexen.Interop
 			if(max == 0) {
 				return Array.Empty<(UInt32, UInt32)>();
 			}
-			max += 1024;
-			while(true) {
-				UInt32[] addresses = new UInt32[max];
-				UInt32[] states = new UInt32[max];
-				UInt32 count = GetLightweightSnesStates(addresses, states, max);
-				if(count == max) {
-					max = Math.Min(max * 2, (1u << 24) + 1);
-					continue;
-				}
-				var result = new (UInt32, UInt32)[count];
-				for(int i = 0; i < count; i++) {
-					result[i] = (addresses[i], states[i]);
-				}
-				return result;
+			UInt32[] addresses = new UInt32[max];
+			UInt32[] states = new UInt32[max];
+			UInt32 count = GetLightweightSnesStates(addresses, states, max);
+			var result = new (UInt32, UInt32)[count];
+			for(int i = 0; i < count; i++) {
+				result[i] = (addresses[i], states[i]);
 			}
+			return result;
 		}
 
 		[DllImport(DllPath)] public static extern Int32 GetMemorySize(MemoryType type);

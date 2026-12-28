@@ -8,13 +8,17 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Nexen.Config;
 using Nexen.Config.Shortcuts;
 using Nexen.Debugger.Labels;
 using Nexen.Debugger.Integration;
+using Nexen.Debugger.Utilities;
 using Nexen.Interop;
+using Nexen.Utilities;
+using Nexen.ViewModels;
 
 static void Require(bool condition, string message)
 {
@@ -32,6 +36,24 @@ static double MeasureFps(int ms, CpuType cpuType = CpuType.Nes)
 	return (end - start) / sw.Elapsed.TotalSeconds;
 }
 
+static byte[] ReadSection(byte[] file, uint type)
+{
+	int entry = Enumerable.Range(0, (int)BitConverter.ToUInt32(file, 24))
+		.Select(i => 32 + i * 16).Single(i => BitConverter.ToUInt32(file, i) == type);
+	int offset = (int)BitConverter.ToUInt32(file, entry + 4);
+	int stored = (int)BitConverter.ToUInt32(file, entry + 8);
+	int size = (int)BitConverter.ToUInt32(file, entry + 12);
+	using MemoryStream input = new(file, offset, stored);
+	if(stored == size) {
+		return input.ToArray();
+	}
+	using DeflateStream deflate = new(input, CompressionMode.Decompress);
+	using MemoryStream output = new();
+	deflate.CopyTo(output);
+	Require(output.Length == size, "Decompressed section size");
+	return output.ToArray();
+}
+
 if(args.Length < 2 || args.Length > 3) {
 	Console.Error.WriteLine("Usage: PansyTests <NexenCore.dll> <nes rom> [snes rom]");
 	return 2;
@@ -47,6 +69,21 @@ try {
 	EmuApi.InitializeEmu(root, IntPtr.Zero, IntPtr.Zero, true, true, true, true);
 	EmuApi.InitDll();
 	try {
+		typeof(MainMenuViewModel).Assembly.GetType("Nexen.Localization.ResourceHelper")!
+			.GetMethod("LoadResources", BindingFlags.Public | BindingFlags.Static)!.Invoke(null, null);
+		MainMenuViewModel menu = new MainWindowViewModel().MainMenu;
+		typeof(MainMenuViewModel).GetMethod("InitOptionsMenu", BindingFlags.NonPublic | BindingFlags.Instance)!
+			.Invoke(menu, new object?[] { null });
+		var folderMenu = menu.OptionsMenuItems.OfType<MainMenuAction>().Single(a => a.Name == "Folders (open in file manager)");
+		string[] folderNames = folderMenu.SubActions!.OfType<MainMenuAction>().Select(a => a.Name).ToArray();
+		Require(folderNames.Contains("Pansy exports") && folderNames.Contains("Save states") && folderNames.Contains("Games")
+			&& folderNames.Contains("Firmware") && folderNames.Contains("Nexen data"), "Folder menu contains the data folders");
+		ConfigManager.Config.Preferences.OverrideGameFolder = true;
+		ConfigManager.Config.Preferences.GameFolder = root;
+		Require((string?)typeof(MainMenuViewModel).GetMethod("GetGameFolder", BindingFlags.NonPublic | BindingFlags.Static)!
+			.Invoke(null, null) == root, "Folder menu respects the configured games folder");
+		ConfigManager.Config.Preferences.OverrideGameFolder = false;
+
 		Require(EmuApi.LoadRom(args[1]), "Load ROM");
 		new EmulationConfig { EmulationSpeed = 0 }.ApplyConfig();
 		Thread.Sleep(500);
@@ -58,9 +95,23 @@ try {
 		Require(DebugApi.IsLightweightCdlActive(), "Recorder is active");
 		double on = MeasureFps(4000);
 
+		DebugWorkspace savedWorkspace = new() {
+			WorkspaceByCpu = new() {
+				[CpuType.Nes] = new CpuDebugWorkspace {
+					Labels = new() { new CodeLabel { Address = 10, MemoryType = MemoryType.NesPrgRom, Label = "PersistedLabel", Comment = "Saved comment" } }
+				}
+			}
+		};
+		string workspacePath = Path.Combine(ConfigManager.DebuggerFolder, EmuApi.GetRomInfo().GetRomName() + ".json");
+		File.WriteAllText(workspacePath, JsonSerializer.Serialize(savedWorkspace, typeof(DebugWorkspace), NexenSerializerContext.Default));
+		Stopwatch captureTime = Stopwatch.StartNew();
 		PansyData? data = PansyExporter.Capture(ConsoleType.Nes, "test");
+		captureTime.Stop();
 		Require(data != null, "Capture returned data");
-		int code = data!.CodeDataMap.Count(b => (b & 1) != 0);
+		Require(data!.Symbols.Any(s => s.Address == 10 && s.Name == "PersistedLabel") &&
+			data.Comments.Any(c => c.Address == 10 && c.Text == "Saved comment"),
+			"Capture saved labels and comments without opening the debugger");
+		int code = data.CodeDataMap.Count(b => (b & 1) != 0);
 		int opcodes = data.CodeDataMap.Count(b => (b & 0x10) != 0);
 		int dataBytes = data.CodeDataMap.Count(b => (b & 2) != 0);
 		int subEntries = data.CodeDataMap.Count(b => (b & 8) != 0);
@@ -72,6 +123,7 @@ try {
 		int writes = data.CrossRefs.Count(x => x.Type == 5);
 		Console.WriteLine($"ROM size={data.RomSize} crc={data.RomCrc32:X8} code={code} opcodes={opcodes} data={dataBytes} subEntry={subEntries} jumpTarget={jumpTargets}");
 		Console.WriteLine($"xrefs jsr={jsr} jmp={jmp} branch={branch} read={reads} write={writes}");
+		Console.WriteLine($"NES snapshot: {captureTime.Elapsed.TotalMilliseconds:F1} ms");
 
 		Require(code > 100 && opcodes > 50, "Code recorded");
 		Require(opcodes <= code, "Opcode bytes are a subset of code bytes");
@@ -90,7 +142,9 @@ try {
 
 		foreach(bool compress in new[] { false, true }) {
 			string path = Path.Combine(root, compress ? "c.pansy" : "u.pansy");
+			Stopwatch writeTime = Stopwatch.StartNew();
 			PansyExporter.WriteFile(path, data, compress);
+			writeTime.Stop();
 			byte[] file = File.ReadAllBytes(path);
 			Require(System.Text.Encoding.ASCII.GetString(file, 0, 5) == "PANSY", "Magic");
 			Require(BitConverter.ToUInt16(file, 8) == 0x0100, "Version");
@@ -127,11 +181,16 @@ try {
 				}
 			}
 			Require(sawCdm && sawXrefs, "CDM and cross-ref sections present");
-			Console.WriteLine($"{(compress ? "compressed" : "raw")} pansy: {file.Length} bytes");
+			Console.WriteLine($"{(compress ? "compressed" : "raw")} pansy: {file.Length} bytes, write {writeTime.Elapsed.TotalMilliseconds:F1} ms");
 		}
 
 		//Recorder keeps working with the debugger attached
 		DebugApi.InitializeDebugger();
+		DebugWorkspaceManager.Load();
+		LabelManager.SetLabel(11, MemoryType.NesPrgRom, "LiveLabel", "Live comment");
+		PansyData liveData = PansyExporter.Capture(ConsoleType.Nes, "test")!;
+		Require(liveData.Symbols.Any(s => s.Address == 11 && s.Name == "LiveLabel"), "Capture unsaved live labels");
+		DebugWorkspaceManager.Save(true);
 		Thread.Sleep(500);
 		Require(DebugApi.IsLightweightCdlActive(), "Recorder survives debugger start");
 		DebugApi.ReleaseDebugger();
@@ -152,11 +211,43 @@ try {
 		BackgroundPansyExporter.ExportTo(manualPath, gameGeneration);
 		Require(File.ReadAllBytes(manualPath).AsSpan(0, 5).SequenceEqual("PANSY"u8), "Manual export writes a Pansy file");
 		string autoPath = Path.Combine(ConfigManager.DebuggerFolder, EmuApi.GetRomInfo().GetRomName() + ".pansy");
+		PansyData previous = new() {
+			Platform = data.Platform, RomSize = data.RomSize, RomCrc32 = data.RomCrc32,
+			CodeDataMap = new byte[data.CodeDataMap.Length],
+			Symbols = new() { new PansySymbol(123, 1, 0, "PreviousSessionLabel") }
+		};
+		previous.CodeDataMap[^1] = 0x80;
+		PansyExporter.WriteFile(autoPath, previous, true);
 		BackgroundPansyExporter.ExportNow();
-		Require(File.ReadAllBytes(autoPath).AsSpan(0, 5).SequenceEqual("PANSY"u8), "Scheduled export callback writes a Pansy file");
+		BackgroundPansyExporter.WaitForPendingExports();
+		byte[] merged = File.ReadAllBytes(autoPath);
+		Require(merged.AsSpan(0, 5).SequenceEqual("PANSY"u8), "Scheduled export callback writes a Pansy file");
+		Require((ReadSection(merged, 1)[^1] & 0x80) != 0 &&
+			System.Text.Encoding.UTF8.GetString(ReadSection(merged, 2)).Contains("PreviousSessionLabel"),
+			"Automatic exports retain earlier session code flags and labels");
 		File.Delete(autoPath);
-		BackgroundPansyExporter.ProcessNotification(new NotificationEventArgs { NotificationType = ConsoleNotificationType.BeforeGameUnload });
-		Require(File.ReadAllBytes(autoPath).AsSpan(0, 5).SequenceEqual("PANSY"u8), "Unload export writes a Pansy file");
+		object fileLock = typeof(BackgroundPansyExporter).GetField("_fileLock", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+		Task unload;
+		bool returnedWithoutWriter;
+		lock(fileLock) {
+			unload = Task.Run(() => BackgroundPansyExporter.ProcessNotification(new NotificationEventArgs { NotificationType = ConsoleNotificationType.BeforeGameUnload }));
+			returnedWithoutWriter = unload.Wait(5000);
+			if(returnedWithoutWriter) {
+				savedWorkspace.WorkspaceByCpu[CpuType.Nes].Labels.Add(new CodeLabel {
+					Address = 12, MemoryType = MemoryType.NesPrgRom, Label = "NextSessionLabel"
+				});
+				File.WriteAllText(workspacePath, JsonSerializer.Serialize(savedWorkspace, typeof(DebugWorkspace), NexenSerializerContext.Default));
+				BackgroundPansyExporter.ProcessNotification(new NotificationEventArgs { NotificationType = ConsoleNotificationType.GameLoaded });
+				BackgroundPansyExporter.ProcessNotification(new NotificationEventArgs { NotificationType = ConsoleNotificationType.BeforeGameUnload });
+			}
+		}
+		unload.GetAwaiter().GetResult();
+		Require(returnedWithoutWriter, "Unload does not wait for the Pansy writer");
+		BackgroundPansyExporter.WaitForPendingExports();
+		byte[] afterSwitch = File.ReadAllBytes(autoPath);
+		string switchedSymbols = System.Text.Encoding.UTF8.GetString(ReadSection(afterSwitch, 2));
+		Require(switchedSymbols.Contains("LiveLabel") && switchedSymbols.Contains("NextSessionLabel"),
+			"Queued game-switch snapshots are saved and merged in order");
 		bool rejectedStaleGame = false;
 		try {
 			BackgroundPansyExporter.ExportTo(manualPath, gameGeneration);
@@ -170,6 +261,25 @@ try {
 		BackgroundPansyExporter.ProcessNotification(new NotificationEventArgs { NotificationType = ConsoleNotificationType.BeforeGameUnload });
 		Require(!File.Exists(autoPath), "Unload export respects the disabled setting");
 
+		byte[] mismatched = (byte[])merged.Clone();
+		mismatched[20] ^= 1;
+		File.WriteAllBytes(autoPath, mismatched);
+		TextWriter originalError = Console.Error;
+		using(StringWriter errors = new()) {
+			try {
+				Console.SetError(errors);
+				BackgroundPansyExporter.ProcessNotification(new NotificationEventArgs { NotificationType = ConsoleNotificationType.GameLoaded });
+				BackgroundPansyExporter.ExportNow();
+				BackgroundPansyExporter.WaitForPendingExports();
+			} finally {
+				Console.SetError(originalError);
+			}
+			Require(errors.ToString().Contains("Pansy export failed") && File.ReadAllBytes(autoPath).SequenceEqual(mismatched),
+				"Background export reports a mismatched file without overwriting it");
+		}
+		BackgroundPansyExporter.ProcessNotification(new NotificationEventArgs { NotificationType = ConsoleNotificationType.BeforeGameUnload });
+		File.Delete(autoPath);
+
 		DebugApi.StopLightweightCdl();
 		Require(!DebugApi.IsLightweightCdlActive(), "Recorder stopped");
 		double off2 = MeasureFps(4000);
@@ -178,7 +288,21 @@ try {
 
 		//Unloading a game while recording must not crash
 		Require(DebugApi.StartLightweightCdl(), "Restart recorder");
-		EmuApi.Stop();
+		integration.PansySaveOnUnload = true;
+		BackgroundPansyExporter.ProcessNotification(new NotificationEventArgs { NotificationType = ConsoleNotificationType.GameLoaded });
+		Task drain;
+		using ManualResetEventSlim drainStarted = new();
+		lock(fileLock) {
+			BackgroundPansyExporter.ProcessNotification(new NotificationEventArgs { NotificationType = ConsoleNotificationType.BeforeGameUnload });
+			EmuApi.Stop();
+			drain = Task.Run(() => {
+				drainStarted.Set();
+				BackgroundPansyExporter.WaitForPendingExports();
+			});
+			Require(drainStarted.Wait(5000) && !drain.Wait(250), "Shutdown waits for the blocked pending export");
+		}
+		drain.GetAwaiter().GetResult();
+		Require(File.Exists(autoPath), "Queued snapshot survives native teardown and shutdown drain");
 		Require(!DebugApi.IsLightweightCdlActive(), "Recorder released with the game");
 
 		Console.WriteLine("Testing NES fixtures");
@@ -196,6 +320,8 @@ try {
 		Require(DebugApi.StartLightweightCdl(), "Start fixture recorder");
 		Thread.Sleep(500);
 		PansyData fixtureData = PansyExporter.Capture(ConsoleType.Nes, "fixture")!;
+		Require(!fixtureData.Symbols.Any(s => s.Name == "LiveLabel" || s.Name == "PersistedLabel"),
+			"Do not export another game's labels");
 		Require(fixtureData.CrossRefs.Contains((2u, 5u, (byte)3)), "Record a short forward branch");
 		Require((fixtureData.CodeDataMap[0] & 0x40) != 0, "Record ROM data reads in Pansy map");
 		Parallel.For(0, 8, _ => {
@@ -256,10 +382,61 @@ try {
 				"Source-map address and location");
 		}
 
+		Console.WriteLine("Testing safe Pansy session merging");
+		string mergePath = Path.Combine(root, "merge.pansy");
+		PansyData oldSession = new() {
+			Platform = 2, RomSize = 32, RomCrc32 = 123, CodeDataMap = new byte[32],
+			SourceFiles = new() { "old.asm" }, SourceMap = new() { new PansySourceLocation(5, 0, 2, 1) },
+			CpuStates = new() { new PansyCpuState(0x8000, 3, 0, 0, 1) },
+			CrossRefs = new() { (1, 2, 1) }
+		};
+		PansyData newSession = new() {
+			Platform = 2, RomSize = 32, RomCrc32 = 123, CodeDataMap = new byte[32],
+			SourceFiles = new() { "new.asm" }, SourceMap = new() { new PansySourceLocation(6, 0, 3, 1) },
+			CpuStates = new() { new PansyCpuState(0x8000, 0, 1, 2, 0) },
+			CrossRefs = new() { (3, 4, 2) }
+		};
+		PansyExporter.WriteFile(mergePath, oldSession, true);
+		PansyExporter.WriteFile(mergePath, newSession, false, true);
+		byte[] mergedSessions = File.ReadAllBytes(mergePath);
+		Require(ReadSection(mergedSessions, 9).Length == 18 && ReadSection(mergedSessions, 6).Length == 18,
+			"Merging preserves CPU states and cross-references from both sessions");
+		using(var reader = new BinaryReader(new MemoryStream(ReadSection(mergedSessions, 7)))) {
+			Require(reader.ReadUInt16() == 2, "Merged source map has both files");
+			Require(System.Text.Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadUInt16())) == "old.asm" &&
+				System.Text.Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadUInt16())) == "new.asm", "Merged source filenames");
+			Require(reader.ReadUInt32() == 5 && reader.ReadUInt16() == 0 && reader.ReadUInt16() == 2 && reader.ReadUInt16() == 1 &&
+				reader.ReadUInt32() == 6 && reader.ReadUInt16() == 1 && reader.ReadUInt16() == 3 && reader.ReadUInt16() == 1,
+				"Merged source entries reference the correct files");
+		}
+		foreach(string problem in new[] { "mismatch", "unknown", "truncated" }) {
+			byte[] invalid = (byte[])mergedSessions.Clone();
+			if(problem == "mismatch") {
+				invalid[20] ^= 1;
+			} else if(problem == "unknown") {
+				BitConverter.GetBytes(0xFEu).CopyTo(invalid, 32);
+			} else {
+				Array.Resize(ref invalid, invalid.Length - 1);
+			}
+			File.WriteAllBytes(mergePath, invalid);
+			bool refused = false;
+			try {
+				PansyExporter.WriteFile(mergePath, oldSession, false, true);
+			} catch(InvalidDataException) {
+				refused = true;
+			}
+			Require(refused && File.ReadAllBytes(mergePath).SequenceEqual(invalid),
+				$"Refuse {problem} existing Pansy files without changing them");
+		}
+
 		Console.WriteLine("Testing SNES CPU-state capture");
 		byte[] snesRom = new byte[32768];
-		byte[] snesCode = { 0x38, 0xFB, 0x18, 0xFB, 0xC2, 0x30, 0xA9, 0x34, 0x12, 0x5B, 0xE2, 0x30, 0xA9, 0x5A, 0x48, 0xAB, 0x4C, 0x00, 0x80 };
+		byte[] snesCode = { 0x38, 0xFB, 0x18, 0xFB, 0xC2, 0x30, 0xA9, 0x34, 0x12, 0x5B, 0xE2, 0x30, 0xA9, 0x5A, 0x48, 0xAB, 0x4C, 0x00, 0x81 };
 		snesCode.CopyTo(snesRom, 0);
+		Array.Fill(snesRom, (byte)0xEA, 0x100, 0x500);
+		snesRom[0x600] = 0x4C;
+		snesRom[0x601] = 0x00;
+		snesRom[0x602] = 0x80;
 		System.Text.Encoding.ASCII.GetBytes("NEXEN TEST ROM       ").CopyTo(snesRom, 0x7FC0);
 		snesRom[0x7FD5] = 0x20;
 		snesRom[0x7FD7] = 5;
@@ -274,10 +451,15 @@ try {
 		PansyData? snesData = null;
 		Require(SpinWait.SpinUntil(() => {
 			snesData = PansyExporter.Capture(ConsoleType.Snes, "snes");
-			return snesData != null && snesData.CpuStates.Any(s => s.Address == 0x8002 && s.Mode == 1 && s.Flags == 3)
+			return snesData != null && snesData.CpuStates.Count > 1024 && snesData.CpuStates.Any(s => s.Address == 0x8002 && s.Mode == 1 && s.Flags == 3)
 				&& snesData.CpuStates.Any(s => s.Address == 0x8006 && s.Mode == 0 && s.Flags == 0)
-				&& snesData.CpuStates.Any(s => s.Address == 0x8010 && s.DataBank == 0x5A && s.DirectPage == 0x1234);
+				&& snesData.CpuStates.Any(s => s.Address == 0x8010 && s.DataBank == 0x5A && s.DirectPage == 0x1234)
+				&& snesData.CpuStates.Any(s => s.Address == 0x8000 && s.Mode == 0)
+				&& snesData.CpuStates.Any(s => s.Address == 0x8000 && s.Mode == 1);
 		}, 5000), "Record SNES emulation/native modes, register widths, data bank and direct page");
+		Require(snesData!.CpuStates.Any(s => s.Address == 0x8000 && s.Mode == 0) &&
+			snesData.CpuStates.Any(s => s.Address == 0x8000 && s.Mode == 1),
+			"Preserve distinct SNES states observed at the same address");
 		foreach(bool compress in new[] { false, true }) {
 			byte[] snesFile = PansyExporter.Write(snesData!, compress);
 			Require((BitConverter.ToUInt16(snesFile, 10) & 0x10) != 0, "SNES CPU-state header flag");

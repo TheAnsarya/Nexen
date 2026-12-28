@@ -444,7 +444,55 @@ namespace Nexen.ViewModels
 				new MainMenuAction() {
 					ActionType = ActionType.Preferences,
 					OnClick = () => OpenConfig(wnd, ConfigWindowTab.Preferences)
+				},
+				new MainMenuAction() {
+					ActionType = ActionType.Custom,
+					DynamicText = () => ResourceHelper.GetViewLabel("MainMenuView", "mnuFolders"),
+					DynamicIcon = () => "Folder",
+					SubActions = new List<object>() {
+						GetFolderMenuItem("folderHome", () => ConfigManager.HomeFolder),
+						GetFolderMenuItem("folderGames", () => GetGameFolder() ?? throw new DirectoryNotFoundException("No game folder is available."), () => GetGameFolder() != null),
+						GetFolderMenuItem("folderSaves", () => ConfigManager.SaveFolder),
+						GetFolderMenuItem("folderSaveStates", () => ConfigManager.SaveStateFolder),
+						GetFolderMenuItem("folderScreenshots", () => ConfigManager.ScreenshotFolder),
+						GetFolderMenuItem("folderVideos", () => ConfigManager.AviFolder),
+						GetFolderMenuItem("folderAudio", () => ConfigManager.WaveFolder),
+						GetFolderMenuItem("folderMovies", () => ConfigManager.MovieFolder),
+						GetFolderMenuItem("folderDebugger", () => ConfigManager.DebuggerFolder),
+						GetFolderMenuItem("folderPansy", () => ConfigManager.DebuggerFolder),
+						GetFolderMenuItem("folderCheats", () => ConfigManager.CheatFolder),
+						GetFolderMenuItem("folderGameConfig", () => ConfigManager.GameConfigFolder),
+						GetFolderMenuItem("folderFirmware", () => ConfigManager.FirmwareFolder),
+						GetFolderMenuItem("folderBackups", () => ConfigManager.BackupFolder),
+						GetFolderMenuItem("folderHdPacks", () => ConfigManager.HdPackFolder),
+						GetFolderMenuItem("folderRecentGames", () => ConfigManager.RecentGamesFolder),
+						GetFolderMenuItem("folderSatellaview", () => ConfigManager.SatellaviewFolder),
+						GetFolderMenuItem("folderTests", () => ConfigManager.TestFolder)
+					}
 				}
+			};
+		}
+
+		private static string? GetGameFolder()
+		{
+			PreferencesConfig preferences = ConfigManager.Config.Preferences;
+			string? path = preferences.OverrideGameFolder && Directory.Exists(preferences.GameFolder)
+				? preferences.GameFolder
+				: ConfigManager.Config.RecentFiles.Items.FirstOrDefault()?.RomFile.Folder;
+			return Directory.Exists(path) ? path : null;
+		}
+
+		private static MainMenuAction GetFolderMenuItem(string label, Func<string> getPath, Func<bool>? isEnabled = null)
+		{
+			return new MainMenuAction() {
+				ActionType = ActionType.Custom,
+				DynamicText = () => ResourceHelper.GetViewLabel("MainMenuView", label),
+				IsEnabled = isEnabled,
+				OnClick = () => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo() {
+					FileName = getPath() + Path.DirectorySeparatorChar,
+					UseShellExecute = true,
+					Verb = "open"
+				})
 			};
 		}
 

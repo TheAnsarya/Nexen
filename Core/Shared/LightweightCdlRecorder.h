@@ -27,9 +27,10 @@ namespace PansyCdlFlags
 //Records the data needed for a Pansy export for the main CPU without requiring the debugger:
 //  - code/data/opcode/jump-target/sub-entry flags for every PRG ROM byte
 //  - cross references (jsr/jmp/branch, ROM reads, memory writes)
+//  - SNES CPU state at executed ROM opcode addresses
 //Only active when explicitly started: when inactive the Emulator hooks cost a single null check.
 //All Record* methods run on the emulation thread only; snapshots may be slightly stale.
-//All ROM addresses are PRG ROM offsets. Write cross-refs use the CPU address of the written location.
+//ROM addresses are PRG ROM offsets except SNES CPU states. Write cross-refs use CPU addresses.
 class LightweightCdlRecorder
 {
 private:
@@ -38,6 +39,12 @@ private:
 	static constexpr uint32_t SnesStatePageShift = 10;
 	static constexpr uint32_t SnesStatePageSize = 1 << SnesStatePageShift;
 	static constexpr uint32_t SnesStatePageCount = 1 << (24 - SnesStatePageShift);
+	static constexpr uint32_t SnesStateBlockSize = 1024;
+	struct SnesStateBlock {
+		uint32_t Addresses[SnesStateBlockSize];
+		uint32_t States[SnesStateBlockSize];
+		atomic<SnesStateBlock*> Next = nullptr;
+	};
 
 	IConsole* _console;
 	SnesCpu* _snesCpu = nullptr;
@@ -47,6 +54,9 @@ private:
 	uint32_t _size;
 	vector<uint8_t> _cdl;
 	unique_ptr<atomic<uint32_t*>[]> _snesStatePages;
+	unordered_set<uint64_t> _snesStates;
+	SnesStateBlock* _snesStateHead = nullptr;
+	SnesStateBlock* _snesStateTail = nullptr;
 	atomic<uint32_t> _snesStateCount = 0;
 
 	//Opcode class table (0 = none, 1 = jsr/call, 2 = jmp, 3 = branch), indexed by opcode byte

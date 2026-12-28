@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Nexen.Debugger.Utilities
@@ -19,7 +20,14 @@ namespace Nexen.Debugger.Utilities
 		private static DebugWorkspace? _workspace = null;
 		private static RomInfo _romInfo = new();
 		private static string _path = "";
+		private static RomInfo? _loadedRom;
 		public static ISymbolProvider? SymbolProvider { get; private set; }
+
+		public static bool IsLoadedFor(RomInfo rom)
+		{
+			RomInfo? loaded = Volatile.Read(ref _loadedRom);
+			return loaded != null && loaded.RomPath == rom.RomPath && loaded.PatchPath == rom.PatchPath;
+		}
 
 		public static event EventHandler? SymbolProviderChanged;
 
@@ -56,6 +64,7 @@ namespace Nexen.Debugger.Utilities
 				Save();
 			}
 
+			Volatile.Write(ref _loadedRom, null);
 			_romInfo = EmuApi.GetRomInfo();
 			_path = Path.Combine(ConfigManager.DebuggerFolder, _romInfo.GetRomName() + ".json");
 
@@ -112,6 +121,7 @@ namespace Nexen.Debugger.Utilities
 				}
 			}
 			LabelManager.ResumeEvents();
+			Volatile.Write(ref _loadedRom, _romInfo);
 			SymbolProviderChanged?.Invoke(null, EventArgs.Empty);
 		}
 
@@ -247,6 +257,7 @@ namespace Nexen.Debugger.Utilities
 		{
 			_workspace?.Save(_path, _romInfo.CpuTypes);
 			if(releaseWorkspace) {
+				Volatile.Write(ref _loadedRom, null);
 				_workspace = null;
 			}
 		}

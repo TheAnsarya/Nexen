@@ -51,25 +51,34 @@ file (`<rom name>.pansy`, saved in the Debugger folder) while you play. It
 contains the code/data map (CDL with opcode, jump-target and sub-entry flags),
 cross-references (jsr/jmp/branch/read/write), labels, comments, memory regions,
 available source mappings from the debugger's loaded symbol provider, and metadata.
+Saved debugger workspace labels and comments are included even when the
+debugger is closed. Use Settings > Folders > Pansy exports to open their folder.
 
 Configure it at the top of Debugger Settings > Integration: enable/disable,
 auto-save interval in minutes (0 disables periodic saves), save on unload, and
 compression. Save on unload is independent of the periodic interval.
 While recording is enabled, use Debugger > Workspace > Save Pansy data as...
 to export to a chosen file.
-It is off by default. When off, the emulation hot path costs a single null
-check; when on, recording runs inline (roughly 15% in an uncapped benchmark).
-Periodic and manual file exports run on background threads; the unload export
-runs synchronously before the game is released.
+It is off by default. When off, supported CPU hooks perform a null check;
+when on, recording runs inline and has measurable uncapped performance overhead.
+Snapshots are captured before a game unloads; serialization, merging,
+compression and file writes run in the background. Normal application shutdown
+waits for queued exports. Snapshot capture and recording still take time.
+Exports merge supported sections from existing matching Pansy files, retaining
+earlier observations. An incompatible, malformed, or unsupported existing file
+is left unchanged and an error is reported instead of discarding its data.
 
 Limitations: only the main CPU is recorded; GBA/WS record no control-flow
 cross-references, and GBA ARM/THUMB state, data types and bookmarks are not
 exported. SNES CPU state is recorded at executed PRG ROM opcode CPU addresses;
-only the latest state at each CPU address is retained, including across bank
-switches, so differing execution contexts are not preserved. Source mappings
+its M/X flags are needed to decode variable-width instructions, and its data
+bank and direct page help resolve memory references. Distinct states observed at
+the same CPU address are retained, but the file does not identify their bank
+mapping or select a context; consumers such as Peony may use only one state per
+address. Source mappings
 require source files and a symbol provider loaded in the debugger, and include
-only mappings to PRG ROM. The recorder
-retains at most 524,288 distinct cross-references per session.
+only mappings to PRG ROM. The recorder retains at most 524,288 distinct
+cross-references per session.
 
 ## License
 

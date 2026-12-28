@@ -1,12 +1,15 @@
 using Nexen.Interop;
 using Nexen.Debugger.Integration;
 using Nexen.Debugger.Utilities;
+using Nexen.Config;
+using Nexen.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 
 namespace Nexen.Debugger.Labels
 {
@@ -29,13 +32,15 @@ namespace Nexen.Debugger.Labels
 		public List<string> SourceFiles = new();
 		public List<PansySourceLocation> SourceMap = new();
 		public List<PansyCpuState> CpuStates = new();
+		internal byte[]? ExistingMetadata;
+		internal ushort AdditionalFlags;
 	}
 
 	public record PansySymbol(uint Address, byte Type, byte Flags, string Name);
 	public record PansyComment(uint Address, byte Type, string Text);
 	public record PansyRegion(uint Start, uint End, byte Type, byte Bank, string Name);
 	public record PansySourceLocation(uint Address, ushort FileIndex, ushort Line, ushort Column);
-	public record PansyCpuState(uint Address, byte Flags, byte DataBank, ushort DirectPage, byte Mode);
+	public readonly record struct PansyCpuState(uint Address, byte Flags, byte DataBank, ushort DirectPage, byte Mode);
 
 	public static class PansyExporter
 	{
@@ -103,7 +108,22 @@ namespace Nexen.Debugger.Labels
 				}
 			}
 
-			foreach(CodeLabel label in LabelManager.GetAllLabels()) {
+			RomInfo rom = EmuApi.GetRomInfo();
+			bool workspaceLoaded = DebugWorkspaceManager.IsLoadedFor(rom);
+			IEnumerable<CodeLabel> labels;
+			if(workspaceLoaded) {
+				labels = LabelManager.GetAllLabels();
+			} else {
+				string path = Path.Combine(ConfigManager.DebuggerFolder, rom.GetRomName() + ".json");
+				if(File.Exists(path)) {
+					DebugWorkspace workspace = (DebugWorkspace?)JsonSerializer.Deserialize(File.ReadAllText(path), typeof(DebugWorkspace), NexenSerializerContext.Default)
+						?? throw new InvalidDataException("The debugger workspace is empty.");
+					labels = workspace.WorkspaceByCpu.Where(w => rom.CpuTypes.Contains(w.Key)).SelectMany(w => w.Value.Labels);
+				} else {
+					labels = Array.Empty<CodeLabel>();
+				}
+			}
+			foreach(CodeLabel label in labels) {
 				bool isRom = label.MemoryType == prgType;
 				if(label.Label.Length > 0) {
 					data.Symbols.Add(new PansySymbol(label.Address, 1, isRom ? (byte)0 : SymbolFlagNotRom, label.Label));
@@ -114,7 +134,7 @@ namespace Nexen.Debugger.Labels
 			}
 
 			data.Regions.AddRange(GetRegions(consoleType, data.RomSize));
-			if(DebugWorkspaceManager.SymbolProvider is ISymbolProvider provider) {
+			if(workspaceLoaded && DebugWorkspaceManager.SymbolProvider is ISymbolProvider provider) {
 				CaptureSourceMap(data, provider, prgType);
 			}
 			return data;
@@ -174,7 +194,7 @@ namespace Nexen.Debugger.Labels
 				(SectionSymbols, BuildSymbols(data)),
 				(SectionComments, BuildComments(data)),
 				(SectionRegions, BuildRegions(data)),
-				(SectionMetadata, BuildMetadata(data))
+				(SectionMetadata, data.ExistingMetadata ?? BuildMetadata(data))
 			};
 
 			if(data.CrossRefs.Count > 0) {
@@ -187,7 +207,7 @@ namespace Nexen.Debugger.Labels
 				sections.Add((SectionCpuState, BuildCpuStates(data)));
 			}
 
-			ushort flags = 0;
+			ushort flags = data.AdditionalFlags;
 			if(compress) {
 				flags |= FlagCompressed;
 			}
@@ -243,8 +263,11 @@ namespace Nexen.Debugger.Labels
 		}
 
 		/// <summary>Writes atomically so a crash or a concurrent reader never sees a partial file.</summary>
-		public static void WriteFile(string path, PansyData data, bool compress)
+		public static void WriteFile(string path, PansyData data, bool compress, bool mergeExisting = false)
 		{
+			if(mergeExisting && File.Exists(path)) {
+				PansySnapshotMerger.Merge(File.ReadAllBytes(path), data);
+			}
 			byte[] bytes = Write(data, compress);
 			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 			string tmp = path + ".tmp";
