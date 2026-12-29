@@ -1,9 +1,7 @@
 # Nexen on SteamOS
 
-**There is currently no Linux build of Nexen**, because it
-[does not compile on Linux](COMPILING.md#linux). The notes below apply to running
-a Nexen AppImage. The Gamescope behavior was reported with earlier versions and
-has not been re-tested.
+The notes below apply to running a Nexen AppImage. The Gamescope behavior was
+reported with earlier versions and has not been re-tested.
 
 Running Nexen through the Steam Deck's _Game Mode_ is possible with some caveats regarding rendering the UI.
 Due to Gamescope (SteamOS' compositor) not handling Avalonia UI's popups very well (a [solution](https://github.com/AvaloniaUI/Avalonia/pull/14366) is available but [has been reverted due to other issues](https://github.com/AvaloniaUI/Avalonia/pull/14573)), Nexen's menus for settings are not working through Gamescope unless running Nexen [through running KDE Plasma's Desktop through a script](https://www.reddit.com/r/SteamDeck/comments/zqgx9g/desktop_mode_within_gaming_mode_updated_for_new/).

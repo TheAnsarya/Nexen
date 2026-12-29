@@ -13,8 +13,8 @@ migrated automatically.
 | Platform | Status |
 |---|---|
 | Windows x64 | Builds |
-| Linux, including AppImage | Does not currently compile |
-| macOS | Not currently verified |
+| Linux x64 and ARM64, including AppImage | Builds |
+| macOS | Not yet verified |
 
 ## Downloads
 
@@ -23,9 +23,9 @@ No release has been published from the current code. The versions on the
 were built from the earlier codebase (the `old-work` branch) and do not match
 this documentation.
 
-To run the current code, [build it](COMPILING.md), or download a Windows artifact
-from a [Build Nexen](https://github.com/TheAnsarya/Nexen/actions/workflows/build.yml)
-run.
+To run the current code, [build it](COMPILING.md), or download an artifact from a
+[Build Nexen](https://github.com/TheAnsarya/Nexen/actions/workflows/build.yml)
+run. Pushing a `v*` tag builds every platform and creates a draft release.
 
 ## Features
 
@@ -38,6 +38,8 @@ run.
   selectable tooltips and on-demand profiling.
 - **[Interface and settings](documentation/interface.md)**: Game Select, several
   inputs per controller button, a Folders menu and Nexen's own data folder.
+- **[ROM utilities](documentation/rom-utilities.md)**: a standalone binary file
+  comparison tool.
 
 ## Documentation
 

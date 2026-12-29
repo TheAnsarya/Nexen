@@ -20,10 +20,6 @@ msbuild Nexen.sln /restore /m /p:Configuration=Release /p:Platform=x64
 
 ## Linux
 
-**The Linux build currently fails**, with both Clang and GCC, on C++20 `char8_t`
-errors in `Utilities/FolderUtilities.cpp`. The steps below are how the build is
-run.
-
 To build under Linux you need a version of Clang or GCC that supports C++20.
 
 Additionally, SDL2 and the [.NET 11 SDK](https://learn.microsoft.com/en-us/dotnet/core/install/linux) must also be installed.
