@@ -170,6 +170,7 @@ jobs:
             make_flags: "USE_AOT=true"
       fail-fast: false
     runs-on: ${{ matrix.platform.os }}
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repo
@@ -183,14 +184,29 @@ jobs:
           dotnet-version: 11.x
 
       - name: Install dependencies
+        if: matrix.platform.arch == 'arm64'
         run: |
           brew install sdl2 ccache
+
+      # Homebrew has no prebuilt packages for Intel Macs, and compiling them takes hours.
+      # The install name matches Homebrew's, so users' copies of SDL2 are still found.
+      - name: Build SDL2
+        if: matrix.platform.arch == 'x64'
+        env:
+          SDL_VERSION: 2.32.10
+        run: |
+          curl -fsSL "https://github.com/libsdl-org/SDL/releases/download/release-$SDL_VERSION/SDL2-$SDL_VERSION.tar.gz" | tar -xz
+          cmake -S "SDL2-$SDL_VERSION" -B sdl2-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_INSTALL_NAME_DIR=/usr/local/opt/sdl2/lib
+          cmake --build sdl2-build -j$(sysctl -n hw.logicalcpu)
+          sudo cmake --install sdl2-build
+          rm -rf "SDL2-$SDL_VERSION" sdl2-build
 
       - name: Get brew prefix
         run: |
           echo "brewPrefix=$(brew --prefix)" >> "$GITHUB_ENV"
 
       - name: Setup CCache
+        if: matrix.platform.arch == 'arm64'
         uses: ./.github/actions/setup-ccache-action
         with:
           ccache-path: '${{ env.brewPrefix }}/opt/ccache/libexec'
