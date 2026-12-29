@@ -772,7 +772,7 @@ static int skipcomment (LoadF *lf, int *cp) {
   else return 0;  /* no comment */
 }
 
-// ##### MESEN MODIFICATION #####
+// ##### NEXEN MODIFICATION #####
 int SANDBOX_ALLOW_LOADFILE = 0;
 LUALIB_API int luaL_loadfilex (lua_State *L, const char *filename,
                                              const char *mode) {
@@ -780,7 +780,7 @@ LUALIB_API int luaL_loadfilex (lua_State *L, const char *filename,
 	 luaL_error(L, "I/O functions are disabled by default for security.\nYou can enable them here:\nScript->Settings->Script Window->Restrictions->Allow access to I/O and OS functions.");
     return LUA_ERRERR;
   }
-  // ##### MESEN MODIFICATION #####
+  // ##### NEXEN MODIFICATION #####
 
   LoadF lf;
   int status, readstatus;

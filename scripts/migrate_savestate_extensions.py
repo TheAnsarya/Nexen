@@ -83,11 +83,11 @@ def main() -> int:
         return 0
     check = subprocess.run(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-         "if (Get-Process Nexen,Mesen -ErrorAction SilentlyContinue) { exit 1 }"],
+         "if (Get-Process Nexen -ErrorAction SilentlyContinue) { exit 1 }"],
         check=False,
     )
     if check.returncode:
-        print("Nexen or Mesen may be running; no files renamed.", file=sys.stderr)
+        print("Nexen may be running; no files renamed.", file=sys.stderr)
         return 1
     completed = 0
     try:

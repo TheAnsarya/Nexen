@@ -1,6 +1,6 @@
 ﻿-----------------------
 -- Name: NTSC Safe Area
--- Author: Sour
+-- Author: Nexen contributors
 -----------------------
 -- Displays an overlay based on tepples' "Safe Area on 5.37Mhz NTSC VDPs" diagram
 -- Source: https://wiki.nesdev.com/w/index.php/File:Safe_areas.png

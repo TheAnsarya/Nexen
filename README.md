@@ -1,6 +1,8 @@
 # Nexen
 
-Nexen is a multi-system emulator (NES, SNES, Game Boy, Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan). It is a fork of [Mesen](https://github.com/SourMesen/Mesen2).
+**Nexen is not Mesen.**
+
+Nexen is a multi-system emulator (NES, SNES, Game Boy, Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan).
 
 Nexen uses its own executable, native library, application identifiers and
 `Nexen2` data folder. Settings and integrations from the earlier names are not
@@ -25,7 +27,7 @@ To run the current code, [build it](COMPILING.md), or download a Windows artifac
 from a [Build Nexen](https://github.com/TheAnsarya/Nexen/actions/workflows/build.yml)
 run.
 
-## What Nexen adds to Mesen
+## Features
 
 - **[Save states](documentation/save-states.md)**: timestamped saves, two quick
   slots with history, auto-save and recent play saves, and a picker with type

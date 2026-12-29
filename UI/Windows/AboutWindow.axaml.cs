@@ -86,7 +86,7 @@ namespace Nexen.Windows
 
 			InitializeComponent();
 
-			this.GetControl<TextBlock>("lblCopyright").Text = $"Copyright 2014-{DateTime.Now.Year} Sour";
+			this.GetControl<TextBlock>("lblCopyright").Text = "Nexen contributors";
 		}
 
 		private void InitializeComponent()

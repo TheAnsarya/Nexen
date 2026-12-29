@@ -1,6 +1,6 @@
 ﻿-----------------------
 -- Name: Display State 
--- Author: Sour
+-- Author: Nexen contributors
 -----------------------
 -- Displays a sorted list of all values returned by emu.getState()
 -- The result is shown in the log window below the script after executing it.

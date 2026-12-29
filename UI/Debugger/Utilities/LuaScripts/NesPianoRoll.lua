@@ -1,7 +1,7 @@
 ﻿-----------------------
 -- Name: Piano Roll (NES)
 -- Author: zeta0134
--- Based on: https://github.com/zeta0134/mesen-piano-roll
+-- Based on zeta0134's original piano roll script
 -----------------------
 
 local consoleType = emu.getState()["consoleType"]

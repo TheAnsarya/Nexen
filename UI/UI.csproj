@@ -10,7 +10,7 @@
     <StartupObject>Nexen.Program</StartupObject>
     <Version>2.1.1</Version>
     <FileVersion>2.1.1</FileVersion>
-    <Copyright>(C) 2014-2025 Sour</Copyright>
+    <Copyright>Nexen contributors</Copyright>
   </PropertyGroup>
 	<PropertyGroup>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

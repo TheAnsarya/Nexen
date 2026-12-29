@@ -30,7 +30,7 @@ By default, data is in a `Nexen2` folder under Documents on Windows, or under th
 user's application data folder on Linux and macOS. A portable install keeps it
 next to the executable instead. You choose on first run.
 
-Settings and integrations from Mesen are not migrated automatically.
+Settings and integrations from other emulators are not migrated automatically.
 
 The log file is `nexen-log.txt` in the data folder.
 
