@@ -1,6 +1,10 @@
 name: Build Nexen
 
-on: [push]
+on:
+  push:
+    branches: ['**']
+  workflow_call:
+  workflow_dispatch:
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: 1
@@ -208,6 +212,11 @@ jobs:
           ENTITLEMENTS: UI/Nexen.entitlements
           SIGNING_IDENTITY: Nexen
         run: |
+          if [ -z "$CERT_DATA" ]; then
+            echo "[INFO] No signing certificate configured, using an ad-hoc signature"
+            codesign --force --deep --entitlements "$ENTITLEMENTS" --sign - "$APP_NAME"
+            exit 0
+          fi
           # Export certs
           echo "$CERT_DATA" | base64 --decode > /tmp/certs.p12
           # Create keychain

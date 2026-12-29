@@ -1,0 +1,39 @@
+name: Release Nexen
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      # Artifact downloads drop the executable bit, so the archives are tarballs
+      - name: Package artifacts
+        run: |
+          mkdir release
+          for dir in artifacts/*/; do
+            name=$(basename "$dir" | sed -E 's/[^A-Za-z0-9._]+/-/g; s/-+$//')
+            case "$name" in
+              *Windows*|*macOS*) (cd "$dir" && zip -qr "$GITHUB_WORKSPACE/release/$name.zip" .) ;;
+              *) chmod +x "$dir"*; tar -czf "release/$name.tar.gz" -C "$dir" . ;;
+            esac
+          done
+          ls -l release
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes --title "Nexen $GITHUB_REF_NAME"
