@@ -31,8 +31,9 @@ To compile with GCC instead, use `USE_GCC=true make`.
 
 ## macOS
 
-The macOS build has not been verified against the current code. It uses the same
-`makefile` as Linux.
+macOS uses the same `makefile` as Linux. On Intel Macs, Homebrew no longer
+provides prebuilt packages, so installing SDL2 through it can take hours;
+building SDL2 from source is much quicker.
 
 To build macOS, install SDL2 (i.e via Homebrew) and the [.NET 11 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0).
 

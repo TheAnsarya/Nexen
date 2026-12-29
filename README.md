@@ -14,7 +14,7 @@ migrated automatically.
 |---|---|
 | Windows x64 | Builds |
 | Linux x64 and ARM64, including AppImage | Builds |
-| macOS | Not yet verified |
+| macOS Intel and Apple silicon | Builds |
 
 ## Downloads
 
