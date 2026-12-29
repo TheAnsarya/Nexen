@@ -11,7 +11,6 @@ jobs:
     strategy:
       matrix:
         platform: [
-          {netversion: 6.x, targetframework: net6.0, aot: false, singleFile: true, aotString: ""},
           {netversion: 11.x, targetframework: net11.0, aot: false, singleFile: true, aotString: ""},
           {netversion: 11.x, targetframework: net11.0, aot: true, singleFile: false, aotString: " - AoT"}
         ]
@@ -157,8 +156,8 @@ jobs:
       matrix:
         compiler: [clang, clang_aot]
         platform: [
-          {os: macos-13, arch: x64},
-          {os: macos-14, arch: arm64}
+          {os: macos-15-intel, arch: x64},
+          {os: macos-15, arch: arm64}
         ]
         include:
           - compiler: clang

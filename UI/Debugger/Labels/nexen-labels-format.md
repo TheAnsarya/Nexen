@@ -30,10 +30,9 @@ v2 record contains `u32` address, `u32` length, a memory type name string
 string, and a color marker byte. The marker is `0` for no color, or `1`
 followed by a little-endian `u32` color in `0xAARRGGBB` form. Thus transparent
 black (`0x00000000`) is distinct from no color. Memory type names avoid
-depending on enum numbering across branches; unknown names are rejected.
+depending on enum numbering; unknown names are rejected.
 
 The reader accepts v2 gzip or uncompressed data. The writer emits uncompressed
 v2, including ROM name, filename, and console type; its ROM CRC is zero
-(unknown). Historical v1 (`0x0100`) files are rejected because their numeric
-memory type assignments changed between branches without a version change.
-Import an `.mlb` file instead. Older v1-only readers cannot read v2 files.
+(unknown). v1 (`0x0100`) files are rejected because their numeric memory type
+values are ambiguous. Import an `.mlb` file instead.

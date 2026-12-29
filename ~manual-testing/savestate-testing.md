@@ -26,7 +26,7 @@
 
 ## Recent Play
 
-1. Leave autosave enabled and play for at least five minutes.
+1. Play for at least five minutes. Recent Play does not depend on the autosave setting.
 2. Confirm a `Recent play` save appears in the picker with its screenshot and timestamp.
 3. Continue playing through additional five-minute intervals; confirm only the newest five Recent Play saves are retained.
 4. Load a Recent Play save and confirm the picker closes and emulation resumes.
@@ -37,7 +37,7 @@
 2. Press `Shift+F2` to save slot 2, change the game state, then press `Shift+F3`. Confirm slot 2 restores without changing slot 1.
 3. Save each slot at least 11 times. Confirm the picker displays only the ten newest entries per slot, with purple slot badges, and both shortcuts load the newest entry.
 4. Delete the newest entry in a slot from the picker and confirm the load shortcut restores the next newest entry. Verify legacy slot files still load when no new slot history exists.
-5. Confirm the old `Save State Menu` and `Load State Menu` entries are gone from the File menu and Preferences > Shortcut Keys, and slot 2 shortcuts can be customized.
+5. Confirm slot 2 shortcuts can be customized in Preferences > Shortcut Keys.
 
 ## Game Select
 

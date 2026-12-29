@@ -1,7 +1,13 @@
-This folder is used when compiling Nexen-S with PGO.
-All .nes files put in this folder will be folder will be run in console mode for a few seconds as a way of building of a profile for use with PGO.
+This folder is used when compiling Nexen with profile-guided optimization (PGO).
+Each supported ROM put here is run for a few seconds to build the profile. Using
+a variety of consoles and mappers is recommended.
 
-Once you have added a few roms to this folder, run "make pgo" to produce a PGO-optimized binary (it will take several minutes to build)
+Once you have added a few ROMs, run `make pgo` to produce a PGO-optimized binary
+(it takes several minutes). `make pgo` uses the Linux build, which
+[currently fails](../../COMPILING.md#linux).
 
-Another folder, called "PGONexenHome" will be created alongside this one when the instrumented executable runs when executing the PGO script.
-This folder will be used as a temporary home folder location for Nexen-S to store the files it creates in the process.
+A temporary `PGONexenHome` folder is created alongside this one for the files
+written by the instrumented run.
+
+The `PGOHelper` program trains with the debugger enabled. Passing
+`--no-debugger` as its second argument, after the ROM folder, trains without it.
