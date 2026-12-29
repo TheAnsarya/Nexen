@@ -3,6 +3,10 @@
 ###############################################################################
 * text=auto
 
+# Build scripts run on Linux and macOS, which require LF
+*.sh text eol=lf
+makefile text eol=lf
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #
